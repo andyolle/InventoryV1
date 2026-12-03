@@ -110,9 +110,23 @@
                 <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
                 </button>
+
+                <!-- Tombol Cepat Restore JSON & Snapshot di Halaman Login -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+                    <button type="button" onclick="triggerJsonRestorePicker(true)" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-file-import text-indigo-600"></i> Restore Backup JSON
+                    </button>
+                    <button type="button" onclick="openSnapshotModal()" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Auto-Snapshot (<span id="login-snapshot-count">0</span>)
+                    </button>
+                </div>
             </form>
         </div>
     </div>
+
+    <!-- Hidden File Inputs for Excel/CSV Import & Full JSON Restore -->
+    <input type="file" id="hidden-excel-import-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImportFileSelected(event)">
+    <input type="file" id="hidden-json-restore-input" accept=".json" class="hidden" onchange="handleJsonRestoreFileSelected(event)">
 
     <!-- ==================== MAIN APP SHELL ==================== -->
     <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen pb-20 lg:pb-6">
@@ -361,6 +375,118 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: IMPORT EXCEL / CSV PREVIEW ==================== -->
+    <div id="excel-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+        <div class="w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 my-auto fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Import & Pulihkan Data Barang (Excel / CSV)</h3>
+                        <p id="excel-import-filename" class="text-xs text-slate-500">Pilih file .xlsx atau .csv hasil export sebelumnya</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('excel-import-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 mt-4 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="triggerExcelImportPicker()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-folder-open"></i> Pilih File Excel / CSV
+                        </button>
+                        <button type="button" onclick="downloadExcelImportTemplate()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-download text-brand-600"></i> Unduh Template Excel
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="font-semibold text-slate-500">Mode Import:</label>
+                        <select id="excel-import-mode" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                            <option value="merge">Gabung & Update by SKU (Direkomendasikan)</option>
+                            <option value="append">Tambah Semua Sebagai Item Baru</option>
+                            <option value="replace">Ganti Seluruh Master Barang</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Preview Table -->
+                <div id="excel-import-preview-wrapper" class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
+                    <div class="p-8 text-center text-slate-400">
+                        Belum ada file dipilih. Mendukung format export Project 002 maupun kolom standar (SKU, Nama Barang, Kategori, Satuan Dasar, Kemasan, Isi Kemasan, Stok Fisik, Stok Min, Harga Beli, Harga Jual).
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2">
+                    <span id="excel-import-summary" class="font-semibold text-slate-600 dark:text-slate-300">0 baris siap dipulihkan</span>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal('excel-import-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">Batal</button>
+                        <button type="button" id="confirm-excel-import-btn" disabled onclick="commitExcelImportToState()" class="px-4 py-2.5 rounded-xl bg-brand-600 disabled:opacity-40 hover:bg-brand-700 text-white font-bold shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Pulihkan & Push ke Firebase
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ROLLING LOCAL AUTO-SNAPSHOTS ==================== -->
+    <div id="snapshot-history-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+        <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 my-auto fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Auto-Snapshot Cadangan Lokal (Rollback 1-Klik)</h3>
+                        <p class="text-xs text-slate-500">Snapshot otomatis tersimpan sebelum sync besar, import, atau reset.</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('snapshot-history-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-3 text-xs">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500">Maksimal 8 titik pemulihan terakhir tersimpan di browser ini.</span>
+                    <button type="button" onclick="createLocalSnapshot('Snapshot Manual Pengguna'); renderSnapshotList()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white font-bold">
+                        + Buat Snapshot Sekarang
+                    </button>
+                </div>
+                <div id="snapshot-list-container" class="space-y-2 max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CLOUD EMPTY GUARD (ANTI-OVERWRITE) ==================== -->
+    <div id="cloud-empty-guard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border-2 border-amber-400 dark:border-amber-600 shadow-2xl p-6 fade-in">
+            <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Perlindungan Anti-Overwrite Aktif!</h3>
+                    <p id="cloud-guard-desc" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                        Server Firebase RTDB terdeteksi kosong, sementara di HP ini masih tersimpan data lokal. Penimpaan kosong otomatis telah dibatalkan agar data Anda tidak hilang.
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 mt-5 text-xs">
+                <button type="button" onclick="resolveCloudGuardPushLocal()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Pulihkan Data Lokal ke Firebase (Push)
+                </button>
+                <button type="button" onclick="closeModal('cloud-empty-guard-modal')" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">
+                    Tutup & Tetap Gunakan Data Lokal
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
     <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
@@ -466,6 +592,121 @@
 
         // ==================== 3. LOCAL STORAGE & INDEXEDDB MIRROR ====================
         const STORAGE_KEY = 'project002_inventory_state_v3';
+        const SNAPSHOTS_KEY = 'project002_rolling_snapshots_v1';
+        let parsedExcelImportRows = [];
+        let restoreFromLoginContext = false;
+
+        function hasSubstantialLocalData() {
+            const hasCustomProducts = appState.products.length > 0 && !(
+                appState.products.length === 4 &&
+                appState.products[0]?.id === 'prd-1' &&
+                appState.transactions.length <= 2
+            );
+            return hasCustomProducts || appState.transactions.length > 2 || appState.checkers.length > 0 || appState.users.length > 2;
+        }
+
+        function createLocalSnapshot(reason = 'Auto-Snapshot') {
+            try {
+                const raw = localStorage.getItem(SNAPSHOTS_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                const snapshot = {
+                    id: 'snap-' + Date.now(),
+                    createdAt: new Date().toISOString(),
+                    reason,
+                    summary: `${appState.products.length} Barang • ${appState.transactions.length} Mutasi • ${appState.checkers.length} Checker`,
+                    payload: {
+                        settings: appState.settings,
+                        rtdbConfig: appState.rtdbConfig,
+                        users: appState.users,
+                        categories: appState.categories,
+                        units: appState.units,
+                        products: appState.products,
+                        transactions: appState.transactions,
+                        checkers: appState.checkers,
+                        approvals: appState.approvals
+                    }
+                };
+                list.unshift(snapshot);
+                const trimmed = list.slice(0, 8);
+                localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(trimmed));
+                updateSnapshotCountBadges();
+            } catch (err) {
+                console.warn('Gagal membuat snapshot lokal:', err);
+            }
+        }
+
+        function getLocalSnapshots() {
+            try {
+                const raw = localStorage.getItem(SNAPSHOTS_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function updateSnapshotCountBadges() {
+            const count = getLocalSnapshots().length;
+            ['login-snapshot-count', 'settings-snapshot-count'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = count;
+            });
+        }
+
+        function openSnapshotModal() {
+            renderSnapshotList();
+            openModal('snapshot-history-modal');
+        }
+
+        function renderSnapshotList() {
+            const container = document.getElementById('snapshot-list-container');
+            if (!container) return;
+            const list = getLocalSnapshots();
+            if (!list.length) {
+                container.innerHTML = `<div class="p-6 text-center text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl">Belum ada snapshot lokal tersimpan.</div>`;
+                return;
+            }
+            container.innerHTML = list.map(s => `
+                <div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 dark:text-slate-100 truncate">${s.reason}</p>
+                        <p class="text-[11px] text-slate-500">${new Date(s.createdAt).toLocaleString('id-ID')} • ${s.summary}</p>
+                    </div>
+                    <button type="button" onclick="rollbackToSnapshot('${s.id}')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0">
+                        Rollback
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        async function rollbackToSnapshot(snapId) {
+            const snap = getLocalSnapshots().find(s => s.id === snapId);
+            if (!snap || !snap.payload) return;
+            const ok = await showConfirmDialog(
+                'Rollback ke Titik Snapshot',
+                `Pulihkan seluruh data ke titik "${snap.reason}" (${new Date(snap.createdAt).toLocaleString('id-ID')})?\n\nIsi snapshot: ${snap.summary}`
+            );
+            if (!ok) return;
+
+            createLocalSnapshot('Cadangan Sebelum Rollback');
+            const p = snap.payload;
+            if (p.settings) appState.settings = { ...appState.settings, ...p.settings };
+            if (Array.isArray(p.users) && p.users.length) appState.users = p.users;
+            if (Array.isArray(p.categories)) appState.categories = p.categories;
+            if (Array.isArray(p.units)) appState.units = p.units;
+            if (Array.isArray(p.products)) appState.products = p.products;
+            if (Array.isArray(p.transactions)) appState.transactions = p.transactions;
+            if (Array.isArray(p.checkers)) appState.checkers = p.checkers;
+            if (Array.isArray(p.approvals)) appState.approvals = p.approvals;
+
+            saveLocalMirror();
+            applyAppBranding();
+            closeModal('snapshot-history-modal');
+            if (appState.rtdbConfig.databaseUrl) {
+                await pushFullStateToCloud(true);
+            }
+            if (appState.currentUser) renderCurrentPage();
+            showToast('Rollback snapshot berhasil & telah disinkronkan ke Firebase!', 'success');
+        }
 
         function saveLocalMirror() {
             try {
@@ -750,10 +991,29 @@
                 return false;
             }
             const cloudData = await rtdbGetAll();
-            if (!cloudData) {
+            const isCloudEmpty = !cloudData || (
+                (!Array.isArray(cloudData.products) || cloudData.products.length === 0) &&
+                (!Array.isArray(cloudData.transactions) || cloudData.transactions.length === 0)
+            );
+
+            // CLOUD EMPTY GUARD (Anti-Overwrite Protection)
+            if (isCloudEmpty) {
                 updateCloudStatusBadge(false);
-                if (!silent) showToast('Gagal mengambil data dari server atau data server kosong.', 'error');
+                if (hasSubstantialLocalData()) {
+                    const desc = document.getElementById('cloud-guard-desc');
+                    if (desc) {
+                        desc.textContent = `Server Firebase RTDB terdeteksi kosong, sementara di perangkat ini tersimpan ${appState.products.length} barang & ${appState.transactions.length} riwayat mutasi. Penimpaan kosong otomatis dibatalkan untuk melindungi data Anda.`;
+                    }
+                    openModal('cloud-empty-guard-modal');
+                    return false;
+                }
+                if (!silent) showToast('Server Firebase kosong dan belum ada data lokal untuk dipulihkan.', 'warning');
                 return false;
+            }
+
+            // Buat Auto-Snapshot sebelum menimpa data lokal
+            if (hasSubstantialLocalData()) {
+                createLocalSnapshot(`Sebelum Tarik Firebase (${mode})`);
             }
 
             if (mode === 'replace') {
@@ -791,6 +1051,350 @@
                 renderCurrentPage();
             }
             return true;
+        }
+
+        async function resolveCloudGuardPushLocal() {
+            closeModal('cloud-empty-guard-modal');
+            createLocalSnapshot('Sebelum Pulihkan Lokal ke Firebase');
+            const ok = await pushFullStateToCloud(false);
+            if (ok && appState.currentUser) {
+                renderCurrentPage();
+            }
+        }
+
+        // ==================== 4B. FULL BACKUP JSON & EXCEL/CSV IMPORT ENGINE ====================
+        function exportFullBackupJson() {
+            const backupObj = {
+                app: 'Project 002 Inventory System',
+                version: '3.0',
+                exportedAt: new Date().toISOString(),
+                data: {
+                    settings: appState.settings,
+                    rtdbConfig: appState.rtdbConfig,
+                    users: appState.users,
+                    categories: appState.categories,
+                    units: appState.units,
+                    products: appState.products,
+                    transactions: appState.transactions,
+                    checkers: appState.checkers,
+                    approvals: appState.approvals
+                }
+            };
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            const timeStamp = new Date().toTimeString().slice(0, 5).replace(':', '');
+            const fileName = `Project002_Full_Backup_${dateStamp}_${timeStamp}.json`;
+            const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json;charset=utf-8' });
+            triggerBrowserDownload(blob, fileName);
+            showToast(`Full Backup JSON "${fileName}" berhasil diunduh!`, 'success');
+        }
+
+        function triggerJsonRestorePicker(fromLogin = false) {
+            restoreFromLoginContext = fromLogin;
+            const input = document.getElementById('hidden-json-restore-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleJsonRestoreFileSelected(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const root = parsed.data || parsed;
+                    if (!root || (!Array.isArray(root.products) && !Array.isArray(root.users))) {
+                        showToast('Format file JSON tidak dikenali sebagai backup Project 002.', 'error');
+                        return;
+                    }
+
+                    const prodCount = Array.isArray(root.products) ? root.products.length : 0;
+                    const trxCount = Array.isArray(root.transactions) ? root.transactions.length : 0;
+                    const userCount = Array.isArray(root.users) ? root.users.length : 0;
+
+                    const ok = await showConfirmDialog(
+                        'Restore Full Backup JSON',
+                        `File: ${file.name}\nIsi Cadangan: ${prodCount} Barang, ${trxCount} Mutasi, ${userCount} Akun.\n\nSeluruh data saat ini akan dipulihkan dari file backup dan otomatis dikirim (Push) ke Firebase RTDB. Lanjutkan?`
+                    );
+                    if (!ok) return;
+
+                    createLocalSnapshot('Sebelum Restore Full Backup JSON');
+
+                    if (root.settings) appState.settings = { ...appState.settings, ...root.settings };
+                    if (root.rtdbConfig && root.rtdbConfig.databaseUrl && !appState.rtdbConfig.databaseUrl) {
+                        appState.rtdbConfig = { ...appState.rtdbConfig, ...root.rtdbConfig };
+                    }
+                    if (Array.isArray(root.users) && root.users.length) appState.users = root.users;
+                    if (Array.isArray(root.categories)) appState.categories = root.categories;
+                    if (Array.isArray(root.units)) appState.units = root.units;
+                    if (Array.isArray(root.products)) appState.products = root.products;
+                    if (Array.isArray(root.transactions)) appState.transactions = root.transactions;
+                    if (Array.isArray(root.checkers)) appState.checkers = root.checkers;
+                    if (Array.isArray(root.approvals)) appState.approvals = root.approvals;
+
+                    saveLocalMirror();
+                    syncRtdbToBrowserUrl();
+                    applyAppBranding();
+
+                    if (appState.rtdbConfig.databaseUrl) {
+                        await pushFullStateToCloud(true);
+                    }
+                    if (appState.currentUser) renderCurrentPage();
+                    showToast(`Restore JSON berhasil (${prodCount} barang dipulihkan & di-push ke Firebase)!`, 'success');
+                } catch (err) {
+                    console.error('JSON Restore Error:', err);
+                    showToast('File JSON rusak atau gagal dibaca.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openExcelImportModal() {
+            parsedExcelImportRows = [];
+            document.getElementById('excel-import-filename').textContent = 'Pilih file .xlsx atau .csv hasil export sebelumnya';
+            document.getElementById('excel-import-summary').textContent = '0 baris siap dipulihkan';
+            document.getElementById('confirm-excel-import-btn').disabled = true;
+            document.getElementById('excel-import-preview-wrapper').innerHTML = `
+                <div class="p-8 text-center text-slate-400">
+                    Klik <strong>Pilih File Excel / CSV</strong> untuk mengunggah file laporan barang atau template Excel.
+                </div>
+            `;
+            openModal('excel-import-modal');
+        }
+
+        function triggerExcelImportPicker() {
+            const input = document.getElementById('hidden-excel-import-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function downloadExcelImportTemplate() {
+            const headers = ['SKU', 'Nama Barang', 'Kategori', 'Satuan Dasar', 'Kemasan', 'Isi Kemasan', 'Stok Fisik', 'Stok Min', 'Harga Beli (Rp)', 'Harga Jual (Rp)'];
+            const sampleRows = [
+                ['BRG-101', 'Contoh Produk Kopi 500gr', 'Bahan Baku', 'Pcs', 'Karton (24 Pcs)', 24, 50, 10, 45000, 65000],
+                ['BRG-102', 'Contoh Kemasan Standing Pouch', 'Kemasan & Packaging', 'Pcs', 'Box (12 Pcs)', 12, 200, 40, 1200, 2000]
+            ];
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+            ws['!cols'] = headers.map(() => ({ wch: 20 }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template_Barang');
+            const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            triggerBrowserDownload(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Template_Import_Barang_Project002.xlsx');
+            showToast('Template Excel berhasil diunduh!', 'success');
+        }
+
+        function normalizeColumnKey(str) {
+            return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function handleExcelImportFileSelected(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            document.getElementById('excel-import-filename').textContent = `File: ${file.name}`;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+                    // Cari baris header secara otomatis (mendukung kop judul di baris 1-3 hasil export Project 002)
+                    let headerRowIdx = -1;
+                    for (let i = 0; i < Math.min(aoa.length, 10); i++) {
+                        const rowNorm = aoa[i].map(normalizeColumnKey);
+                        if (rowNorm.includes('sku') && (rowNorm.includes('namabarang') || rowNorm.includes('nama'))) {
+                            headerRowIdx = i;
+                            break;
+                        }
+                    }
+
+                    if (headerRowIdx === -1) {
+                        showToast('Header kolom SKU & Nama Barang tidak ditemukan di file ini.', 'error');
+                        return;
+                    }
+
+                    const headersNorm = aoa[headerRowIdx].map(normalizeColumnKey);
+                    const findCol = (aliases) => headersNorm.findIndex(h => aliases.some(a => h === a || h.includes(a)));
+
+                    const idxSku = findCol(['sku', 'kodebarang', 'kode']);
+                    const idxName = findCol(['namabarang', 'nama', 'productname']);
+                    const idxCat = findCol(['kategori', 'category']);
+                    const idxBaseUnit = findCol(['satuandasar', 'satuan', 'unit']);
+                    const idxPackUnit = findCol(['satuankemasan', 'kemasan']);
+                    const idxPackRatio = findCol(['isikemasan', 'isiperkemasan', 'rasio']);
+                    const idxStock = findCol(['stokfisik', 'totalstokdasar', 'stok', 'stock']);
+                    const idxMinStock = findCol(['stokmin', 'batasminkemasan', 'minstok']);
+                    const idxBuyPrice = findCol(['hargabelirp', 'hargabeli', 'hargasatuan', 'buyprice']);
+                    const idxSellPrice = findCol(['hargajualrp', 'hargajual', 'hargakemasan', 'sellprice']);
+
+                    const items = [];
+                    for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+                        const row = aoa[r];
+                        const sku = String(row[idxSku] ?? '').trim();
+                        const name = String(row[idxName] ?? '').trim();
+                        if (!sku && !name) continue;
+                        if (name.toUpperCase().includes('TOTAL REKAPITULASI')) continue;
+
+                        const catName = idxCat >= 0 ? String(row[idxCat] ?? '').trim() : '';
+                        let matchedCat = appState.categories.find(c => c.name.toLowerCase() === catName.toLowerCase());
+                        if (!matchedCat && catName && catName !== '-') {
+                            matchedCat = { id: 'cat-' + Date.now() + '-' + r, name: catName, icon: 'fa-solid fa-tag', color: 'indigo' };
+                            appState.categories.push(matchedCat);
+                        }
+
+                        items.push({
+                            sku: sku || `BRG-IMP-${r}`,
+                            name: name || `Barang Import ${r}`,
+                            categoryId: matchedCat?.id || appState.categories[0]?.id || 'cat-1',
+                            categoryName: matchedCat?.name || catName || 'Umum',
+                            baseUnit: (idxBaseUnit >= 0 && String(row[idxBaseUnit]).trim()) || 'Pcs',
+                            packUnit: (idxPackUnit >= 0 && String(row[idxPackUnit]).trim()) || 'Box',
+                            packRatio: idxPackRatio >= 0 ? (Number(row[idxPackRatio]) || 1) : 1,
+                            stock: idxStock >= 0 ? (Number(row[idxStock]) || 0) : 0,
+                            minStock: idxMinStock >= 0 ? (Number(row[idxMinStock]) || 0) : 0,
+                            buyPrice: idxBuyPrice >= 0 ? (Number(row[idxBuyPrice]) || 0) : 0,
+                            sellPrice: idxSellPrice >= 0 ? (Number(row[idxSellPrice]) || 0) : 0
+                        });
+                    }
+
+                    parsedExcelImportRows = items;
+                    document.getElementById('excel-import-summary').textContent = `${items.length} baris barang valid siap dipulihkan`;
+                    document.getElementById('confirm-excel-import-btn').disabled = items.length === 0;
+
+                    const previewEl = document.getElementById('excel-import-preview-wrapper');
+                    if (!items.length) {
+                        previewEl.innerHTML = `<div class="p-6 text-center text-rose-500">Tidak ada baris barang valid yang terbaca dari file.</div>`;
+                    } else {
+                        previewEl.innerHTML = `
+                            <table class="w-full text-left text-[11px]">
+                                <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold sticky top-0">
+                                    <tr>
+                                        <th class="p-2.5">SKU</th>
+                                        <th class="p-2.5">Nama Barang</th>
+                                        <th class="p-2.5">Kategori</th>
+                                        <th class="p-2.5 text-right">Stok</th>
+                                        <th class="p-2.5 text-right">Harga Beli</th>
+                                        <th class="p-2.5 text-right">Harga Jual</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${items.slice(0, 50).map(it => `
+                                        <tr>
+                                            <td class="p-2 font-mono font-semibold">${it.sku}</td>
+                                            <td class="p-2 font-bold">${it.name}</td>
+                                            <td class="p-2">${it.categoryName}</td>
+                                            <td class="p-2 text-right font-bold text-emerald-600">${it.stock} ${it.baseUnit}</td>
+                                            <td class="p-2 text-right">Rp ${it.buyPrice.toLocaleString('id-ID')}</td>
+                                            <td class="p-2 text-right">Rp ${it.sellPrice.toLocaleString('id-ID')}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                            ${items.length > 50 ? `<div class="p-2 text-center text-[11px] text-slate-400 bg-slate-50 dark:bg-slate-800">Menampilkan 50 dari ${items.length} baris...</div>` : ''}
+                        `;
+                    }
+                } catch (err) {
+                    console.error('Excel Parse Error:', err);
+                    showToast('Gagal membaca file Excel/CSV. Pastikan format file valid.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function commitExcelImportToState() {
+            if (!parsedExcelImportRows.length) return;
+            const mode = document.getElementById('excel-import-mode')?.value || 'merge';
+            createLocalSnapshot(`Sebelum Import Excel (${parsedExcelImportRows.length} item)`);
+
+            if (mode === 'replace') {
+                appState.products = parsedExcelImportRows.map((it, idx) => ({
+                    id: 'prd-' + Date.now() + '-' + idx,
+                    sku: it.sku,
+                    name: it.name,
+                    categoryId: it.categoryId,
+                    baseUnit: it.baseUnit,
+                    packUnit: it.packUnit,
+                    packRatio: it.packRatio,
+                    stock: it.stock,
+                    minStock: it.minStock,
+                    buyPrice: it.buyPrice,
+                    sellPrice: it.sellPrice,
+                    icon: 'fa-solid fa-box',
+                    updatedAt: new Date().toISOString()
+                }));
+            } else if (mode === 'append') {
+                const appended = parsedExcelImportRows.map((it, idx) => ({
+                    id: 'prd-' + Date.now() + '-' + idx,
+                    sku: it.sku,
+                    name: it.name,
+                    categoryId: it.categoryId,
+                    baseUnit: it.baseUnit,
+                    packUnit: it.packUnit,
+                    packRatio: it.packRatio,
+                    stock: it.stock,
+                    minStock: it.minStock,
+                    buyPrice: it.buyPrice,
+                    sellPrice: it.sellPrice,
+                    icon: 'fa-solid fa-box',
+                    updatedAt: new Date().toISOString()
+                }));
+                appState.products = [...appended, ...appState.products];
+            } else {
+                // Merge & Update by SKU
+                const bySku = new Map();
+                appState.products.forEach(p => bySku.set(p.sku.toLowerCase(), p));
+                parsedExcelImportRows.forEach((it, idx) => {
+                    const key = it.sku.toLowerCase();
+                    if (bySku.has(key)) {
+                        const existing = bySku.get(key);
+                        Object.assign(existing, {
+                            name: it.name,
+                            categoryId: it.categoryId,
+                            baseUnit: it.baseUnit,
+                            packUnit: it.packUnit,
+                            packRatio: it.packRatio,
+                            stock: it.stock,
+                            minStock: it.minStock,
+                            buyPrice: it.buyPrice,
+                            sellPrice: it.sellPrice,
+                            updatedAt: new Date().toISOString()
+                        });
+                    } else {
+                        const created = {
+                            id: 'prd-' + Date.now() + '-' + idx,
+                            sku: it.sku,
+                            name: it.name,
+                            categoryId: it.categoryId,
+                            baseUnit: it.baseUnit,
+                            packUnit: it.packUnit,
+                            packRatio: it.packRatio,
+                            stock: it.stock,
+                            minStock: it.minStock,
+                            buyPrice: it.buyPrice,
+                            sellPrice: it.sellPrice,
+                            icon: 'fa-solid fa-box',
+                            updatedAt: new Date().toISOString()
+                        };
+                        appState.products.unshift(created);
+                        bySku.set(key, created);
+                    }
+                });
+            }
+
+            saveLocalMirror();
+            closeModal('excel-import-modal');
+            if (appState.rtdbConfig.databaseUrl) {
+                await rtdbSetNode('categories', appState.categories);
+                await rtdbSetNode('products', appState.products);
+            }
+            renderCurrentPage();
+            showToast(`${parsedExcelImportRows.length} data barang berhasil dipulihkan & disinkronkan ke Firebase!`, 'success');
         }
 
         function updateCloudStatusBadge(isOnline) {
@@ -1260,6 +1864,8 @@
 
             if (!confirmed) return;
 
+            createLocalSnapshot(`Sebelum ${mode === 'full' ? 'Reset Data Full' : 'Reset Data Terpilih'}`);
+
             if (optTransactions) {
                 appState.transactions = [];
                 await rtdbRemoveNode('transactions');
@@ -1709,6 +2315,9 @@
                             <p class="text-xs text-slate-500">Kelola SKU, satuan dasar & kemasan, harga, serta icon masing-masing barang.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
+                            <button onclick="openExcelImportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs">
+                                <i class="fa-solid fa-file-import"></i> Import Excel / CSV
+                            </button>
                             <button onclick="openExportDriveModal('products')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5">
                                 <i class="fa-brands fa-google-drive"></i> Export & Drive
                             </button>
@@ -2550,7 +3159,48 @@
                     <!-- Header -->
                     <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800">
                         <h2 class="text-xl font-extrabold">Cloud Sync, Google Drive Auto-Export & Reset Data</h2>
-                        <p class="text-xs text-slate-500 mt-1">Kelola penyimpanan otomatis ke 1 folder Google Drive, sinkronisasi Ganti HP (Firebase RTDB), dan Reset Data Operasional yang aman bagi Master Barang & Akun.</p>
+                        <p class="text-xs text-slate-500 mt-1">Kelola penyimpanan otomatis ke 1 folder Google Drive, sinkronisasi Ganti HP (Firebase RTDB), Backup/Restore JSON & Excel, dan Reset Data Operasional yang aman bagi Master Barang & Akun.</p>
+                    </div>
+
+                    <!-- 0. FULL BACKUP JSON, IMPORT EXCEL & AUTO-SNAPSHOT RECOVERY CENTER -->
+                    <div id="backup-recovery-card" class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-indigo-200 dark:border-indigo-900/60 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-base">Pusat Cadangan & Pemulihan Darurat (JSON, Excel & Auto-Snapshot)</h3>
+                                    <p class="text-xs text-slate-500">Pulihkan data barang dari file Excel/CSV atau restore seluruh database dari file Backup JSON dan otomatis push ke Firebase.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                            <button type="button" onclick="exportFullBackupJson()" class="p-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex flex-col items-start gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-file-export text-lg"></i>
+                                <span>Export Full Backup JSON</span>
+                                <span class="text-[10px] font-normal text-indigo-100">Cadangkan seluruh akun, barang & riwayat</span>
+                            </button>
+
+                            <button type="button" onclick="triggerJsonRestorePicker(false)" class="p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex flex-col items-start gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-file-import text-lg"></i>
+                                <span>Restore Full Backup JSON</span>
+                                <span class="text-[10px] font-normal text-emerald-100">Pulihkan 1 klik & push ke Firebase</span>
+                            </button>
+
+                            <button type="button" onclick="openExcelImportModal()" class="p-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold flex flex-col items-start gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-file-excel text-lg"></i>
+                                <span>Import Excel / CSV Barang</span>
+                                <span class="text-[10px] font-normal text-teal-100">Pulihkan dari laporan .xlsx / .csv</span>
+                            </button>
+
+                            <button type="button" onclick="openSnapshotModal()" class="p-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold flex flex-col items-start gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+                                <span>Auto-Snapshot Lokal (<span id="settings-snapshot-count">${getLocalSnapshots().length}</span>)</span>
+                                <span class="text-[10px] font-normal text-amber-100">Rollback titik waktu sebelumnya</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- 1. GOOGLE DRIVE AUTO-EXPORT & LOCAL FOLDER CONFIG -->
@@ -2858,6 +3508,7 @@
                 if (icon) icon.className = 'fa-solid fa-sun text-amber-400';
             }
             loadLocalMirror();
+            updateSnapshotCountBadges();
             applyAppBranding();
 
             // Jika URL Firebase permanen sudah aktif, otomatis tarik data terbaru saat aplikasi dibuka di HP baru
