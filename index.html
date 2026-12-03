@@ -351,12 +351,13 @@
                     </div>
                 </div>
 
-                <div class="relative z-10 pt-6 mt-6 border-t border-white/15 flex items-center justify-between text-xs text-primary-100">
+                <div class="relative z-10 pt-6 mt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-primary-100">
                     <span id="firebase-login-badge" class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-300"></span>
                         Mode Lokal
                     </span>
-                    <span>v4.2 RTDB</span>
+                    <span id="login-live-clock" class="font-mono font-semibold bg-white/10 px-2.5 py-1 rounded-lg border border-white/10">--:--:--</span>
+                    <span>v4.3 RTDB</span>
                 </div>
             </div>
 
@@ -488,6 +489,11 @@
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">EDIT/HAPUS</span>
                     </button>
 
+                    <button type="button" data-nav="kalender" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+                        <span class="flex items-center gap-3"><i class="ph-duotone ph-calendar-blank text-lg"></i> Kalender Riwayat</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300">KALENDER</span>
+                    </button>
+
                     <button type="button" data-nav="checker" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
                         <span class="flex items-center gap-3"><i class="ph-duotone ph-list-checks text-lg"></i> Checker Harian</span>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">AUTO OUT</span>
@@ -545,6 +551,12 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <div id="live-clock-pill" title="Waktu & Tanggal Real-Time" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                        <i class="ph-bold ph-clock text-primary-600 text-sm shrink-0"></i>
+                        <span id="header-clock-date" class="hidden md:inline font-sans font-semibold text-slate-500 dark:text-slate-400">---</span>
+                        <span class="hidden md:inline text-slate-300 dark:text-slate-600">•</span>
+                        <span id="header-clock-time">--:--:--</span>
+                    </div>
                     <button type="button" onclick="openAndroidLinkModal()" title="Bagikan Link ke HP Android Lain" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 border border-primary-200/80 dark:border-primary-800/60 hover:bg-primary-100 transition cursor-pointer">
                         <i class="ph-bold ph-share-network text-sm"></i>
                         <span class="hidden sm:inline">Link HP Lain</span>
@@ -746,6 +758,47 @@
                 if (!iso) return '-';
                 const d = new Date(iso);
                 return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            };
+
+            window.toLocalDateKey = (isoOrDate) => {
+                if (!isoOrDate) return '';
+                if (typeof isoOrDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(isoOrDate.trim())) {
+                    return isoOrDate.trim();
+                }
+                const d = new Date(isoOrDate);
+                if (isNaN(d.getTime())) return '';
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            };
+
+            window.formatFullIndoDate = (dateKey) => {
+                if (!dateKey) return '-';
+                const parts = dateKey.split('-').map(Number);
+                if (parts.length !== 3) return dateKey;
+                const d = new Date(parts[0], parts[1] - 1, parts[2]);
+                return d.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+            };
+
+            let liveClockTimer = null;
+            window.startLiveClock = function() {
+                const tick = () => {
+                    const now = new Date();
+                    const dateShort = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+                    const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+
+                    const hDate = document.getElementById('header-clock-date');
+                    const hTime = document.getElementById('header-clock-time');
+                    const lClock = document.getElementById('login-live-clock');
+
+                    if (hDate) hDate.textContent = dateShort;
+                    if (hTime) hTime.textContent = timeStr;
+                    if (lClock) lClock.textContent = `${dateShort} • ${timeStr}`;
+                };
+                tick();
+                if (liveClockTimer) clearInterval(liveClockTimer);
+                liveClockTimer = setInterval(tick, 1000);
             };
 
             window.showToast = function(message, type = 'info') {
@@ -1052,6 +1105,7 @@
                     reject: 'Reject / Return',
                     opname: 'Stok Opname',
                     mutasi: 'Mutasi Stok (CRUD)',
+                    kalender: 'Kalender Riwayat',
                     checker: 'Checker Harian',
                     harga: 'Update Harga Barang',
                     kalkulator: 'Kalkulator Konversi',
@@ -1078,6 +1132,7 @@
                     case 'reject': renderRejectPage(main); break;
                     case 'opname': renderOpnamePage(main); break;
                     case 'mutasi': renderMutasiCrudPage(main); break;
+                    case 'kalender': renderCalendarHistoryPage(main); break;
                     case 'checker': renderDailyCheckerPage(main); break;
                     case 'harga': renderUpdateHargaPage(main); break;
                     case 'kalkulator': renderCalculatorPage(main); break;
@@ -1148,6 +1203,20 @@
                         Jumlah_Varian: c.totalItems,
                         Total_Unit_Keluar: c.totalQty,
                         Rincian: (c.items || []).map(i => `${i.name} (-${i.qtyOut} ${i.unit})`).join('; ')
+                    }));
+                } else if (datasetKey === 'kalender_hari') {
+                    const selDate = window.calendarHistoryState?.selectedDate || toLocalDateKey(new Date());
+                    title = `Laporan Riwayat Tanggal ${selDate}`;
+                    rows = appState.transactions.filter(t => toLocalDateKey(t.date) === selDate).map(t => ({
+                        Waktu: formatDate(t.date),
+                        Jenis_Mutasi: (t.type || '').toUpperCase(),
+                        SKU: t.sku,
+                        Nama_Barang: t.productName,
+                        Perubahan_Stok: getTransactionStockDelta(t),
+                        Satuan: t.unit || 'Pcs',
+                        Sumber: t.source === 'checker_harian' ? 'Auto Checker Harian' : 'Manual',
+                        Keterangan: t.note || '-',
+                        Petugas: t.pic || '-'
                     }));
                 } else if (datasetKey === 'mutasi') {
                     title = 'Laporan Semua Mutasi Stok';
@@ -1372,7 +1441,13 @@
 
                         <!-- Aktivitas Terbaru -->
                         <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-                            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-4">Transaksi Terbaru</h3>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <h3 class="font-bold text-base text-slate-900 dark:text-white">Transaksi Terbaru</h3>
+                                <button type="button" onclick="navigateTo('kalender')" class="text-xs font-bold text-primary-600 hover:underline flex items-center gap-1 cursor-pointer">
+                                    <i class="ph-bold ph-calendar-blank"></i>
+                                    <span>Lihat Kalender Riwayat →</span>
+                                </button>
+                            </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
@@ -2469,6 +2544,351 @@
                 );
             };
 
+
+            // ---------------------------------------------------------------
+            // 5C. HALAMAN KALENDER RIWAYAT TRANSAKSI & CHECKER HARIAN
+            // ---------------------------------------------------------------
+            window.calendarHistoryState = {
+                year: new Date().getFullYear(),
+                month: new Date().getMonth(),
+                selectedDate: toLocalDateKey(new Date()),
+                typeFilter: 'ALL'
+            };
+
+            function renderCalendarHistoryPage(container) {
+                const { year, month, selectedDate, typeFilter } = window.calendarHistoryState;
+                const todayKey = toLocalDateKey(new Date());
+                const firstDayOfWeek = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+                const monthNames = [
+                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                ];
+
+                // Group transactions by local YYYY-MM-DD
+                const trxByDate = {};
+                let monthTotalMasuk = 0;
+                let monthTotalKeluar = 0;
+                let monthTrxCount = 0;
+
+                appState.transactions.forEach(t => {
+                    const key = toLocalDateKey(t.date);
+                    if (!key) return;
+                    if (!trxByDate[key]) trxByDate[key] = [];
+                    trxByDate[key].push(t);
+
+                    if (key.startsWith(monthPrefix)) {
+                        monthTrxCount++;
+                        if (t.type === 'masuk') monthTotalMasuk += Number(t.qty || 0);
+                        if (t.type === 'keluar') monthTotalKeluar += Number(t.qty || 0);
+                    }
+                });
+
+                // Group daily checkers by local YYYY-MM-DD
+                const checkerByDate = {};
+                appState.dailyCheckers.forEach(c => {
+                    const key = toLocalDateKey(c.date || c.createdAt);
+                    if (!key) return;
+                    if (!checkerByDate[key]) checkerByDate[key] = [];
+                    checkerByDate[key].push(c);
+                });
+
+                const activeDaysInMonth = Object.keys(trxByDate).filter(k => k.startsWith(monthPrefix) && trxByDate[k].length > 0).length;
+
+                // Build year options around current year
+                const currentYear = new Date().getFullYear();
+                const yearOptions = [];
+                for (let y = currentYear - 3; y <= currentYear + 2; y++) {
+                    yearOptions.push(y);
+                }
+
+                // Build calendar day cells
+                let dayCellsHtml = '';
+                for (let blank = 0; blank < firstDayOfWeek; blank++) {
+                    dayCellsHtml += `<div class="min-h-[68px] sm:min-h-[84px] rounded-2xl bg-slate-50/40 dark:bg-slate-800/20 border border-transparent"></div>`;
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+                    const dayTrx = trxByDate[dateStr] || [];
+                    const dayCheckers = checkerByDate[dateStr] || [];
+                    const isSelected = dateStr === selectedDate;
+                    const isToday = dateStr === todayKey;
+
+                    const masukCount = dayTrx.filter(t => t.type === 'masuk').length;
+                    const keluarCount = dayTrx.filter(t => t.type === 'keluar').length;
+                    const otherCount = dayTrx.filter(t => t.type === 'reject' || t.type === 'opname').length;
+
+                    let cellClasses = 'min-h-[68px] sm:min-h-[84px] p-2 sm:p-2.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between ';
+                    if (isSelected) {
+                        cellClasses += 'border-primary-600 bg-primary-50/80 dark:bg-primary-950/40 ring-2 ring-primary-500/30 shadow-xs';
+                    } else if (dayTrx.length > 0) {
+                        cellClasses += 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-primary-400';
+                    } else {
+                        cellClasses += 'border-slate-200/60 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/50';
+                    }
+
+                    dayCellsHtml += `
+                        <button type="button" onclick="selectCalendarHistoryDate('${dateStr}')" class="${cellClasses}">
+                            <div class="flex items-center justify-between gap-1 w-full">
+                                <span class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-primary-700 dark:text-primary-300' : (isToday ? 'text-primary-600' : 'text-slate-800 dark:text-slate-200')}">${day}</span>
+                                ${isToday ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-primary-600 text-white">Hari Ini</span>' : ''}
+                            </div>
+                            <div class="mt-1.5 flex flex-wrap gap-1 w-full">
+                                ${masukCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">+${masukCount}</span>` : ''}
+                                ${keluarCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">-${keluarCount}</span>` : ''}
+                                ${otherCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">${otherCount}</span>` : ''}
+                                ${dayCheckers.length > 0 ? `<span title="Checker Harian" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300"><i class="ph-bold ph-list-checks"></i></span>` : ''}
+                            </div>
+                        </button>
+                    `;
+                }
+
+                // Selected date details
+                const allSelectedTrx = trxByDate[selectedDate] || [];
+                const filteredSelectedTrx = typeFilter === 'ALL'
+                    ? allSelectedTrx
+                    : allSelectedTrx.filter(t => t.type === typeFilter);
+                const selectedCheckers = checkerByDate[selectedDate] || [];
+
+                const selMasukUnit = allSelectedTrx.filter(t => t.type === 'masuk').reduce((s, t) => s + Number(t.qty || 0), 0);
+                const selKeluarUnit = allSelectedTrx.filter(t => t.type === 'keluar').reduce((s, t) => s + Number(t.qty || 0), 0);
+                const selRejectUnit = allSelectedTrx.filter(t => t.type === 'reject').reduce((s, t) => s + Number(t.qty || 0), 0);
+
+                container.innerHTML = `
+                    <div class="animate-fade-in space-y-6">
+                        <!-- Ringkasan Bulanan -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-slate-400">Hari Aktif (${monthNames[month]})</span>
+                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${formatNum(activeDaysInMonth)} Hari</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-primary-600">Total Transaksi Bulan Ini</span>
+                                <p class="text-2xl font-extrabold text-primary-600 mt-1">${formatNum(monthTrxCount)}</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-emerald-600">Masuk (${monthNames[month]})</span>
+                                <p class="text-2xl font-extrabold text-emerald-600 mt-1">+${formatNum(monthTotalMasuk)}</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-blue-600">Keluar (${monthNames[month]})</span>
+                                <p class="text-2xl font-extrabold text-blue-600 mt-1">-${formatNum(monthTotalKeluar)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Grid Utama Kalender & Detail Riwayat Tanggal Terpilih -->
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                            <!-- Panel Kalender Interaktif -->
+                            <div class="xl:col-span-7 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4 h-fit">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2">
+                                        <select onchange="setCalendarMonthYear(this.value, ${year})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-extrabold outline-none cursor-pointer">
+                                            ${monthNames.map((mName, idx) => `<option value="${idx}" ${idx === month ? 'selected' : ''}>${mName}</option>`).join('')}
+                                        </select>
+                                        <select onchange="setCalendarMonthYear(${month}, this.value)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-extrabold outline-none cursor-pointer">
+                                            ${yearOptions.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}
+                                        </select>
+                                    </div>
+
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="shiftCalendarMonth(-1)" title="Bulan Sebelumnya" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                            <i class="ph-bold ph-caret-left"></i>
+                                        </button>
+                                        <button type="button" onclick="jumpCalendarToToday()" class="px-3 py-2 rounded-xl bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 border border-primary-200/80 dark:border-primary-800/60 hover:bg-primary-100 text-xs font-bold transition cursor-pointer">
+                                            Hari Ini
+                                        </button>
+                                        <button type="button" onclick="shiftCalendarMonth(1)" title="Bulan Berikutnya" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                            <i class="ph-bold ph-caret-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Legenda Warna -->
+                                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 pt-1">
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> Barang Masuk</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-blue-500"></span> Barang Keluar</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span> Reject / Opname</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-purple-500"></span> Checker Harian</span>
+                                </div>
+
+                                <!-- Header Hari -->
+                                <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">
+                                    <div class="text-rose-500">Min</div>
+                                    <div>Sen</div>
+                                    <div>Sel</div>
+                                    <div>Rab</div>
+                                    <div>Kam</div>
+                                    <div>Jum</div>
+                                    <div class="text-primary-600">Sab</div>
+                                </div>
+
+                                <!-- Grid Tanggal -->
+                                <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                                    ${dayCellsHtml}
+                                </div>
+                            </div>
+
+                            <!-- Panel Detail Riwayat Tanggal Terpilih -->
+                            <div class="xl:col-span-5 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+                                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-primary-600">Riwayat Tanggal Terpilih</span>
+                                        <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white mt-0.5">${formatFullIndoDate(selectedDate)}</h3>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        ${renderExportDropdown('kalender_hari', 'Export')}
+                                        <button type="button" onclick="openMutationForSelectedCalendarDate()" class="px-3 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1 cursor-pointer">
+                                            <i class="ph-bold ph-plus"></i><span>Mutasi</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Ringkasan Harian -->
+                                <div class="grid grid-cols-3 gap-2.5 text-center">
+                                    <div class="p-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+                                        <p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Masuk</p>
+                                        <p class="text-sm sm:text-base font-extrabold text-emerald-600 mt-0.5">+${formatNum(selMasukUnit)}</p>
+                                    </div>
+                                    <div class="p-2.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50">
+                                        <p class="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-300">Keluar</p>
+                                        <p class="text-sm sm:text-base font-extrabold text-blue-600 mt-0.5">-${formatNum(selKeluarUnit)}</p>
+                                    </div>
+                                    <div class="p-2.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50">
+                                        <p class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-300">Reject</p>
+                                        <p class="text-sm sm:text-base font-extrabold text-rose-600 mt-0.5">${formatNum(selRejectUnit)}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Filter Jenis Mutasi Harian -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${[
+                                        { id: 'ALL', label: `Semua (${allSelectedTrx.length})` },
+                                        { id: 'masuk', label: 'Masuk' },
+                                        { id: 'keluar', label: 'Keluar' },
+                                        { id: 'reject', label: 'Reject' },
+                                        { id: 'opname', label: 'Opname' }
+                                    ].map(tab => `
+                                        <button type="button" onclick="setCalendarTypeFilter('${tab.id}')"
+                                            class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${typeFilter === tab.id ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'}">
+                                            ${tab.label}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <!-- Daftar Riwayat Transaksi Tanggal Ini -->
+                                <div class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1">
+                                    ${filteredSelectedTrx.length === 0 ? `
+                                        <div class="p-8 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700">
+                                            <i class="ph-duotone ph-calendar-x text-3xl text-slate-400"></i>
+                                            <p class="text-xs font-semibold text-slate-500 mt-2">Tidak ada riwayat transaksi pada tanggal ini.</p>
+                                        </div>
+                                    ` : filteredSelectedTrx.map(t => {
+                                        const delta = getTransactionStockDelta(t);
+                                        const badgeMap = {
+                                            masuk: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                                            keluar: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+                                            reject: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+                                            opname: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                                        };
+                                        const timeOnly = new Date(t.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                                        return `
+                                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div class="min-w-0">
+                                                        <div class="flex flex-wrap items-center gap-1.5">
+                                                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${badgeMap[t.type] || 'bg-slate-200 text-slate-700'}">${t.type}</span>
+                                                            <span class="text-[11px] font-mono text-slate-400">${timeOnly} WIB</span>
+                                                            ${t.source === 'checker_harian' ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">Checker</span>' : ''}
+                                                        </div>
+                                                        <p class="font-bold text-sm text-slate-900 dark:text-white mt-1 truncate">${t.productName}</p>
+                                                        <p class="text-[11px] font-mono text-slate-400">${t.sku}</p>
+                                                    </div>
+                                                    <div class="text-right shrink-0">
+                                                        <span class="text-sm font-extrabold ${delta > 0 ? 'text-emerald-600' : (delta < 0 ? 'text-rose-600' : 'text-slate-500')}">
+                                                            ${delta > 0 ? '+' : ''}${formatNum(delta)} ${t.unit || 'Pcs'}
+                                                        </span>
+                                                        <div class="mt-1 flex items-center justify-end gap-1">
+                                                            <button type="button" onclick="openMutationModal('${t.id}')" title="Edit Mutasi" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-primary-600 text-xs cursor-pointer"><i class="ph-bold ph-pencil-simple"></i></button>
+                                                            <button type="button" onclick="deleteMutationCRUD('${t.id}')" title="Hapus Mutasi" class="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-600 text-xs cursor-pointer"><i class="ph-bold ph-trash"></i></button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                                    <span class="truncate">${t.note || '-'}</span>
+                                                    <span class="shrink-0 font-semibold">Oleh: ${t.pic || '-'}</span>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                ${selectedCheckers.length > 0 ? `
+                                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                        <p class="text-xs font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                                            <i class="ph-bold ph-list-checks"></i> Sesi Checker Harian (${selectedCheckers.length})
+                                        </p>
+                                        ${selectedCheckers.map(c => `
+                                            <div class="p-3 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200/70 dark:border-purple-800/50 text-xs">
+                                                <div class="flex items-center justify-between font-bold">
+                                                    <span>${c.shiftNote || 'Checker Harian'}</span>
+                                                    <span class="text-purple-700 dark:text-purple-300">${c.totalItems} SKU (-${formatNum(c.totalQty)} Unit)</span>
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 mt-0.5">Petugas: ${c.checkerName}</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.selectCalendarHistoryDate = function(dateStr) {
+                window.calendarHistoryState.selectedDate = dateStr;
+                renderCurrentPage();
+            };
+
+            window.shiftCalendarMonth = function(delta) {
+                const d = new Date(window.calendarHistoryState.year, window.calendarHistoryState.month + delta, 1);
+                window.calendarHistoryState.year = d.getFullYear();
+                window.calendarHistoryState.month = d.getMonth();
+                renderCurrentPage();
+            };
+
+            window.setCalendarMonthYear = function(m, y) {
+                window.calendarHistoryState.month = Number(m);
+                window.calendarHistoryState.year = Number(y);
+                renderCurrentPage();
+            };
+
+            window.jumpCalendarToToday = function() {
+                const now = new Date();
+                window.calendarHistoryState.year = now.getFullYear();
+                window.calendarHistoryState.month = now.getMonth();
+                window.calendarHistoryState.selectedDate = toLocalDateKey(now);
+                renderCurrentPage();
+            };
+
+            window.setCalendarTypeFilter = function(filterVal) {
+                window.calendarHistoryState.typeFilter = filterVal;
+                renderCurrentPage();
+            };
+
+            window.openMutationForSelectedCalendarDate = function() {
+                openMutationModal();
+                const dateEl = document.getElementById('mut-date');
+                const selDate = window.calendarHistoryState?.selectedDate;
+                if (dateEl && selDate) {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    dateEl.value = `${selDate}T${hh}:${mm}`;
+                }
+            };
 
             // ---------------------------------------------------------------
             // 6. HALAMAN CHECKER HARIAN (KOLOM KOSONG + AUTO BARANG KELUAR)
@@ -3791,6 +4211,7 @@ ${syncLink}`)}`;
             // ---------------------------------------------------------------
             function initEventListeners() {
                 applyVisualSettings();
+                startLiveClock();
 
                 // Setup RTDB di Login
                 const rtdbPanel = document.getElementById('login-rtdb-config-panel');
@@ -4072,7 +4493,7 @@ ${syncLink}`)}`;
                     const list = val ? (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)) : [];
                     window.appState.dailyCheckers = list.sort((a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date));
                     window.saveLocalMirror();
-                    if (window.appState.currentPage === 'checker') window.renderCurrentPage();
+                    if (window.appState.currentPage === 'checker' || window.appState.currentPage === 'kalender') window.renderCurrentPage();
                 });
                 attach('pending_approvals', (val) => {
                     const list = val ? (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)) : [];
