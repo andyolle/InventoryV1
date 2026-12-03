@@ -206,6 +206,111 @@
         </div>
     </div>
 
+    
+    <!-- Modal Tambah / Edit Mutasi (CRUD Mutasi) -->
+    <div id="mutation-modal" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-7 my-auto animate-fade-in">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                <h3 id="mutation-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Tambah Mutasi Stok</h3>
+                <button type="button" onclick="closeMutationModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition cursor-pointer">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form id="mutation-form" onsubmit="saveMutationCRUD(event)" class="mt-4 space-y-4">
+                <input type="hidden" id="mut-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Jenis Mutasi</label>
+                        <select id="mut-type" onchange="onMutationModalTypeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold outline-none">
+                            <option value="masuk">Barang Masuk (+)</option>
+                            <option value="keluar">Barang Keluar (-)</option>
+                            <option value="reject">Reject / Return</option>
+                            <option value="opname">Stok Opname</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Waktu Mutasi</label>
+                        <input type="datetime-local" id="mut-date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Pilih Barang</label>
+                    <select id="mut-product-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none"></select>
+                </div>
+
+                <div id="mut-standard-qty-row" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Jumlah</label>
+                        <input type="number" id="mut-qty" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-extrabold outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Satuan</label>
+                        <select id="mut-unit-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                            <option value="base">Satuan Dasar</option>
+                            <option value="pack">Satuan Kemasan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="mut-opname-row" class="hidden">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Selisih Stok Opname (+/- Unit Dasar)</label>
+                    <input type="number" id="mut-opname-diff" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-extrabold outline-none">
+                </div>
+
+                <div id="mut-reject-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/60">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Kategori Reject</label>
+                        <select id="mut-rej-subtype" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                            <option value="Barang Reject / Rusak">Reject / Rusak</option>
+                            <option value="Return Pelanggan">Return Pelanggan</option>
+                            <option value="Retur ke Supplier">Retur ke Supplier</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tindakan Stok</label>
+                        <select id="mut-rej-action" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                            <option value="Kurangi Stok Layak">Kurangi Stok Layak</option>
+                            <option value="Kembalikan ke Stok Layak">Kembalikan ke Stok Layak</option>
+                            <option value="Karantina Saja">Karantina Saja</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Keterangan / Catatan</label>
+                    <input type="text" id="mut-note" placeholder="Contoh: Barang masuk supplier / koreksi mutasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeMutationModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-md cursor-pointer">Simpan Mutasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Link Sinkronisasi HP Android Lain -->
+    <div id="android-link-modal" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-7 my-auto animate-fade-in">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center text-xl">
+                        <i class="ph-fill ph-device-mobile"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Hubungkan HP Android Lain</h3>
+                        <p class="text-[11px] text-slate-500">Bagikan link agar database RTDB tetap terhubung real-time</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAndroidLinkModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition cursor-pointer">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div id="android-link-modal-body" class="mt-4 space-y-4"></div>
+        </div>
+    </div>
+
     <div id="print-area" class="hidden"></div>
 
     <!-- ===================================================================== -->
@@ -272,6 +377,13 @@
                             <i class="ph-bold ph-plugs-connected"></i> Konfigurasi Firebase RTDB
                         </span>
                         <button type="button" id="btn-close-rtdb-setup" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700 cursor-pointer">Tutup</button>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-primary-50/70 dark:bg-primary-950/30 border border-primary-200/80 dark:border-primary-800/60 space-y-1.5">
+                        <label class="block text-[10px] font-bold uppercase text-primary-700 dark:text-primary-300">Tempel Link / Kode Sync dari HP Lain (Otomatis Terisi)</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="login-cfg-synctoken" placeholder="Tempel link ?rtdb=... atau kode P002-SYNC:..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono outline-none">
+                            <button type="button" onclick="applySyncTokenFromInput('login-cfg-synctoken')" class="px-3 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold shrink-0 cursor-pointer">Terapkan</button>
+                        </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                         <input type="text" id="login-cfg-dburl" placeholder="databaseURL" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 outline-none font-mono focus:ring-2 focus:ring-primary-500">
@@ -371,6 +483,11 @@
                         <span class="flex items-center gap-3"><i class="ph-duotone ph-clipboard-text text-lg"></i> Stok Opname</span>
                     </button>
 
+                    <button type="button" data-nav="mutasi" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+                        <span class="flex items-center gap-3"><i class="ph-duotone ph-arrows-left-right text-lg"></i> Mutasi Stok (CRUD)</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">EDIT/HAPUS</span>
+                    </button>
+
                     <button type="button" data-nav="checker" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
                         <span class="flex items-center gap-3"><i class="ph-duotone ph-list-checks text-lg"></i> Checker Harian</span>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">AUTO OUT</span>
@@ -378,12 +495,16 @@
 
                     <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Alat & Master</p>
 
+                    <button type="button" data-nav="harga" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
+                        <span class="flex items-center gap-3"><i class="ph-duotone ph-tag text-lg"></i> Update Harga</span>
+                    </button>
+
                     <button type="button" data-nav="kalkulator" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
                         <span class="flex items-center gap-3"><i class="ph-duotone ph-calculator text-lg"></i> Kalkulator Konversi</span>
                     </button>
 
                     <button type="button" data-nav="master" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
-                        <span class="flex items-center gap-3"><i class="ph-duotone ph-sliders-horizontal text-lg"></i> Kategori, Satuan & Harga</span>
+                        <span class="flex items-center gap-3"><i class="ph-duotone ph-sliders-horizontal text-lg"></i> Kategori & Satuan</span>
                     </button>
 
                     <!-- Cloud (Hanya Tampil untuk Admin) -->
@@ -424,9 +545,13 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <button type="button" onclick="openAndroidLinkModal()" title="Bagikan Link ke HP Android Lain" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-primary-50 dark:bg-primary-950/50 text-primary-700 dark:text-primary-300 border border-primary-200/80 dark:border-primary-800/60 hover:bg-primary-100 transition cursor-pointer">
+                        <i class="ph-bold ph-share-network text-sm"></i>
+                        <span class="hidden sm:inline">Link HP Lain</span>
+                    </button>
                     <div id="cloud-sync-pill" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
                         <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                        <span id="cloud-sync-text" class="truncate max-w-[110px] sm:max-w-none">Mode Lokal</span>
+                        <span id="cloud-sync-text" class="truncate max-w-[100px] sm:max-w-none">Mode Lokal</span>
                     </div>
                     <button type="button" id="btn-header-darkmode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
                         <i class="ph-bold ph-moon-stars text-lg"></i>
@@ -458,8 +583,59 @@
                 slate: { label: 'Slate Minimalist', 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
             };
 
+            window.decodeSyncPayload = function(rawInput) {
+                if (!rawInput || typeof rawInput !== 'string') return null;
+                let token = rawInput.trim();
+                try {
+                    if (token.includes('rtdb=')) {
+                        const urlObj = new URL(token, window.location.origin);
+                        token = urlObj.searchParams.get('rtdb') || (urlObj.hash.includes('rtdb=') ? urlObj.hash.split('rtdb=')[1].split('&')[0] : token);
+                    } else if (token.startsWith('P002-SYNC:')) {
+                        token = token.slice('P002-SYNC:'.length).trim();
+                    }
+                    const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+                    const padded = b64 + '==='.slice((b64.length + 3) % 4);
+                    const jsonStr = decodeURIComponent(escape(atob(padded)));
+                    const obj = JSON.parse(jsonStr);
+                    if (obj && obj.databaseURL) {
+                        return {
+                            databaseURL: String(obj.databaseURL || '').trim(),
+                            apiKey: String(obj.apiKey || '').trim(),
+                            projectId: String(obj.projectId || '').trim(),
+                            appId: String(obj.appId || 'project_002_inventory').trim()
+                        };
+                    }
+                } catch (e) {}
+                return null;
+            };
+
+            window.encodeSyncPayload = function(cfg, appId) {
+                const payload = JSON.stringify({
+                    databaseURL: (cfg && cfg.databaseURL) || '',
+                    apiKey: (cfg && cfg.apiKey) || '',
+                    projectId: (cfg && cfg.projectId) || '',
+                    appId: appId || 'project_002_inventory'
+                });
+                const b64 = btoa(unescape(encodeURIComponent(payload)));
+                return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            };
+
             function loadSavedRtdbConfig() {
                 try {
+                    const params = new URLSearchParams(window.location.search);
+                    const hashRaw = window.location.hash || '';
+                    const hashToken = hashRaw.includes('rtdb=') ? hashRaw.split('rtdb=')[1].split('&')[0] : '';
+                    const urlToken = params.get('rtdb') || hashToken;
+                    if (urlToken) {
+                        const decoded = window.decodeSyncPayload(urlToken);
+                        if (decoded && decoded.databaseURL) {
+                            localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(decoded));
+                            try {
+                                window.history.replaceState({}, document.title, window.location.pathname);
+                            } catch (e) {}
+                            return decoded;
+                        }
+                    }
                     const raw = localStorage.getItem(STORAGE_KEY_CFG);
                     if (raw) {
                         const parsed = JSON.parse(raw);
@@ -469,13 +645,14 @@
                 return { databaseURL: '', apiKey: '', projectId: '' };
             }
 
+            const initialRtdbCfg = loadSavedRtdbConfig();
             window.appState = {
-                appId: 'project_002_inventory',
+                appId: initialRtdbCfg.appId || 'project_002_inventory',
                 currentUser: null,
                 currentPage: 'dashboard',
                 authMode: 'login',
                 isRtdbConnected: false,
-                rtdbConfig: loadSavedRtdbConfig(),
+                rtdbConfig: initialRtdbCfg,
                 users: [],
                 products: [],
                 transactions: [],
@@ -858,9 +1035,11 @@
                     keluar: 'Barang Keluar',
                     reject: 'Reject / Return',
                     opname: 'Stok Opname',
+                    mutasi: 'Mutasi Stok (CRUD)',
                     checker: 'Checker Harian',
+                    harga: 'Update Harga Barang',
                     kalkulator: 'Kalkulator Konversi',
-                    master: 'Kategori, Satuan & Harga',
+                    master: 'Kategori & Satuan',
                     cloud: 'Cloud & Pengaturan'
                 };
 
@@ -882,7 +1061,9 @@
                     case 'keluar': renderStockMovementPage(main, 'keluar'); break;
                     case 'reject': renderRejectPage(main); break;
                     case 'opname': renderOpnamePage(main); break;
+                    case 'mutasi': renderMutasiCrudPage(main); break;
                     case 'checker': renderDailyCheckerPage(main); break;
+                    case 'harga': renderUpdateHargaPage(main); break;
                     case 'kalkulator': renderCalculatorPage(main); break;
                     case 'master': renderMasterCrudPage(main); break;
                     case 'cloud': renderCloudSettingsPage(main); break;
@@ -951,6 +1132,18 @@
                         Jumlah_Varian: c.totalItems,
                         Total_Unit_Keluar: c.totalQty,
                         Rincian: (c.items || []).map(i => `${i.name} (-${i.qtyOut} ${i.unit})`).join('; ')
+                    }));
+                } else if (datasetKey === 'mutasi') {
+                    title = 'Laporan Semua Mutasi Stok';
+                    rows = appState.transactions.map(t => ({
+                        Tanggal: formatDate(t.date),
+                        Jenis_Mutasi: (t.type || '').toUpperCase(),
+                        SKU: t.sku,
+                        Nama_Barang: t.productName,
+                        Perubahan_Stok: getTransactionStockDelta(t),
+                        Satuan: t.unit || 'Pcs',
+                        Keterangan: t.note || '-',
+                        Petugas: t.pic || '-'
                     }));
                 } else {
                     title = `Laporan Riwayat Barang ${datasetKey.toUpperCase()}`;
@@ -1649,16 +1842,23 @@
                                             ${!isMasuk ? '<th class="py-3 px-3">Sumber</th>' : ''}
                                             <th class="py-3 px-3">Jumlah</th>
                                             <th class="py-3 px-3">Keterangan</th>
+                                            <th class="py-3 px-3 text-right">Aksi CRUD</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-                                        ${history.length === 0 ? `<tr><td colspan="${isMasuk ? 4 : 5}" class="py-10 text-center text-slate-400">Belum ada riwayat.</td></tr>` : history.map(t => `
+                                        ${history.length === 0 ? `<tr><td colspan="${isMasuk ? 5 : 6}" class="py-10 text-center text-slate-400">Belum ada riwayat.</td></tr>` : history.map(t => `
                                             <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                                                 <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${formatDate(t.date)}</td>
                                                 <td class="py-3 px-3"><p class="font-bold">${t.productName}</p><span class="text-[11px] font-mono text-slate-400">${t.sku}</span></td>
                                                 ${!isMasuk ? `<td class="py-3 px-3 whitespace-nowrap">${t.source === 'checker_harian' ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Auto: Checker Harian</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Manual</span>'}</td>` : ''}
                                                 <td class="py-3 px-3 font-extrabold ${isMasuk ? 'text-emerald-600' : 'text-blue-600'} whitespace-nowrap">${isMasuk ? '+' : '-'}${formatNum(t.qty)} ${t.unit || 'Pcs'}</td>
                                                 <td class="py-3 px-3 text-xs text-slate-500">${t.note || '-'}</td>
+                                                <td class="py-3 px-3 text-right whitespace-nowrap">
+                                                    <div class="inline-flex items-center gap-1">
+                                                        <button type="button" onclick="openMutationModal('${t.id}')" title="Edit Mutasi" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 text-slate-600 dark:text-slate-300 hover:text-primary-600 transition cursor-pointer"><i class="ph-bold ph-pencil-simple"></i></button>
+                                                        <button type="button" onclick="deleteMutationCRUD('${t.id}')" title="Hapus Mutasi" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 text-slate-600 dark:text-slate-300 hover:text-rose-600 transition cursor-pointer"><i class="ph-bold ph-trash"></i></button>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         `).join('')}
                                     </tbody>
@@ -1756,16 +1956,23 @@
                                             <th class="py-3 px-3">Kategori</th>
                                             <th class="py-3 px-3">Jumlah</th>
                                             <th class="py-3 px-3">Catatan</th>
+                                            <th class="py-3 px-3 text-right">Aksi CRUD</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-                                        ${history.length === 0 ? `<tr><td colspan="5" class="py-10 text-center text-slate-400">Belum ada catatan reject/return.</td></tr>` : history.map(t => `
+                                        ${history.length === 0 ? `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada catatan reject/return.</td></tr>` : history.map(t => `
                                             <tr>
                                                 <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${formatDate(t.date)}</td>
                                                 <td class="py-3 px-3 font-bold">${t.productName}</td>
                                                 <td class="py-3 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">${t.subType || 'Reject'}</span></td>
                                                 <td class="py-3 px-3 font-extrabold text-rose-600 whitespace-nowrap">${formatNum(t.qty)} ${t.unit || 'Pcs'}</td>
                                                 <td class="py-3 px-3 text-xs text-slate-500">${t.note || '-'}</td>
+                                                <td class="py-3 px-3 text-right whitespace-nowrap">
+                                                    <div class="inline-flex items-center gap-1">
+                                                        <button type="button" onclick="openMutationModal('${t.id}')" title="Edit Mutasi" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 text-slate-600 dark:text-slate-300 hover:text-primary-600 transition cursor-pointer"><i class="ph-bold ph-pencil-simple"></i></button>
+                                                        <button type="button" onclick="deleteMutationCRUD('${t.id}')" title="Hapus Mutasi" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 text-slate-600 dark:text-slate-300 hover:text-rose-600 transition cursor-pointer"><i class="ph-bold ph-trash"></i></button>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         `).join('')}
                                     </tbody>
@@ -1874,6 +2081,378 @@
                 renderCurrentPage();
                 showToast(changedCount > 0 ? `${changedCount} item disesuaikan!` : 'Tidak ada selisih stok untuk diterapkan.', changedCount > 0 ? 'success' : 'info');
             };
+
+            // ---------------------------------------------------------------
+            // 5B. HALAMAN MUTASI STOK (FULL CRUD: CREATE, READ, UPDATE, DELETE)
+            // ---------------------------------------------------------------
+            window.mutasiFilters = { search: '', type: 'ALL', dateFrom: '', dateTo: '' };
+
+            window.getTransactionStockDelta = function(trx) {
+                if (!trx) return 0;
+                const q = Number(trx.qty || 0);
+                if (trx.type === 'masuk') return q;
+                if (trx.type === 'keluar') return -q;
+                if (trx.type === 'reject') {
+                    if (trx.actionTaken === 'Kembalikan ke Stok Layak') return q;
+                    if (trx.actionTaken === 'Karantina Saja') return 0;
+                    return -q;
+                }
+                if (trx.type === 'opname') return q;
+                return 0;
+            };
+
+            function renderMutasiCrudPage(container) {
+                const { search, type, dateFrom, dateTo } = window.mutasiFilters;
+                const filtered = appState.transactions.filter(t => {
+                    const matchSearch = !search ||
+                        (t.productName || '').toLowerCase().includes(search.toLowerCase()) ||
+                        (t.sku || '').toLowerCase().includes(search.toLowerCase()) ||
+                        (t.note || '').toLowerCase().includes(search.toLowerCase()) ||
+                        (t.pic || '').toLowerCase().includes(search.toLowerCase());
+                    const matchType = type === 'ALL' || t.type === type;
+                    const tDateStr = (t.date || '').slice(0, 10);
+                    const matchFrom = !dateFrom || (tDateStr && tDateStr >= dateFrom);
+                    const matchTo = !dateTo || (tDateStr && tDateStr <= dateTo);
+                    return matchSearch && matchType && matchFrom && matchTo;
+                });
+
+                const totalMasuk = appState.transactions.filter(t => t.type === 'masuk').reduce((s, t) => s + Number(t.qty || 0), 0);
+                const totalKeluar = appState.transactions.filter(t => t.type === 'keluar').reduce((s, t) => s + Number(t.qty || 0), 0);
+                const totalReject = appState.transactions.filter(t => t.type === 'reject').reduce((s, t) => s + Number(t.qty || 0), 0);
+
+                container.innerHTML = `
+                    <div class="animate-fade-in space-y-6">
+                        <!-- KPI Mutasi -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-slate-400">Total Riwayat Mutasi</span>
+                                <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${formatNum(appState.transactions.length)}</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-emerald-600">Total Unit Masuk</span>
+                                <p class="text-2xl font-extrabold text-emerald-600 mt-1">+${formatNum(totalMasuk)}</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-blue-600">Total Unit Keluar</span>
+                                <p class="text-2xl font-extrabold text-blue-600 mt-1">-${formatNum(totalKeluar)}</p>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <span class="text-[11px] font-bold uppercase text-rose-600">Total Reject / Return</span>
+                                <p class="text-2xl font-extrabold text-rose-600 mt-1">${formatNum(totalReject)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Filter & Tombol Create Mutasi -->
+                        <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Semua Mutasi Barang (CRUD)</h3>
+                                    <p class="text-xs text-slate-500">Tambah, lihat, ubah (edit), atau hapus mutasi — stok fisik barang otomatis disesuaikan.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    ${renderExportDropdown('mutasi', 'Export Mutasi')}
+                                    <button type="button" onclick="openMutationModal()" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                                        <i class="ph-bold ph-plus"></i>
+                                        <span>Tambah Mutasi</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-1">
+                                <div class="lg:col-span-5 relative">
+                                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" value="${search}" oninput="updateMutasiFilter('search', this.value)" placeholder="Cari barang, SKU, keterangan, petugas..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div class="lg:col-span-3">
+                                    <select onchange="updateMutasiFilter('type', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold outline-none">
+                                        <option value="ALL" ${type === 'ALL' ? 'selected' : ''}>Semua Jenis Mutasi</option>
+                                        <option value="masuk" ${type === 'masuk' ? 'selected' : ''}>Barang Masuk</option>
+                                        <option value="keluar" ${type === 'keluar' ? 'selected' : ''}>Barang Keluar</option>
+                                        <option value="reject" ${type === 'reject' ? 'selected' : ''}>Reject / Return</option>
+                                        <option value="opname" ${type === 'opname' ? 'selected' : ''}>Stok Opname</option>
+                                    </select>
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <input type="date" value="${dateFrom}" onchange="updateMutasiFilter('dateFrom', this.value)" title="Dari Tanggal" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none">
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <input type="date" value="${dateTo}" onchange="updateMutasiFilter('dateTo', this.value)" title="Sampai Tanggal" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Mutasi CRUD -->
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            <th class="py-3.5 px-4">Waktu</th>
+                                            <th class="py-3.5 px-4">Jenis</th>
+                                            <th class="py-3.5 px-4">Barang & SKU</th>
+                                            <th class="py-3.5 px-4">Dampak Stok</th>
+                                            <th class="py-3.5 px-4">Keterangan & Petugas</th>
+                                            <th class="py-3.5 px-4 text-right">Aksi CRUD</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                        ${filtered.length === 0 ? `
+                                            <tr><td colspan="6" class="py-12 text-center text-slate-400">Tidak ada data mutasi yang cocok.</td></tr>
+                                        ` : filtered.map(t => {
+                                            const delta = getTransactionStockDelta(t);
+                                            const badgeMap = {
+                                                masuk: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+                                                keluar: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+                                                reject: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+                                                opname: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                                            };
+                                            const deltaColor = delta > 0 ? 'text-emerald-600' : (delta < 0 ? 'text-rose-600' : 'text-slate-500');
+                                            const deltaLabel = delta > 0 ? `+${formatNum(delta)}` : formatNum(delta);
+                                            return `
+                                                <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition">
+                                                    <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${formatDate(t.date)}</td>
+                                                    <td class="py-3.5 px-4 whitespace-nowrap">
+                                                        <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${badgeMap[t.type] || 'bg-slate-100 text-slate-700'}">${t.type}</span>
+                                                        ${t.source === 'checker_harian' ? '<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">Checker</span>' : ''}
+                                                    </td>
+                                                    <td class="py-3.5 px-4">
+                                                        <p class="font-bold text-slate-900 dark:text-white">${t.productName}</p>
+                                                        <span class="text-[11px] font-mono text-slate-400">${t.sku}</span>
+                                                    </td>
+                                                    <td class="py-3.5 px-4 font-extrabold ${deltaColor} whitespace-nowrap">
+                                                        ${deltaLabel} ${t.unit || 'Pcs'}
+                                                        ${t.type === 'reject' && t.actionTaken ? `<p class="text-[10px] font-normal text-slate-400">${t.actionTaken}</p>` : ''}
+                                                    </td>
+                                                    <td class="py-3.5 px-4">
+                                                        <p class="text-xs text-slate-600 dark:text-slate-300">${t.note || '-'}</p>
+                                                        <p class="text-[11px] text-slate-400 mt-0.5">Oleh: ${t.pic || '-'}</p>
+                                                    </td>
+                                                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                                        <div class="inline-flex items-center gap-1.5">
+                                                            <button type="button" onclick="openMutationModal('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 text-slate-700 dark:text-slate-200 hover:text-primary-600 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                                                                <i class="ph-bold ph-pencil-simple"></i><span>Edit</span>
+                                                            </button>
+                                                            <button type="button" onclick="deleteMutationCRUD('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 text-slate-700 dark:text-slate-200 hover:text-rose-600 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                                                                <i class="ph-bold ph-trash"></i><span>Hapus</span>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.updateMutasiFilter = function(key, val) {
+                window.mutasiFilters[key] = val;
+                renderCurrentPage();
+            };
+
+            function toDatetimeLocalValue(isoStr) {
+                const d = isoStr ? new Date(isoStr) : new Date();
+                if (isNaN(d.getTime())) return new Date().toISOString().slice(0, 16);
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            }
+
+            window.onMutationModalTypeChange = function() {
+                const type = document.getElementById('mut-type').value;
+                const stdRow = document.getElementById('mut-standard-qty-row');
+                const opnRow = document.getElementById('mut-opname-row');
+                const rejRow = document.getElementById('mut-reject-fields');
+                if (type === 'opname') {
+                    stdRow.classList.add('hidden');
+                    opnRow.classList.remove('hidden');
+                    rejRow.classList.add('hidden');
+                } else if (type === 'reject') {
+                    stdRow.classList.remove('hidden');
+                    opnRow.classList.add('hidden');
+                    rejRow.classList.remove('hidden');
+                } else {
+                    stdRow.classList.remove('hidden');
+                    opnRow.classList.add('hidden');
+                    rejRow.classList.add('hidden');
+                }
+            };
+
+            window.openMutationModal = function(trxId = null) {
+                if (!appState.products.length) {
+                    showToast('Tambahkan data barang terlebih dahulu.', 'warning');
+                    return;
+                }
+                const modal = document.getElementById('mutation-modal');
+                const prodSel = document.getElementById('mut-product-id');
+                prodSel.innerHTML = appState.products.map(p => `<option value="${p.id}">${p.sku} - ${p.name} (Stok: ${p.stock} ${p.unitBase})</option>`).join('');
+
+                if (trxId) {
+                    const trx = appState.transactions.find(t => t.id === trxId);
+                    if (!trx) return;
+                    document.getElementById('mutation-modal-title').textContent = 'Edit Data Mutasi';
+                    document.getElementById('mut-id').value = trx.id;
+                    document.getElementById('mut-type').value = trx.type || 'masuk';
+                    document.getElementById('mut-date').value = toDatetimeLocalValue(trx.date);
+                    if (appState.products.some(p => p.id === trx.productId)) {
+                        prodSel.value = trx.productId;
+                    }
+                    document.getElementById('mut-unit-mode').value = 'base';
+                    document.getElementById('mut-qty').value = Math.abs(Number(trx.qty || 1));
+                    document.getElementById('mut-opname-diff').value = Number(trx.qty || 0);
+                    if (trx.subType) document.getElementById('mut-rej-subtype').value = trx.subType;
+                    if (trx.actionTaken) document.getElementById('mut-rej-action').value = trx.actionTaken;
+                    document.getElementById('mut-note').value = trx.note === '-' ? '' : (trx.note || '');
+                } else {
+                    document.getElementById('mutation-modal-title').textContent = 'Tambah Mutasi Baru';
+                    document.getElementById('mut-id').value = '';
+                    document.getElementById('mut-type').value = (appState.currentPage === 'keluar' || appState.currentPage === 'reject') ? appState.currentPage : 'masuk';
+                    document.getElementById('mut-date').value = toDatetimeLocalValue();
+                    document.getElementById('mut-unit-mode').value = 'base';
+                    document.getElementById('mut-qty').value = 1;
+                    document.getElementById('mut-opname-diff').value = 0;
+                    document.getElementById('mut-note').value = '';
+                }
+
+                onMutationModalTypeChange();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            window.closeMutationModal = function() {
+                document.getElementById('mutation-modal')?.classList.add('hidden');
+                document.getElementById('mutation-modal')?.classList.remove('flex');
+            };
+
+            window.saveMutationCRUD = async function(e) {
+                e.preventDefault();
+                const editId = document.getElementById('mut-id').value;
+                const type = document.getElementById('mut-type').value;
+                const dateInput = document.getElementById('mut-date').value;
+                const isoDate = dateInput ? new Date(dateInput).toISOString() : new Date().toISOString();
+                const newProdId = document.getElementById('mut-product-id').value;
+                const newProd = appState.products.find(p => p.id === newProdId);
+                if (!newProd) return;
+
+                const unitMode = document.getElementById('mut-unit-mode').value;
+                const rawQty = Number(document.getElementById('mut-qty').value || 0);
+                const opnameDiff = Number(document.getElementById('mut-opname-diff').value || 0);
+                const subType = document.getElementById('mut-rej-subtype').value;
+                const actionTaken = document.getElementById('mut-rej-action').value;
+                const noteInput = document.getElementById('mut-note').value.trim();
+
+                let storedQty = 0;
+                if (type === 'opname') {
+                    storedQty = opnameDiff;
+                } else {
+                    if (rawQty <= 0) { showToast('Jumlah harus lebih dari 0.', 'warning'); return; }
+                    storedQty = rawQty * (unitMode === 'pack' ? Number(newProd.unitQty || 1) : 1);
+                }
+
+                const newTrxObj = {
+                    id: editId || ('trx-' + Date.now()),
+                    type,
+                    source: 'manual',
+                    date: isoDate,
+                    productId: newProd.id,
+                    productName: newProd.name,
+                    sku: newProd.sku,
+                    qty: storedQty,
+                    unit: newProd.unitBase,
+                    ...(type === 'reject' ? { subType, actionTaken } : {}),
+                    note: unitMode === 'pack' && type !== 'opname'
+                        ? `${rawQty} ${newProd.unitPack} (${storedQty} ${newProd.unitBase})${noteInput ? ' - ' + noteInput : ''}`
+                        : (noteInput || '-'),
+                    pic: appState.currentUser?.name || 'Petugas'
+                };
+
+                const newDelta = getTransactionStockDelta(newTrxObj);
+
+                if (editId) {
+                    const oldTrx = appState.transactions.find(t => t.id === editId);
+                    if (!oldTrx) return;
+                    newTrxObj.source = oldTrx.source || 'manual';
+                    const oldDelta = getTransactionStockDelta(oldTrx);
+                    const oldProd = appState.products.find(p => p.id === oldTrx.productId);
+
+                    if (oldProd && oldProd.id === newProd.id) {
+                        const adjustedStock = Number(newProd.stock) - oldDelta + newDelta;
+                        if (adjustedStock < 0) {
+                            showToast(`Gagal edit mutasi: stok akhir "${newProd.name}" tidak boleh minus (${adjustedStock}).`, 'error');
+                            return;
+                        }
+                        await saveProductToCloud({ ...newProd, stock: adjustedStock, updatedAt: new Date().toISOString() });
+                    } else {
+                        if (oldProd) {
+                            const revertedOldStock = Number(oldProd.stock) - oldDelta;
+                            if (revertedOldStock < 0) {
+                                showToast(`Gagal memindahkan mutasi: stok "${oldProd.name}" akan minus (${revertedOldStock}).`, 'error');
+                                return;
+                            }
+                            await saveProductToCloud({ ...oldProd, stock: revertedOldStock, updatedAt: new Date().toISOString() });
+                        }
+                        const targetStock = Number(newProd.stock) + newDelta;
+                        if (targetStock < 0) {
+                            showToast(`Stok "${newProd.name}" tidak mencukupi (Sisa: ${newProd.stock}).`, 'error');
+                            return;
+                        }
+                        await saveProductToCloud({ ...newProd, stock: targetStock, updatedAt: new Date().toISOString() });
+                    }
+
+                    const idx = appState.transactions.findIndex(t => t.id === editId);
+                    if (idx >= 0) appState.transactions[idx] = newTrxObj;
+                    appState.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    saveLocalMirror();
+                    await window.rtdbBridge.setNode(`transactions/${newTrxObj.id}`, newTrxObj);
+                    closeMutationModal();
+                    renderCurrentPage();
+                    showToast('Mutasi diperbarui & stok otomatis disesuaikan!', 'success');
+                } else {
+                    const targetStock = Number(newProd.stock) + newDelta;
+                    if (targetStock < 0) {
+                        showToast(`Stok tidak mencukupi! Sisa stok: ${newProd.stock} ${newProd.unitBase}.`, 'error');
+                        return;
+                    }
+                    await saveProductToCloud({ ...newProd, stock: targetStock, updatedAt: new Date().toISOString() });
+                    await saveTransactionToCloud(newTrxObj);
+                    closeMutationModal();
+                    renderCurrentPage();
+                    showToast('Mutasi baru berhasil disimpan!', 'success');
+                }
+            };
+
+            window.deleteMutationCRUD = function(trxId) {
+                const trx = appState.transactions.find(t => t.id === trxId);
+                if (!trx) return;
+                const delta = getTransactionStockDelta(trx);
+                const prod = appState.products.find(p => p.id === trx.productId);
+                const revertText = prod && delta !== 0
+                    ? `<br><span class="text-xs font-semibold text-amber-600">Stok "${prod.name}" akan dikembalikan otomatis (${delta > 0 ? '-' + delta : '+' + Math.abs(delta)} ${prod.unitBase}).</span>`
+                    : '';
+
+                showConfirmModal(
+                    'Hapus Data Mutasi?',
+                    `Hapus mutasi <strong>${(trx.type || '').toUpperCase()}</strong> untuk <strong>${trx.productName}</strong> (${trx.qty} ${trx.unit || 'Pcs'})?${revertText}`,
+                    async () => {
+                        if (prod && delta !== 0) {
+                            const revertedStock = Number(prod.stock) - delta;
+                            if (revertedStock < 0) {
+                                showToast(`Tidak dapat menghapus mutasi ini karena stok "${prod.name}" akan menjadi negatif (${revertedStock}).`, 'error');
+                                return;
+                            }
+                            await saveProductToCloud({ ...prod, stock: revertedStock, updatedAt: new Date().toISOString() });
+                        }
+                        appState.transactions = appState.transactions.filter(t => t.id !== trxId);
+                        saveLocalMirror();
+                        await window.rtdbBridge.removeNode(`transactions/${trxId}`);
+                        renderCurrentPage();
+                        showToast('Data mutasi dihapus & stok dikembalikan!', 'success');
+                    }
+                );
+            };
+
 
             // ---------------------------------------------------------------
             // 6. HALAMAN CHECKER HARIAN (KOLOM KOSONG + AUTO BARANG KELUAR)
@@ -2325,53 +2904,340 @@
             };
 
             // ---------------------------------------------------------------
-            // 8. HALAMAN MASTER KATEGORI, SATUAN & HARGA (CRUD)
+            // 8A. HALAMAN KHUSUS UPDATE HARGA (BEDA HALAMAN DALAM APLIKASI)
             // ---------------------------------------------------------------
-            function renderMasterCrudPage(container) {
+            window.hargaPageFilters = { search: '', category: 'ALL' };
+            window.priceHistoryLogs = [];
+
+            function renderUpdateHargaPage(container) {
+                const { search, category } = window.hargaPageFilters;
+                const filtered = appState.products.filter(p => {
+                    const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.sku.toLowerCase().includes(search.toLowerCase());
+                    const matchCat = category === 'ALL' || p.category === category;
+                    return matchSearch && matchCat;
+                });
+
                 container.innerHTML = `
                     <div class="animate-fade-in space-y-6">
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                            <!-- CRUD Kategori -->
-                            <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4 h-fit">
-                                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Kategori Barang</h3>
-                                <form onsubmit="addCategoryCRUD(event)" class="flex gap-2">
-                                    <input type="text" id="new-category-name" required class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none">
-                                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">Tambah</button>
-                                </form>
+                        <!-- Penyesuaian Harga Massal (Bulk Price Adjustment) -->
+                        <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 text-primary-600 flex items-center justify-center text-xl">
+                                        <i class="ph-duotone ph-tag"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Update Harga Barang</h3>
+                                        <p class="text-xs text-slate-500">Perbarui harga satuan maupun harga kemasan secara individual atau massal per kategori.</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="saveAllEditedPrices()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2 cursor-pointer">
+                                    <i class="ph-bold ph-floppy-disk"></i>
+                                    <span>Simpan Semua Perubahan Harga</span>
+                                </button>
+                            </div>
+
+                            <!-- Kalkulator Penyesuaian Massal -->
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                                <div class="lg:col-span-3">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Target Kategori</label>
+                                    <select id="bulk-price-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                                        <option value="ALL">Semua Kategori (${appState.products.length} Barang)</option>
+                                        ${appState.categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Aksi Harga</label>
+                                    <select id="bulk-price-dir" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none">
+                                        <option value="up">Naikkan (+)</option>
+                                        <option value="down">Turunkan (-)</option>
+                                    </select>
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Satuan Hitung</label>
+                                    <select id="bulk-price-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                                        <option value="percent">Persentase (%)</option>
+                                        <option value="nominal">Nominal (Rp)</option>
+                                    </select>
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nilai Penyesuaian</label>
+                                    <input type="number" id="bulk-price-val" min="0" step="any" placeholder="Contoh: 10" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none">
+                                </div>
+                                <div class="lg:col-span-3">
+                                    <button type="button" onclick="applyBulkPricePreview()" class="w-full py-2.5 px-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">
+                                        Terapkan Massal ke Tabel
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Filter Pencarian Halaman Update Harga -->
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <div class="relative flex-1 min-w-[200px]">
+                                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" value="${search}" oninput="updateHargaFilter('search', this.value)" placeholder="Cari nama barang atau SKU..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <select onchange="updateHargaFilter('category', this.value)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-semibold outline-none">
+                                    <option value="ALL">Semua Kategori</option>
+                                    ${appState.categories.map(c => `<option value="${c}" ${category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Update Harga Per Produk -->
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-500">
+                                            <th class="py-3.5 px-4">Produk & SKU</th>
+                                            <th class="py-3.5 px-4">Kategori</th>
+                                            <th class="py-3.5 px-4">Konversi Kemasan</th>
+                                            <th class="py-3.5 px-4">Harga Lama</th>
+                                            <th class="py-3.5 px-4 w-40">Harga Satuan Baru (Rp)</th>
+                                            <th class="py-3.5 px-4 w-44">Harga Kemasan Baru (Rp)</th>
+                                            <th class="py-3.5 px-4">Status</th>
+                                            <th class="py-3.5 px-4 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                        ${filtered.length === 0 ? `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs">Tidak ada data barang.</td></tr>` : filtered.map(p => `
+                                            <tr id="prc-row-${p.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                                                <td class="py-3.5 px-4">
+                                                    <p class="font-bold text-slate-900 dark:text-white">${p.name}</p>
+                                                    <span class="text-[11px] font-mono text-slate-400">${p.sku}</span>
+                                                </td>
+                                                <td class="py-3.5 px-4"><span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium">${p.category}</span></td>
+                                                <td class="py-3.5 px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">1 ${p.unitPack} = ${p.unitQty} ${p.unitBase}</td>
+                                                <td class="py-3.5 px-4 whitespace-nowrap text-xs">
+                                                    <p class="font-semibold text-slate-600 dark:text-slate-300">${formatRp(p.priceUnit)} /${p.unitBase}</p>
+                                                    <p class="text-slate-400">${formatRp(p.pricePack)} /${p.unitPack}</p>
+                                                </td>
+                                                <td class="py-3.5 px-4">
+                                                    <input type="number" min="0" id="prc-unit-${p.id}" data-orig-unit="${p.priceUnit}" data-orig-pack="${p.pricePack}" data-qty="${p.unitQty}" value="${p.priceUnit}" oninput="onHargaInputSync('${p.id}', 'unit')" class="prc-unit-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                                                </td>
+                                                <td class="py-3.5 px-4">
+                                                    <input type="number" min="0" id="prc-pack-${p.id}" value="${p.pricePack}" oninput="onHargaInputSync('${p.id}', 'pack')" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs sm:text-sm text-primary-600 outline-none focus:ring-2 focus:ring-primary-500">
+                                                </td>
+                                                <td class="py-3.5 px-4 whitespace-nowrap" id="prc-diff-${p.id}">
+                                                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400">Tetap</span>
+                                                </td>
+                                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                                    <button type="button" onclick="saveSingleProductPrice('${p.id}')" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">Update</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        ${window.priceHistoryLogs.length > 0 ? `
+                            <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+                                <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-3">Riwayat Update Harga Sesi Ini</h4>
                                 <div class="space-y-2">
-                                    ${appState.categories.map((cat, i) => `
-                                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
-                                            <span class="text-sm font-semibold">${cat}</span>
-                                            <button type="button" onclick="deleteCategoryCRUD(${i})" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition cursor-pointer"><i class="ph-bold ph-trash"></i></button>
+                                    ${window.priceHistoryLogs.slice(0, 8).map(log => `
+                                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                                            <div><strong class="text-slate-900 dark:text-white">${log.name}</strong> <span class="text-slate-400">(${log.sku})</span></div>
+                                            <div class="font-semibold text-primary-600">${formatRp(log.oldUnit)} → ${formatRp(log.newUnit)} /${log.unitBase}</div>
                                         </div>
                                     `).join('')}
                                 </div>
                             </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
 
-                            <!-- CRUD Harga & Isi Satuan Produk -->
-                            <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
-                                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Harga Satuan & Isi Kemasan</h3>
+            window.updateHargaFilter = function(key, val) {
+                window.hargaPageFilters[key] = val;
+                renderCurrentPage();
+            };
+
+            window.onHargaInputSync = function(prodId, sourceField) {
+                const unitEl = document.getElementById(`prc-unit-${prodId}`);
+                const packEl = document.getElementById(`prc-pack-${prodId}`);
+                const diffEl = document.getElementById(`prc-diff-${prodId}`);
+                const rowEl = document.getElementById(`prc-row-${prodId}`);
+                if (!unitEl || !packEl) return;
+
+                const qty = Math.max(1, Number(unitEl.getAttribute('data-qty') || 1));
+                const origUnit = Number(unitEl.getAttribute('data-orig-unit') || 0);
+                const origPack = Number(unitEl.getAttribute('data-orig-pack') || 0);
+
+                if (sourceField === 'unit') {
+                    packEl.value = Math.round(Number(unitEl.value || 0) * qty);
+                } else if (sourceField === 'pack') {
+                    unitEl.value = Math.round(Number(packEl.value || 0) / qty);
+                }
+
+                const newUnit = Number(unitEl.value || 0);
+                const newPack = Number(packEl.value || 0);
+                const deltaUnit = newUnit - origUnit;
+
+                if (diffEl) {
+                    if (newUnit === origUnit && newPack === origPack) {
+                        diffEl.innerHTML = `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400">Tetap</span>`;
+                        if (rowEl) rowEl.classList.remove('bg-amber-50/60', 'dark:bg-amber-950/20');
+                    } else if (deltaUnit > 0) {
+                        diffEl.innerHTML = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700">+${formatRp(deltaUnit)}</span>`;
+                        if (rowEl) rowEl.classList.add('bg-amber-50/60', 'dark:bg-amber-950/20');
+                    } else if (deltaUnit < 0) {
+                        diffEl.innerHTML = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700">-${formatRp(Math.abs(deltaUnit))}</span>`;
+                        if (rowEl) rowEl.classList.add('bg-amber-50/60', 'dark:bg-amber-950/20');
+                    } else {
+                        diffEl.innerHTML = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700">Kemasan Diubah</span>`;
+                        if (rowEl) rowEl.classList.add('bg-amber-50/60', 'dark:bg-amber-950/20');
+                    }
+                }
+            };
+
+            window.applyBulkPricePreview = function() {
+                const targetCat = document.getElementById('bulk-price-cat')?.value || 'ALL';
+                const dir = document.getElementById('bulk-price-dir')?.value || 'up';
+                const mode = document.getElementById('bulk-price-mode')?.value || 'percent';
+                const val = Number(document.getElementById('bulk-price-val')?.value || 0);
+                if (val <= 0) {
+                    showToast('Masukkan nilai penyesuaian harga > 0.', 'warning');
+                    return;
+                }
+                let affected = 0;
+                appState.products.forEach(p => {
+                    if (targetCat !== 'ALL' && p.category !== targetCat) return;
+                    const unitEl = document.getElementById(`prc-unit-${p.id}`);
+                    if (!unitEl) return;
+                    const basePrice = Number(unitEl.value || p.priceUnit || 0);
+                    let nextPrice = basePrice;
+                    if (mode === 'percent') {
+                        const diff = basePrice * (val / 100);
+                        nextPrice = dir === 'up' ? Math.round(basePrice + diff) : Math.max(0, Math.round(basePrice - diff));
+                    } else {
+                        nextPrice = dir === 'up' ? Math.round(basePrice + val) : Math.max(0, Math.round(basePrice - val));
+                    }
+                    unitEl.value = nextPrice;
+                    onHargaInputSync(p.id, 'unit');
+                    affected++;
+                });
+                showToast(affected > 0 ? `Preview harga massal diterapkan ke ${affected} barang. Klik "Simpan Semua Perubahan Harga" untuk menyimpan.` : 'Tidak ada barang pada kategori terpilih.', affected > 0 ? 'info' : 'warning');
+            };
+
+            window.saveSingleProductPrice = async function(prodId) {
+                const prod = appState.products.find(p => p.id === prodId);
+                if (!prod) return;
+                const priceUnit = Math.max(0, Number(document.getElementById(`prc-unit-${prodId}`)?.value || 0));
+                const pricePack = Math.max(0, Number(document.getElementById(`prc-pack-${prodId}`)?.value || 0));
+                if (priceUnit === Number(prod.priceUnit) && pricePack === Number(prod.pricePack)) {
+                    showToast(`Harga "${prod.name}" tidak berubah.`, 'info');
+                    return;
+                }
+                window.priceHistoryLogs.unshift({ name: prod.name, sku: prod.sku, oldUnit: prod.priceUnit, newUnit: priceUnit, unitBase: prod.unitBase });
+                await saveProductToCloud({ ...prod, priceUnit, pricePack, updatedAt: new Date().toISOString() });
+                renderCurrentPage();
+                showToast(`Harga "${prod.name}" berhasil diperbarui!`, 'success');
+            };
+
+            window.saveAllEditedPrices = async function() {
+                let updatedCount = 0;
+                for (const prod of appState.products) {
+                    const unitEl = document.getElementById(`prc-unit-${prod.id}`);
+                    const packEl = document.getElementById(`prc-pack-${prod.id}`);
+                    if (!unitEl || !packEl) continue;
+                    const priceUnit = Math.max(0, Number(unitEl.value || 0));
+                    const pricePack = Math.max(0, Number(packEl.value || 0));
+                    if (priceUnit !== Number(prod.priceUnit) || pricePack !== Number(prod.pricePack)) {
+                        window.priceHistoryLogs.unshift({ name: prod.name, sku: prod.sku, oldUnit: prod.priceUnit, newUnit: priceUnit, unitBase: prod.unitBase });
+                        await saveProductToCloud({ ...prod, priceUnit, pricePack, updatedAt: new Date().toISOString() });
+                        updatedCount++;
+                    }
+                }
+                renderCurrentPage();
+                showToast(updatedCount > 0 ? `${updatedCount} harga barang berhasil disimpan ke database!` : 'Tidak ada perubahan harga untuk disimpan.', updatedCount > 0 ? 'success' : 'info');
+            };
+
+            // ---------------------------------------------------------------
+            // 8B. HALAMAN MASTER KATEGORI (SEMUA KATEGORI DAPAT DIEDIT) & SATUAN
+            // ---------------------------------------------------------------
+            window.editingCategoryIndex = null;
+
+            function renderMasterCrudPage(container) {
+                container.innerHTML = `
+                    <div class="animate-fade-in space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- CRUD Semua Kategori (Tambah, Edit Semua Kategori, Hapus) -->
+                            <div class="lg:col-span-6 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4 h-fit">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Kategori Barang (Semua Dapat Diedit)</h3>
+                                        <p class="text-xs text-slate-500">Klik tombol Edit pada kategori mana pun — produk terkait otomatis mengikuti nama kategori baru.</p>
+                                    </div>
+                                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300">${appState.categories.length} Kategori</span>
+                                </div>
+                                <form onsubmit="addCategoryCRUD(event)" class="flex gap-2">
+                                    <input type="text" id="new-category-name" placeholder="Nama kategori baru..." required class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">Tambah</button>
+                                </form>
+                                <div class="space-y-2.5">
+                                    ${appState.categories.map((cat, i) => {
+                                        const isEditing = window.editingCategoryIndex === i;
+                                        const usedCount = appState.products.filter(p => p.category === cat).length;
+                                        if (isEditing) {
+                                            return `
+                                                <form onsubmit="saveEditCategoryCRUD(event, ${i})" class="flex items-center gap-2 p-2.5 rounded-2xl bg-primary-50/70 dark:bg-primary-950/30 border-2 border-primary-500">
+                                                    <input type="text" id="edit-cat-input-${i}" value="${cat.replace(/"/g, '&quot;')}" required autofocus class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold outline-none">
+                                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Simpan</button>
+                                                    <button type="button" onclick="cancelEditCategoryCRUD()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer">Batal</button>
+                                                </form>
+                                            `;
+                                        }
+                                        return `
+                                            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 hover:border-primary-300 transition">
+                                                <div class="flex items-center gap-2.5 min-w-0">
+                                                    <span class="w-7 h-7 rounded-lg bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+                                                    <span class="text-sm font-bold truncate">${cat}</span>
+                                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">${usedCount} Barang</span>
+                                                </div>
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <button type="button" onclick="startEditCategoryCRUD(${i})" title="Edit Kategori" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-primary-600 hover:bg-primary-50 text-xs font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                                                        <i class="ph-bold ph-pencil-simple"></i><span>Edit</span>
+                                                    </button>
+                                                    <button type="button" onclick="deleteCategoryCRUD(${i})" title="Hapus Kategori" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition cursor-pointer">
+                                                        <i class="ph-bold ph-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- CRUD Isi Kemasan Produk & Akses Cepat ke Halaman Update Harga -->
+                            <div class="lg:col-span-6 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Isi Kemasan per Produk</h3>
+                                        <p class="text-xs text-slate-500">Untuk perubahan harga massal & eceran, buka halaman Update Harga.</p>
+                                    </div>
+                                    <button type="button" onclick="navigateTo('harga')" class="px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                                        <i class="ph-bold ph-tag"></i><span>Buka Update Harga →</span>
+                                    </button>
+                                </div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left border-collapse">
                                         <thead>
                                             <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-400">
                                                 <th class="py-3 px-3">Produk</th>
-                                                <th class="py-3 px-3 w-28">Isi / Kemasan</th>
-                                                <th class="py-3 px-3 w-36">Harga Satuan</th>
-                                                <th class="py-3 px-3 w-36">Harga Kemasan</th>
+                                                <th class="py-3 px-3 w-32">Isi / Kemasan</th>
                                                 <th class="py-3 px-3 text-right">Simpan</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                                            ${appState.products.length === 0 ? `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">Belum ada data barang.</td></tr>` : appState.products.map(p => `
+                                            ${appState.products.length === 0 ? `<tr><td colspan="3" class="py-8 text-center text-slate-400 text-xs">Belum ada data barang.</td></tr>` : appState.products.map(p => `
                                                 <tr>
                                                     <td class="py-3 px-3">
                                                         <p class="font-bold">${p.name}</p>
                                                         <span class="text-[11px] text-slate-400">1 ${p.unitPack} = ${p.unitQty} ${p.unitBase}</span>
                                                     </td>
                                                     <td class="py-3 px-3"><input type="number" min="1" id="mst-qty-${p.id}" value="${p.unitQty}" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs"></td>
-                                                    <td class="py-3 px-3"><input type="number" min="0" id="mst-punit-${p.id}" value="${p.priceUnit}" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs"></td>
-                                                    <td class="py-3 px-3"><input type="number" min="0" id="mst-ppack-${p.id}" value="${p.pricePack}" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-xs text-primary-600"></td>
                                                     <td class="py-3 px-3 text-right">
                                                         <button type="button" onclick="saveInlinePriceUnit('${p.id}')" class="px-3 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition cursor-pointer">Update</button>
                                                     </td>
@@ -2389,35 +3255,205 @@
             window.addCategoryCRUD = async function(e) {
                 e.preventDefault();
                 const name = document.getElementById('new-category-name').value.trim();
-                if (!name || appState.categories.includes(name)) return;
+                if (!name) return;
+                if (appState.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+                    showToast(`Kategori "${name}" sudah ada.`, 'warning');
+                    return;
+                }
                 appState.categories.push(name);
                 await saveMetaToCloud('categories', appState.categories);
                 renderCurrentPage();
                 showToast(`Kategori "${name}" ditambahkan!`, 'success');
             };
 
-            window.deleteCategoryCRUD = async function(idx) {
-                if (appState.categories.length <= 1) return;
-                appState.categories.splice(idx, 1);
+            window.startEditCategoryCRUD = function(idx) {
+                window.editingCategoryIndex = idx;
+                renderCurrentPage();
+                setTimeout(() => {
+                    const inp = document.getElementById(`edit-cat-input-${idx}`);
+                    if (inp) { inp.focus(); inp.select(); }
+                }, 30);
+            };
+
+            window.cancelEditCategoryCRUD = function() {
+                window.editingCategoryIndex = null;
+                renderCurrentPage();
+            };
+
+            window.saveEditCategoryCRUD = async function(e, idx) {
+                e.preventDefault();
+                const oldName = appState.categories[idx];
+                const newName = (document.getElementById(`edit-cat-input-${idx}`)?.value || '').trim();
+                if (!newName) {
+                    showToast('Nama kategori tidak boleh kosong.', 'warning');
+                    return;
+                }
+                if (appState.categories.some((c, i) => i !== idx && c.toLowerCase() === newName.toLowerCase())) {
+                    showToast(`Kategori "${newName}" sudah digunakan.`, 'warning');
+                    return;
+                }
+                appState.categories[idx] = newName;
+                window.editingCategoryIndex = null;
+
+                let updatedProducts = 0;
+                for (const prod of appState.products) {
+                    if (prod.category === oldName) {
+                        await saveProductToCloud({ ...prod, category: newName, updatedAt: new Date().toISOString() });
+                        updatedProducts++;
+                    }
+                }
                 await saveMetaToCloud('categories', appState.categories);
                 renderCurrentPage();
-                showToast('Kategori dihapus.', 'success');
+                showToast(`Kategori "${oldName}" diubah menjadi "${newName}"${updatedProducts > 0 ? ` (${updatedProducts} barang diperbarui)` : ''}!`, 'success');
+            };
+
+            window.deleteCategoryCRUD = async function(idx) {
+                if (appState.categories.length <= 1) {
+                    showToast('Minimal harus tersisa 1 kategori.', 'warning');
+                    return;
+                }
+                const deletedCat = appState.categories[idx];
+                appState.categories.splice(idx, 1);
+                if (window.editingCategoryIndex === idx) window.editingCategoryIndex = null;
+                const fallbackCat = appState.categories[0];
+
+                for (const prod of appState.products) {
+                    if (prod.category === deletedCat) {
+                        await saveProductToCloud({ ...prod, category: fallbackCat, updatedAt: new Date().toISOString() });
+                    }
+                }
+                await saveMetaToCloud('categories', appState.categories);
+                renderCurrentPage();
+                showToast(`Kategori "${deletedCat}" dihapus.`, 'success');
             };
 
             window.saveInlinePriceUnit = async function(prodId) {
                 const prod = appState.products.find(p => p.id === prodId);
                 if (!prod) return;
                 const unitQty = Math.max(1, Number(document.getElementById(`mst-qty-${prodId}`).value || 1));
-                const priceUnit = Number(document.getElementById(`mst-punit-${prodId}`).value || 0);
-                const pricePack = Number(document.getElementById(`mst-ppack-${prodId}`).value || 0);
-                await saveProductToCloud({ ...prod, unitQty, priceUnit, pricePack, updatedAt: new Date().toISOString() });
+                const pricePack = Number(prod.priceUnit || 0) * unitQty;
+                await saveProductToCloud({ ...prod, unitQty, pricePack, updatedAt: new Date().toISOString() });
                 renderCurrentPage();
-                showToast(`Harga & isi kemasan "${prod.name}" diperbarui!`, 'success');
+                showToast(`Isi kemasan "${prod.name}" diperbarui!`, 'success');
             };
 
             // ---------------------------------------------------------------
             // 9. HALAMAN CLOUD & PENGATURAN ADMIN (PETUNJUK RTDB + KUSTOMISASI)
             // ---------------------------------------------------------------
+            
+            // ---------------------------------------------------------------
+            // 10. GENERATOR LINK & QR SINKRONISASI ANTAR HP ANDROID
+            // ---------------------------------------------------------------
+            window.buildAndroidSyncData = function() {
+                const cfg = appState.rtdbConfig || {};
+                const hasDb = Boolean(cfg.databaseURL && cfg.databaseURL.trim());
+                const token = window.encodeSyncPayload(cfg, appState.appId);
+                const baseHref = window.location.href.split('?')[0].split('#')[0];
+                const isLocalFile = window.location.protocol === 'file:';
+                const syncLink = `${baseHref}?rtdb=${token}`;
+                const syncCode = `P002-SYNC:${token}`;
+                return { hasDb, syncLink, syncCode, isLocalFile, databaseURL: cfg.databaseURL || '' };
+            };
+
+            window.renderAndroidLinkBoxHtml = function() {
+                const { hasDb, syncLink, syncCode, isLocalFile, databaseURL } = window.buildAndroidSyncData();
+                if (!hasDb) {
+                    return `
+                        <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/70 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+                            <p class="font-bold text-sm flex items-center gap-1.5"><i class="ph-fill ph-warning text-amber-500 text-lg"></i> Database RTDB Belum Terhubung</p>
+                            <p class="leading-relaxed">Hubungkan <strong>Database URL Firebase RTDB</strong> terlebih dahulu di menu <strong>Cloud & Pengaturan</strong> (atau tombol <strong>Setup RTDB</strong> di halaman Login) agar link yang dibagikan ke HP Android lain otomatis membawa koneksi database yang sama.</p>
+                        </div>
+                    `;
+                }
+                const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(syncLink)}`;
+                const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`Buka aplikasi ${appState.settings.appName} (terhubung ke database RTDB):
+${syncLink}`)}`;
+                return `
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs">
+                            <p class="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Terhubung ke: <span class="font-mono break-all">${databaseURL}</span>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <div class="bg-white p-2.5 rounded-2xl border border-slate-200 shrink-0 shadow-xs">
+                                <img src="${qrApiUrl}" alt="QR Link Android" class="w-36 h-36 object-contain">
+                            </div>
+                            <div class="flex-1 min-w-0 w-full space-y-2.5">
+                                <label class="block text-[11px] font-bold uppercase text-slate-500">Link Koneksi Otomatis untuk HP Android Lain</label>
+                                <input type="text" id="android-sync-link-input" readonly value="${syncLink}" onclick="this.select()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono outline-none">
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="copyTextValue('android-sync-link-input', 'Link sinkronisasi berhasil disalin!')" class="flex-1 py-2 px-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="ph-bold ph-copy"></i><span>Salin Link</span>
+                                    </button>
+                                    <a href="${waShareUrl}" target="_blank" rel="noopener" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                        <i class="ph-bold ph-whatsapp-logo"></i><span>Kirim WhatsApp</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                            <label class="block text-[11px] font-bold uppercase text-slate-500">Kode Token Sync (Jika HP Lain Membuka File HTML Lokal)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="android-sync-code-input" readonly value="${syncCode}" onclick="this.select()" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono outline-none">
+                                <button type="button" onclick="copyTextValue('android-sync-code-input', 'Kode sync disalin!')" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold shrink-0 cursor-pointer">Salin Kode</button>
+                            </div>
+                            ${isLocalFile ? `<p class="text-[11px] text-amber-600 dark:text-amber-400">Catatan: Aplikasi ini sedang dibuka sebagai file lokal (<code>file://</code>). Untuk membuka langsung via tautan browser di HP Android lain tanpa kirim file, unggah <code>index.html</code> ke hosting gratis (Netlify Drop / GitHub Pages / Firebase Hosting), atau kirim file HTML ini beserta Kode Token Sync di atas.</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            };
+
+            window.openAndroidLinkModal = function() {
+                const modal = document.getElementById('android-link-modal');
+                const body = document.getElementById('android-link-modal-body');
+                if (body) body.innerHTML = window.renderAndroidLinkBoxHtml();
+                modal?.classList.remove('hidden');
+                modal?.classList.add('flex');
+            };
+
+            window.closeAndroidLinkModal = function() {
+                document.getElementById('android-link-modal')?.classList.add('hidden');
+                document.getElementById('android-link-modal')?.classList.remove('flex');
+            };
+
+            window.copyTextValue = function(inputId, successMsg) {
+                const inp = document.getElementById(inputId);
+                if (!inp) return;
+                inp.select();
+                inp.setSelectionRange(0, 99999);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(inp.value).catch(() => document.execCommand('copy'));
+                } else {
+                    document.execCommand('copy');
+                }
+                showToast(successMsg || 'Berhasil disalin!', 'success');
+            };
+
+            window.applySyncTokenFromInput = async function(inputId) {
+                const raw = document.getElementById(inputId)?.value || '';
+                const decoded = window.decodeSyncPayload(raw);
+                if (!decoded || !decoded.databaseURL) {
+                    showToast('Link atau kode sync tidak valid.', 'error');
+                    return;
+                }
+                appState.rtdbConfig = decoded;
+                if (decoded.appId) appState.appId = decoded.appId;
+                localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(decoded));
+                const dbUrlEl = document.getElementById('login-cfg-dburl');
+                const apiKeyEl = document.getElementById('login-cfg-apikey');
+                const projIdEl = document.getElementById('login-cfg-projectid');
+                if (dbUrlEl) dbUrlEl.value = decoded.databaseURL;
+                if (apiKeyEl) apiKeyEl.value = decoded.apiKey || '';
+                if (projIdEl) projIdEl.value = decoded.projectId || '';
+                const ok = await window.rtdbBridge.connect(decoded);
+                if (ok) document.getElementById('login-rtdb-config-panel')?.classList.add('hidden');
+                showToast(ok ? 'Database berhasil terhubung dari link sync!' : 'Konfigurasi diterapkan, memeriksa koneksi RTDB...', ok ? 'success' : 'warning');
+            };
+
             function renderCloudSettingsPage(container) {
                 const cfg = appState.rtdbConfig || {};
                 const s = appState.settings;
@@ -2435,6 +3471,20 @@
 
                 container.innerHTML = `
                     <div class="animate-fade-in space-y-6">
+                        <!-- Card Khusus Link ke HP Android Lain -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center text-xl">
+                                    <i class="ph-duotone ph-device-mobile"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Link Koneksi ke HP Android Lain</h3>
+                                    <p class="text-xs text-slate-500">Buka link atau scan QR Code di HP Android lain agar database tetap terhubung otomatis</p>
+                                </div>
+                            </div>
+                            ${window.renderAndroidLinkBoxHtml()}
+                        </div>
+
                         <!-- Koneksi RTDB & Manajemen Akun Users -->
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                             <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4 h-fit">
