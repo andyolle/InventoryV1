@@ -619,13 +619,23 @@
                 const b64 = btoa(unescape(encodeURIComponent(payload)));
                 return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
             };
+ // 1. Konfigurasi Firebase Permanen (Ganti nilai di bawah dengan milik Anda)
+            const PERMANENT_RTDB_CONFIG = {
+                databaseURL: 'https://inventory-v1-8f790-default-rtdb.asia-southeast1.firebasedatabase.app',
+                apiKey: 'AIzaSyBio38SXLN66Wit9hfHglA_3BjLUBbOlVY',
+                projectId: 'inventory-v1-8f790',
+                appId: '1:688191017965:web:0d239d144b818015998de4'
+            };
 
+            // 2. Fungsi loadSavedRtdbConfig lengkap (baris 623 sampai selesai)
             function loadSavedRtdbConfig() {
                 try {
                     const params = new URLSearchParams(window.location.search);
                     const hashRaw = window.location.hash || '';
                     const hashToken = hashRaw.includes('rtdb=') ? hashRaw.split('rtdb=')[1].split('&')[0] : '';
                     const urlToken = params.get('rtdb') || hashToken;
+
+                    // Prioritas 1: Jika dibuka lewat tautan sync (?rtdb=...)
                     if (urlToken) {
                         const decoded = window.decodeSyncPayload(urlToken);
                         if (decoded && decoded.databaseURL) {
@@ -636,13 +646,19 @@
                             return decoded;
                         }
                     }
+
+                    // Prioritas 2: Konfigurasi manual yang tersimpan di browser (jika tidak kosong)
                     const raw = localStorage.getItem(STORAGE_KEY_CFG);
                     if (raw) {
                         const parsed = JSON.parse(raw);
-                        if (parsed && typeof parsed === 'object') return parsed;
+                        if (parsed && typeof parsed === 'object' && parsed.databaseURL && parsed.databaseURL.trim() !== '') {
+                            return parsed;
+                        }
                     }
                 } catch (e) {}
-                return { databaseURL: '', apiKey: '', projectId: '' };
+
+                // Prioritas 3 (Permanen): Otomatis pakai konfigurasi permanen di atas
+                return { ...PERMANENT_RTDB_CONFIG };
             }
 
             const initialRtdbCfg = loadSavedRtdbConfig();
