@@ -82,13 +82,14 @@
       transition: background 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Simulasi Viewport Mode Mobile (430px) vs Mode Desktop */
+    /* Simulasi Viewport Mode Mobile (430px) vs Mode Desktop + Anti-Tindih Navigasi HP */
     body.view-mode-mobile {
       background-image: radial-gradient(circle at 18% 18%, rgba(20, 184, 166, 0.14), transparent 45%),
                         radial-gradient(circle at 82% 82%, rgba(99, 102, 241, 0.14), transparent 45%);
     }
     body.view-mode-mobile #appShell {
       max-width: 430px !important;
+      width: 100% !important;
       margin: 0 auto;
       min-height: 100dvh;
       background-color: var(--bg-app);
@@ -105,14 +106,77 @@
         border: 4px solid #1e293b;
       }
       body.view-mode-mobile #bottom-dock-nav {
-        max-width: 414px !important;
+        max-width: 412px !important;
+        width: calc(100% - 20px) !important;
         bottom: 18px !important;
       }
     }
+    @media (max-width: 639px) {
+      #bottom-dock-nav {
+        width: calc(100% - 12px) !important;
+        bottom: max(8px, env(safe-area-inset-bottom)) !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+      }
+    }
+    body.view-mode-mobile #bottom-dock-nav .dock-grid-track {
+      display: flex !important;
+      overflow-x: auto !important;
+      gap: 4px !important;
+      padding: 0 2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    body.view-mode-mobile #bottom-dock-nav .dock-grid-track::-webkit-scrollbar { display: none; }
+    body.view-mode-mobile #bottom-dock-nav .dock-nav-btn {
+      flex: 0 0 60px !important;
+      min-width: 60px !important;
+      scroll-snap-align: start;
+      padding: 6px 2px !important;
+    }
+    @media (max-width: 480px) {
+      #bottom-dock-nav .dock-grid-track {
+        display: flex !important;
+        overflow-x: auto !important;
+        gap: 4px !important;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      #bottom-dock-nav .dock-grid-track::-webkit-scrollbar { display: none; }
+      #bottom-dock-nav .dock-nav-btn {
+        flex: 0 0 58px !important;
+        min-width: 58px !important;
+      }
+    }
+    body.view-mode-mobile .top-hide-on-mobile { display: none !important; }
     body.view-mode-mobile .desktop-only-label { display: none !important; }
     body.view-mode-mobile .mobile-force-grid-1 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
     body.view-mode-mobile .mobile-force-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    body.view-mode-mobile .dock-label { font-size: 9px !important; }
+    body.view-mode-mobile .dock-label { font-size: 9px !important; line-height: 1.1; }
+    body.view-mode-mobile #topHeaderBar { padding: 8px 10px !important; }
+    body.view-mode-mobile #topCompanyLogo { width: 32px !important; height: 32px !important; }
+
+    /* Highlight Cell & Baris Aktif agar Tetap Terlihat & Tidak Hilang saat Scrolling */
+    .data-table tr.active-row-focus > td {
+      background-color: rgba(20, 184, 166, 0.11) !important;
+    }
+    html.dark .data-table tr.active-row-focus > td {
+      background-color: rgba(20, 184, 166, 0.18) !important;
+    }
+    .data-table td.active-cell-focus,
+    .data-table th.active-cell-focus {
+      outline: 2px solid var(--brand-600) !important;
+      outline-offset: -2px;
+      background-color: rgba(20, 184, 166, 0.16) !important;
+      position: relative;
+      z-index: 5;
+    }
+    .table-scroll-area {
+      scroll-padding-top: 44px;
+      scroll-padding-bottom: 44px;
+      overscroll-behavior: contain;
+    }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -528,60 +592,61 @@
   <!-- 2. SHELL APLIKASI UTAMA (HEADER RINGKAS + BOTTOM DOCK NAVIGATION BAR)   -->
   <!-- ===================================================================== -->
   <div id="appShell" class="hidden min-h-dvh flex flex-col">
-    <!-- TOPBAR RINGKAS (TANPA SUBNAV ATAS KARENA PINDAH KE BOTTOM DOCK) -->
-    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5">
-      <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="toggleMobileDrawer()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Semua Menu & Modul">
-            <i class="ph-bold ph-squares-four text-lg"></i>
+    <!-- TOPBAR RINGKAS RESPONSIF (BEBAS TUMPUK DI LAYAR SMARTPHONE) -->
+    <header id="topHeaderBar" class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-5 py-2">
+      <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+          <button type="button" onclick="toggleMobileDrawer()" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0" title="Semua Menu & Modul">
+            <i class="ph-bold ph-squares-four text-base sm:text-lg"></i>
           </button>
 
-          <img id="topCompanyLogo" src="https://placehold.co/80x80/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/80x80/0f766e/ffffff?text=P02'" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+          <img id="topCompanyLogo" src="https://placehold.co/80x80/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/80x80/0f766e/ffffff?text=P02'" alt="Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
 
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 id="topCompanyName" class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate">Project 002</h1>
-              <button type="button" id="topSyncBadge" onclick="openQuickCloudPopover(this)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0 flex items-center gap-1" title="Ubah Mode Cloud">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+              <h1 id="topCompanyName" class="font-extrabold text-xs sm:text-base text-slate-900 dark:text-white truncate">Project 002</h1>
+              <button type="button" id="topSyncBadge" onclick="openQuickCloudPopover(this)" class="hidden xs:inline-flex top-hide-on-mobile px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0 items-center gap-1" title="Ubah Mode Cloud">
                 <span id="topSyncText">Hemat Cloud</span>
                 <i class="ph-bold ph-caret-down text-[9px]"></i>
               </button>
-              <button type="button" id="btnFlashSyncTop" onclick="flushCloudBatchNow(false)" class="px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0 flex items-center gap-0.5 transition" title="Sync Kilat Antrian Cloud Sekarang">
+              <button type="button" id="btnFlashSyncTop" onclick="flushCloudBatchNow(false)" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0 flex items-center gap-0.5 transition" title="Sync Kilat Antrian Cloud Sekarang">
                 <i class="ph-fill ph-lightning text-xs"></i>
                 <span id="topBatchCountBadge">0</span>
               </button>
             </div>
-            <p id="topUserSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Gudang & Kas Toko</p>
+            <p id="topUserSubtitle" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">Gudang & Kas Toko</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <!-- Switcher Desktop / Mobile Mode -->
           <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <button type="button" id="btnModeDesktop" onclick="setViewportMode('desktop')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition" title="Mode Desktop">
+            <button type="button" id="btnModeDesktop" onclick="setViewportMode('desktop')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition" title="Mode Desktop">
               <i class="ph-bold ph-desktop text-sm"></i>
-              <span class="hidden sm:inline desktop-only-label">Desktop</span>
+              <span class="hidden md:inline desktop-only-label">Desktop</span>
             </button>
-            <button type="button" id="btnModeMobile" onclick="setViewportMode('mobile')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition" title="Mode Mobile (430px)">
+            <button type="button" id="btnModeMobile" onclick="setViewportMode('mobile')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition" title="Mode Mobile (430px)">
               <i class="ph-bold ph-device-mobile text-sm"></i>
-              <span class="hidden sm:inline desktop-only-label">Mobile</span>
+              <span class="hidden md:inline desktop-only-label">Mobile</span>
             </button>
           </div>
 
-          <button type="button" onclick="navigateTab('approval')" class="relative p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Persetujuan PIN Admin">
-            <i class="ph-bold ph-bell text-base"></i>
+          <button type="button" onclick="navigateTab('approval')" class="relative p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Persetujuan PIN Admin">
+            <i class="ph-bold ph-bell text-sm sm:text-base"></i>
             <span id="pendingApprovalBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
           </button>
 
-          <button type="button" onclick="openQrModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="QR Code Link HP">
+          <button type="button" onclick="openQrModal()" class="hidden sm:inline-flex top-hide-on-mobile p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="QR Code Link HP">
             <i class="ph-bold ph-qr-code text-base"></i>
           </button>
 
-          <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Mode Gelap / Terang">
-            <i class="ph-bold ph-moon text-base"></i>
+          <button type="button" onclick="toggleDarkMode()" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Mode Gelap / Terang">
+            <i class="ph-bold ph-moon text-sm sm:text-base"></i>
           </button>
 
-          <button type="button" onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition">
-            Keluar
+          <button type="button" onclick="handleLogout()" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] sm:text-xs font-bold transition flex items-center gap-1" title="Keluar">
+            <i class="ph-bold ph-sign-out text-sm sm:hidden"></i>
+            <span class="hidden sm:inline desktop-only-label">Keluar</span>
           </button>
         </div>
       </div>
@@ -595,8 +660,8 @@
     <!-- =================================================================== -->
     <!-- PEMBARUAN 1: BOTTOM DOCK NAVIGATION BAR (DESKTOP & MOBILE TERPADU)  -->
     <!-- =================================================================== -->
-    <nav id="bottom-dock-nav" aria-label="Navigasi Utama Bawah" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[97%] max-w-4xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl rounded-2xl px-1 py-1.5">
-      <div class="grid grid-cols-8 gap-0.5 sm:gap-1 items-center">
+    <nav id="bottom-dock-nav" aria-label="Navigasi Utama Bawah" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[97%] max-w-4xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl rounded-2xl px-1.5 py-1.5">
+      <div class="dock-grid-track grid grid-cols-8 gap-0.5 sm:gap-1 items-center">
         <button type="button" onclick="navigateTab('dashboard')" data-dock="dashboard" class="dock-nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl text-[10px] sm:text-[11px] font-bold transition">
           <i class="ph-bold ph-house text-lg sm:text-xl"></i>
           <span class="dock-label truncate max-w-full">Dashboard</span>
@@ -896,6 +961,13 @@
       reject_categories: ['Kemasan Rusak / Penyok', 'Kadaluarsa (Expired)', 'Cacat Produksi', 'Salah Kirim', 'Retur Pelanggan Layak'],
       cashCategoriesIn: ['Penjualan Barang', 'Setoran Modal', 'Pelunasan Piutang', 'Pendapatan Lain-lain'],
       cashCategoriesOut: ['Pembelian Stok', 'Operasional & Listrik', 'Gaji & Konsumsi', 'Biaya Kirim / Ekspedisi', 'Pengeluaran Lain-lain'],
+      customConversions: [
+        { id: 'cc-1', name: '1 Dus = 40 Bungkus (Mie Instan)', fromUnit: 'Dus', toUnit: 'Bungkus', factor: 40, notes: 'Standar karton mie instan' },
+        { id: 'cc-2', name: '1 Krat = 24 Botol', fromUnit: 'Krat', toUnit: 'Botol', factor: 24, notes: 'Minuman botol beling/PET' },
+        { id: 'cc-3', name: '1 Lusin = 12 Pcs', fromUnit: 'Lusin', toUnit: 'Pcs', factor: 12, notes: 'Satuan grosir umum' },
+        { id: 'cc-4', name: '1 Kodi = 20 Pcs', fromUnit: 'Kodi', toUnit: 'Pcs', factor: 20, notes: 'Satuan tekstil/eceran' },
+        { id: 'cc-5', name: '1 Sak = 50 Kg', fromUnit: 'Sak', toUnit: 'Kg', factor: 50, notes: 'Karung beras / gula / semen' }
+      ],
       items: [],
       transactions: [],
       rejects: [],
@@ -1622,9 +1694,107 @@
       backdrop.classList.toggle('hidden', !next);
     }
 
+    let activeTableCellTracker = { tableId: null, rowKey: null, colIdx: null };
+
+    function bindActiveCellTracking() {
+      document.querySelectorAll('.data-table').forEach(tbl => {
+        const tblId = tbl.id || 'tbl_default';
+        tbl.querySelectorAll('tbody tr').forEach((tr, rIdx) => {
+          const rowKey = tr.getAttribute('data-row-key') || String(rIdx);
+          tr.querySelectorAll('td').forEach((td, cIdx) => {
+            if (activeTableCellTracker.tableId === tblId && activeTableCellTracker.rowKey === rowKey && activeTableCellTracker.colIdx === cIdx) {
+              tr.classList.add('active-row-focus');
+              td.classList.add('active-cell-focus');
+            }
+            td.addEventListener('pointerdown', () => {
+              document.querySelectorAll('.data-table tr.active-row-focus').forEach(el => el.classList.remove('active-row-focus'));
+              document.querySelectorAll('.data-table td.active-cell-focus').forEach(el => el.classList.remove('active-cell-focus'));
+              tr.classList.add('active-row-focus');
+              td.classList.add('active-cell-focus');
+              activeTableCellTracker = { tableId: tblId, rowKey, colIdx: cIdx };
+              keepActiveCellVisible(td);
+            });
+          });
+        });
+      });
+
+      // Pertahankan posisi scroll ke cell aktif setelah re-render jika ada
+      if (activeTableCellTracker.tableId) {
+        const targetTbl = document.getElementById(activeTableCellTracker.tableId);
+        if (targetTbl) {
+          const activeTd = targetTbl.querySelector('td.active-cell-focus');
+          if (activeTd) keepActiveCellVisible(activeTd, true);
+        }
+      }
+    }
+
+    function keepActiveCellVisible(cellEl, instant = false) {
+      if (!cellEl) return;
+      const scrollBox = cellEl.closest('.table-scroll-area');
+      if (scrollBox) {
+        const boxRect = scrollBox.getBoundingClientRect();
+        const cellRect = cellEl.getBoundingClientRect();
+        const headerOffset = 42;
+        if (cellRect.top < boxRect.top + headerOffset) {
+          scrollBox.scrollTop -= (boxRect.top + headerOffset - cellRect.top + 8);
+        } else if (cellRect.bottom > boxRect.bottom - 12) {
+          scrollBox.scrollTop += (cellRect.bottom - boxRect.bottom + 16);
+        }
+        if (cellRect.left < boxRect.left + 8) {
+          scrollBox.scrollLeft -= (boxRect.left + 8 - cellRect.left + 12);
+        } else if (cellRect.right > boxRect.right - 8) {
+          scrollBox.scrollLeft += (cellRect.right - boxRect.right + 16);
+        }
+      }
+      if (!instant) {
+        const rect = cellEl.getBoundingClientRect();
+        const topSafe = 115;
+        const bottomSafe = window.innerHeight - 96;
+        if (rect.top < topSafe || rect.bottom > bottomSafe) {
+          cellEl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        }
+      }
+    }
+
+    let categoryScrollPositions = {};
+
+    function saveCategoryScrollPositions() {
+      document.querySelectorAll('.category-scroll-track').forEach((el, idx) => {
+        const key = el.id || `cat_track_${activeTab}_${idx}`;
+        categoryScrollPositions[key] = el.scrollLeft;
+      });
+    }
+
+    function restoreCategoryScrollPositions() {
+      document.querySelectorAll('.category-scroll-track').forEach((el, idx) => {
+        const key = el.id || `cat_track_${activeTab}_${idx}`;
+        const prevBehavior = el.style.scrollBehavior;
+        el.style.scrollBehavior = 'auto';
+        if (typeof categoryScrollPositions[key] === 'number') {
+          el.scrollLeft = categoryScrollPositions[key];
+        }
+        const activeBtn = el.querySelector('.bg-brand-600, .bg-slate-900');
+        if (activeBtn) {
+          const trackRect = el.getBoundingClientRect();
+          const btnRect = activeBtn.getBoundingClientRect();
+          if (btnRect.left < trackRect.left + 8) {
+            el.scrollLeft -= (trackRect.left + 12 - btnRect.left);
+          } else if (btnRect.right > trackRect.right - 8) {
+            el.scrollLeft += (btnRect.right - trackRect.right + 12);
+          }
+        }
+        categoryScrollPositions[key] = el.scrollLeft;
+        el.style.scrollBehavior = prevBehavior || '';
+        el.addEventListener('scroll', () => {
+          categoryScrollPositions[key] = el.scrollLeft;
+        }, { passive: true });
+      });
+    }
+
     function renderCurrentTab() {
       const area = document.getElementById('tabContentArea');
       if (!area) return;
+      saveCategoryScrollPositions();
       switch (activeTab) {
         case 'dashboard': area.innerHTML = renderDashboardView(); break;
         case 'inventory': area.innerHTML = renderInventoryView(); break;
@@ -1642,6 +1812,12 @@
         case 'users': area.innerHTML = renderUsersView(); break;
         case 'settings': area.innerHTML = renderSettingsView(); break;
         default: area.innerHTML = renderDashboardView();
+      }
+      restoreCategoryScrollPositions();
+      bindActiveCellTracking();
+      const activeDockBtn = document.querySelector('#bottom-dock-nav .dock-nav-btn.bg-brand-600');
+      if (activeDockBtn && typeof activeDockBtn.scrollIntoView === 'function') {
+        activeDockBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
     }
 
@@ -1843,7 +2019,7 @@
           </div>
 
           <!-- Horizontal Scroll Pill Pemilih 5 Jenis Kategori -->
-          <div class="category-scroll-track pb-1">
+          <div id="trackCatMaster" class="category-scroll-track pb-1">
             ${CATEGORY_MASTER_SECTIONS.map(sec => {
               const isAct = sec.key === activeCategoryMasterTab;
               const cnt = (appState[sec.key] || []).length;
@@ -2073,14 +2249,67 @@
 
     let inventorySearchQuery = '';
     let inventoryCategoryFilter = 'ALL';
+    let inventoryStatusFilter = 'ALL';
+
+    function getItemStockStatusInfo(item) {
+      const stock = Number(item.stockPack) || 0;
+      const minStock = Number(item.minStockPack) || 0;
+      if (stock <= 0) {
+        return {
+          key: 'HABIS',
+          label: 'Stok Habis',
+          icon: 'ph-x-circle',
+          badgeClass: 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+        };
+      }
+      if (stock <= minStock) {
+        return {
+          key: 'MENIPIS',
+          label: 'Menipis / Order',
+          icon: 'ph-warning',
+          badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40'
+        };
+      }
+      if (minStock > 0 && stock >= minStock * 4) {
+        return {
+          key: 'BERLEBIH',
+          label: 'Stok Melimpah',
+          icon: 'ph-stack',
+          badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/35'
+        };
+      }
+      return {
+        key: 'AMAN',
+        label: 'Tersedia Aman',
+        icon: 'ph-check-circle',
+        badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+      };
+    }
+
+    function getItemCategoriesList(item) {
+      if (Array.isArray(item.categories) && item.categories.length > 0) return item.categories;
+      if (item.category) return [item.category];
+      return ['Umum'];
+    }
+
+    function getItemVariantsList(item) {
+      if (Array.isArray(item.variants) && item.variants.length > 0) return item.variants;
+      if (item.variant) return [item.variant];
+      return [];
+    }
 
     function renderInventoryView() {
+      const cntAll = appState.items.length;
+      const cntAman = appState.items.filter(i => ['AMAN', 'BERLEBIH'].includes(getItemStockStatusInfo(i).key)).length;
+      const cntMenipis = appState.items.filter(i => getItemStockStatusInfo(i).key === 'MENIPIS').length;
+      const cntHabis = appState.items.filter(i => getItemStockStatusInfo(i).key === 'HABIS').length;
+
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Master Data Barang & Stok Kemasan</h2>
-              <p class="text-xs text-slate-500">Stok utama & Min. Stok berbasis Satuan Kemasan dengan konversi otomatis ke Satuan Isi.</p>
+              <p class="text-xs text-slate-500">Mendukung multi-kategori & multi-jenis/varian barang serta pemantauan status persediaan real-time.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="navigateTab('categories')" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Edit Kategori</button>
@@ -2089,10 +2318,22 @@
             </div>
           </div>
 
-          <div class="sticky top-14 z-30 p-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
-            <div class="relative">
-              <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="stickyInvSearchInput" value="${escapeHtml(inventorySearchQuery)}" oninput="onInventorySearchInput(this.value)" placeholder="Cari nama barang atau kode SKU..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <div class="sticky top-12 sm:top-14 z-30 p-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-7 relative">
+                <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="stickyInvSearchInput" value="${escapeHtml(inventorySearchQuery)}" oninput="onInventorySearchInput(this.value)" placeholder="Cari nama barang, SKU, kategori, atau jenis/varian..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div id="trackInvStatus" class="sm:col-span-5 category-scroll-track items-center">
+                ${[
+                  { k: 'ALL', lbl: `Semua (${cntAll})` },
+                  { k: 'AMAN', lbl: `Aman (${cntAman})` },
+                  { k: 'MENIPIS', lbl: `Menipis (${cntMenipis})` },
+                  { k: 'HABIS', lbl: `Habis (${cntHabis})` }
+                ].map(st => `
+                  <button type="button" onclick="inventoryStatusFilter='${st.k}'; renderCurrentTab();" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap border transition ${inventoryStatusFilter === st.k ? 'bg-slate-900 dark:bg-brand-600 text-white border-slate-900 dark:border-brand-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent'}">${st.lbl}</button>
+                `).join('')}
+              </div>
             </div>
 
             <div class="flex items-center gap-1.5">
@@ -2108,13 +2349,14 @@
           </div>
 
           <div id="wrap_tblInventory" class="table-workspace">
-            ${renderTableToolbar('tblInventory', 'Daftar Inventori Barang', `<button type="button" onclick="printInventoryReport()" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold">Cetak PDF Berkop</button>`)}
+            ${renderTableToolbar('tblInventory', 'Daftar Inventori Barang & Status Persediaan', `<button type="button" onclick="printInventoryReport()" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold">Cetak PDF Berkop</button>`)}
             <div class="table-scroll-area">
               <table id="tblInventory" class="data-table zoomable-table w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="text-[11px] uppercase tracking-wider text-slate-500">
                     <th class="p-3">SKU</th>
-                    <th class="p-3">Nama Barang</th>
+                    <th class="p-3">Nama Barang, Kategori & Jenis</th>
+                    <th class="p-3 text-center">Status Persediaan</th>
                     <th class="p-3 text-right">Stok Kemasan</th>
                     <th class="p-3 text-right">Total Isi</th>
                     <th class="p-3 text-right">Min. Kemasan</th>
@@ -2136,24 +2378,47 @@
     function buildInventoryRowsHtml() {
       const kw = inventorySearchQuery.toLowerCase();
       const filtered = appState.items.filter(item => {
-        const matchCat = inventoryCategoryFilter === 'ALL' || item.category === inventoryCategoryFilter;
-        const matchKw = !kw || item.name.toLowerCase().includes(kw) || item.sku.toLowerCase().includes(kw);
-        return matchCat && matchKw;
+        const cats = getItemCategoriesList(item);
+        const vars = getItemVariantsList(item);
+        const stInfo = getItemStockStatusInfo(item);
+        const matchCat = inventoryCategoryFilter === 'ALL' || cats.includes(inventoryCategoryFilter);
+        const matchStatus = inventoryStatusFilter === 'ALL'
+          || (inventoryStatusFilter === 'AMAN' && ['AMAN', 'BERLEBIH'].includes(stInfo.key))
+          || stInfo.key === inventoryStatusFilter;
+        const matchKw = !kw
+          || item.name.toLowerCase().includes(kw)
+          || item.sku.toLowerCase().includes(kw)
+          || cats.some(c => c.toLowerCase().includes(kw))
+          || vars.some(v => v.toLowerCase().includes(kw));
+        return matchCat && matchStatus && matchKw;
       });
       if (filtered.length === 0) {
-        return `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada data barang yang sesuai. Klik <b>+ Tambah Barang</b> untuk memulai.</td></tr>`;
+        return `<tr><td colspan="9" class="p-8 text-center text-slate-400">Belum ada data barang yang sesuai. Klik <b>+ Tambah Barang</b> untuk memulai.</td></tr>`;
       }
       return filtered.map(item => {
         const conv = Math.max(1, Number(item.conversion) || 1);
         const totalInner = Number(item.stockPack) * conv;
         const innerPrice = Math.round(Number(item.sellPricePack) / conv);
-        const isLow = Number(item.stockPack) <= Number(item.minStockPack);
+        const stInfo = getItemStockStatusInfo(item);
+        const isLow = stInfo.key === 'MENIPIS' || stInfo.key === 'HABIS';
+        const cats = getItemCategoriesList(item);
+        const vars = getItemVariantsList(item);
+
         return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <tr data-row-key="${escapeHtml(item.id)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
             <td class="p-3 font-mono font-bold text-brand-700 dark:text-brand-500 whitespace-nowrap">${escapeHtml(item.sku)}</td>
-            <td class="p-3">
+            <td class="p-3 min-w-[180px]">
               <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(item.name)}</div>
-              <span class="text-[10px] text-slate-500">${escapeHtml(item.category)}</span>
+              <div class="flex flex-wrap gap-1 mt-1">
+                ${cats.map(c => `<span class="px-1.5 py-0.5 rounded bg-brand-500/10 text-brand-700 dark:text-brand-400 text-[10px] font-bold">${escapeHtml(c)}</span>`).join('')}
+                ${vars.map(v => `<span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">Jenis: ${escapeHtml(v)}</span>`).join('')}
+              </div>
+            </td>
+            <td class="p-3 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${stInfo.badgeClass}">
+                <i class="ph-bold ${stInfo.icon} text-xs"></i>
+                <span>${stInfo.label}</span>
+              </span>
             </td>
             <td class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${isLow ? 'text-rose-600' : ''}">${item.stockPack} ${escapeHtml(item.packUnit)}</td>
             <td class="p-3 text-right font-mono text-slate-500 whitespace-nowrap">${totalInner.toLocaleString('id-ID')} ${escapeHtml(item.innerUnit)} (@${conv})</td>
@@ -2172,7 +2437,10 @@
     function onInventorySearchInput(val) {
       inventorySearchQuery = val;
       const tbody = document.getElementById('inventoryTableBody');
-      if (tbody) tbody.innerHTML = buildInventoryRowsHtml();
+      if (tbody) {
+        tbody.innerHTML = buildInventoryRowsHtml();
+        bindActiveCellTracking();
+      }
     }
     function selectInventoryCategory(cat) { inventoryCategoryFilter = cat; renderCurrentTab(); }
     function scrollCategoryTrack(delta) { const track = document.getElementById('invCategoryTrack'); if (track) track.scrollBy({ left: delta, behavior: 'smooth' }); }
@@ -2185,9 +2453,37 @@
       return `${p1}-${p2}-${num}`;
     }
 
+    let modalSelectedCategories = [];
+    let modalSelectedVariants = [];
+    let modalCatDropdownOpen = false;
+    let modalVarDropdownOpen = false;
+    let modalCatFilter = '';
+    let modalVarFilter = '';
+
+    const DEFAULT_ITEM_VARIANT_TYPES = [
+      'Original / Standar', 'Pedas', 'Manis', 'Asin / Gurih', 'Ukuran Kecil (S)',
+      'Ukuran Sedang (M)', 'Ukuran Besar (L / Jumbo)', 'Refill / Isi Ulang',
+      'Botol', 'Sachet', 'Kaleng', 'Premium', 'Ekonomis'
+    ];
+
+    function getAllKnownItemVariants() {
+      const set = new Set(DEFAULT_ITEM_VARIANT_TYPES);
+      (appState.items || []).forEach(it => {
+        getItemVariantsList(it).forEach(v => set.add(v));
+      });
+      modalSelectedVariants.forEach(v => set.add(v));
+      return Array.from(set);
+    }
+
     function openItemFormModal(editId = null) {
       const ex = editId ? appState.items.find(i => i.id === editId) : null;
-      const defCat = ex ? ex.category : (appState.categories[0] || 'Sembako');
+      modalSelectedCategories = ex ? [...getItemCategoriesList(ex)] : [appState.categories[0] || 'Sembako'];
+      modalSelectedVariants = ex ? [...getItemVariantsList(ex)] : [];
+      modalCatDropdownOpen = false;
+      modalVarDropdownOpen = false;
+      modalCatFilter = '';
+      modalVarFilter = '';
+
       const defPack = ex ? ex.packUnit : (appState.units[0] || 'Dus');
       const defInner = ex ? ex.innerUnit : (appState.units[5] || 'Pcs');
 
@@ -2206,17 +2502,61 @@
             </div>
           </div>
 
+          <!-- MULTI-KATEGORI & MULTI-JENIS / VARIAN (DROPDOWN SCROLLING) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Kategori</label>
-              <input type="hidden" id="itmCategory" value="${escapeHtml(defCat)}" />
-              <button type="button" onclick="pickItemCatPortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                <span id="lblItmCat">${escapeHtml(defCat)}</span><i class="ph-bold ph-caret-down"></i>
+            <div class="relative">
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-bold">Kategori Barang (Bisa &gt; 1)</label>
+                <span id="itmCatCountBadge" class="text-[10px] font-bold text-brand-600">${modalSelectedCategories.length} dipilih</span>
+              </div>
+              <button type="button" onclick="toggleModalMultiCatDropdown()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex items-center justify-between gap-2">
+                <span id="lblItmMultiCat" class="truncate">${escapeHtml(modalSelectedCategories.join(', ') || 'Pilih kategori...')}</span>
+                <i class="ph-bold ph-caret-down shrink-0"></i>
               </button>
+              <div id="itmSelectedCatChips" class="flex flex-wrap gap-1 mt-1.5"></div>
+
+              <!-- Dropdown Scrolling Multi-Kategori -->
+              <div id="modalMultiCatPanel" class="hidden mt-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl overflow-hidden">
+                <div class="p-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex gap-1.5">
+                  <input type="text" id="modalCatSearchInput" placeholder="Cari / tambah kategori..." oninput="modalCatFilter=this.value; renderModalMultiCatList();" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <button type="button" onclick="quickAddModalCategory()" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-[11px] font-bold shrink-0">+ Baru</button>
+                </div>
+                <div id="modalMultiCatList" class="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 overscroll-contain"></div>
+              </div>
             </div>
+
+            <div class="relative">
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-bold">Jenis / Varian Barang (Bisa &gt; 1)</label>
+                <span id="itmVarCountBadge" class="text-[10px] font-bold text-indigo-600">${modalSelectedVariants.length} dipilih</span>
+              </div>
+              <button type="button" onclick="toggleModalMultiVarDropdown()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex items-center justify-between gap-2">
+                <span id="lblItmMultiVar" class="truncate">${escapeHtml(modalSelectedVariants.join(', ') || 'Pilih jenis / varian (opsional)...')}</span>
+                <i class="ph-bold ph-caret-down shrink-0"></i>
+              </button>
+              <div id="itmSelectedVarChips" class="flex flex-wrap gap-1 mt-1.5"></div>
+
+              <!-- Dropdown Scrolling Multi-Jenis / Varian -->
+              <div id="modalMultiVarPanel" class="hidden mt-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl overflow-hidden">
+                <div class="p-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex gap-1.5">
+                  <input type="text" id="modalVarSearchInput" placeholder="Cari / ketik jenis baru..." oninput="modalVarFilter=this.value; renderModalMultiVarList();" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                  <button type="button" onclick="quickAddModalVariant()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold shrink-0">+ Jenis</button>
+                </div>
+                <div id="modalMultiVarList" class="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 overscroll-contain"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-bold mb-1">Konversi Isi per Kemasan *</label>
               <input type="number" id="itmConversion" min="1" required value="${ex ? ex.conversion : 1}" oninput="recalcItemPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Status Persediaan (Otomatis)</label>
+              <div id="itmLiveStatusPreview" class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                <i class="ph-bold ph-check-circle"></i><span>Tersedia Aman</span>
+              </div>
             </div>
           </div>
 
@@ -2241,7 +2581,7 @@
             </div>
             <div>
               <label class="block font-bold mb-1">Min. Stok (Kemasan)</label>
-              <input type="number" id="itmMinStock" min="0" step="any" required value="${ex ? ex.minStockPack : 5}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input type="number" id="itmMinStock" min="0" step="any" required value="${ex ? ex.minStockPack : 5}" oninput="recalcItemPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
           </div>
 
@@ -2268,13 +2608,168 @@
           </div>
         </form>
       `);
+      renderModalMultiCatChips();
+      renderModalMultiVarChips();
       recalcItemPreview();
+    }
+
+    function toggleModalMultiCatDropdown() {
+      modalCatDropdownOpen = !modalCatDropdownOpen;
+      if (modalCatDropdownOpen) {
+        modalVarDropdownOpen = false;
+        document.getElementById('modalMultiVarPanel')?.classList.add('hidden');
+      }
+      const panel = document.getElementById('modalMultiCatPanel');
+      if (panel) {
+        panel.classList.toggle('hidden', !modalCatDropdownOpen);
+        if (modalCatDropdownOpen) renderModalMultiCatList();
+      }
+    }
+
+    function renderModalMultiCatList() {
+      const listEl = document.getElementById('modalMultiCatList');
+      if (!listEl) return;
+      const kw = modalCatFilter.toLowerCase().trim();
+      const cats = (appState.categories || []).filter(c => !kw || c.toLowerCase().includes(kw));
+      if (cats.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-center text-[11px] text-slate-400">Tidak ditemukan. Klik <b>+ Baru</b> untuk menambahkan.</div>`;
+        return;
+      }
+      listEl.innerHTML = cats.map(c => {
+        const checked = modalSelectedCategories.includes(c);
+        return `
+          <button type="button" onclick="toggleModalCategorySelection('${escapeHtml(c)}')" class="w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${checked ? 'bg-brand-50/70 dark:bg-slate-800/80 font-extrabold text-brand-700 dark:text-brand-400' : ''}">
+            <span class="truncate">${escapeHtml(c)}</span>
+            <i class="ph-bold ${checked ? 'ph-check-square text-brand-600 text-base' : 'ph-square text-slate-400 text-base'}"></i>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleModalCategorySelection(cat) {
+      if (modalSelectedCategories.includes(cat)) {
+        if (modalSelectedCategories.length === 1) {
+          showToast('Minimal 1 kategori harus dipilih.', 'info');
+          return;
+        }
+        modalSelectedCategories = modalSelectedCategories.filter(x => x !== cat);
+      } else {
+        modalSelectedCategories.push(cat);
+      }
+      renderModalMultiCatList();
+      renderModalMultiCatChips();
+    }
+
+    function quickAddModalCategory() {
+      const inp = document.getElementById('modalCatSearchInput');
+      const val = (inp?.value || '').trim();
+      if (!val) { showToast('Ketik nama kategori baru terlebih dahulu.', 'info'); return; }
+      if (!appState.categories.some(c => c.toLowerCase() === val.toLowerCase())) {
+        appState.categories.push(val);
+        saveDatabase('categories');
+      }
+      const exact = appState.categories.find(c => c.toLowerCase() === val.toLowerCase()) || val;
+      if (!modalSelectedCategories.includes(exact)) modalSelectedCategories.push(exact);
+      modalCatFilter = '';
+      if (inp) inp.value = '';
+      renderModalMultiCatList();
+      renderModalMultiCatChips();
+      showToast(`Kategori "${exact}" dipilih.`, 'success');
+    }
+
+    function renderModalMultiCatChips() {
+      const lbl = document.getElementById('lblItmMultiCat');
+      const badge = document.getElementById('itmCatCountBadge');
+      const wrap = document.getElementById('itmSelectedCatChips');
+      if (lbl) lbl.textContent = modalSelectedCategories.join(', ') || 'Pilih kategori...';
+      if (badge) badge.textContent = `${modalSelectedCategories.length} dipilih`;
+      if (wrap) {
+        wrap.innerHTML = modalSelectedCategories.map(c => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-400 text-[10px] font-bold">
+            <span>${escapeHtml(c)}</span>
+            ${modalSelectedCategories.length > 1 ? `<button type="button" onclick="toggleModalCategorySelection('${escapeHtml(c)}')" class="hover:text-rose-600 font-extrabold">&times;</button>` : ''}
+          </span>
+        `).join('');
+      }
+    }
+
+    function toggleModalMultiVarDropdown() {
+      modalVarDropdownOpen = !modalVarDropdownOpen;
+      if (modalVarDropdownOpen) {
+        modalCatDropdownOpen = false;
+        document.getElementById('modalMultiCatPanel')?.classList.add('hidden');
+      }
+      const panel = document.getElementById('modalMultiVarPanel');
+      if (panel) {
+        panel.classList.toggle('hidden', !modalVarDropdownOpen);
+        if (modalVarDropdownOpen) renderModalMultiVarList();
+      }
+    }
+
+    function renderModalMultiVarList() {
+      const listEl = document.getElementById('modalMultiVarList');
+      if (!listEl) return;
+      const kw = modalVarFilter.toLowerCase().trim();
+      const vars = getAllKnownItemVariants().filter(v => !kw || v.toLowerCase().includes(kw));
+      if (vars.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-center text-[11px] text-slate-400">Tidak ditemukan. Klik <b>+ Jenis</b> untuk menambahkan.</div>`;
+        return;
+      }
+      listEl.innerHTML = vars.map(v => {
+        const checked = modalSelectedVariants.includes(v);
+        return `
+          <button type="button" onclick="toggleModalVariantSelection('${escapeHtml(v)}')" class="w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${checked ? 'bg-indigo-50/70 dark:bg-slate-800/80 font-extrabold text-indigo-700 dark:text-indigo-300' : ''}">
+            <span class="truncate">${escapeHtml(v)}</span>
+            <i class="ph-bold ${checked ? 'ph-check-square text-indigo-600 text-base' : 'ph-square text-slate-400 text-base'}"></i>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleModalVariantSelection(v) {
+      if (modalSelectedVariants.includes(v)) {
+        modalSelectedVariants = modalSelectedVariants.filter(x => x !== v);
+      } else {
+        modalSelectedVariants.push(v);
+      }
+      renderModalMultiVarList();
+      renderModalMultiVarChips();
+    }
+
+    function quickAddModalVariant() {
+      const inp = document.getElementById('modalVarSearchInput');
+      const val = (inp?.value || '').trim();
+      if (!val) { showToast('Ketik nama jenis / varian baru terlebih dahulu.', 'info'); return; }
+      if (!modalSelectedVariants.some(v => v.toLowerCase() === val.toLowerCase())) {
+        modalSelectedVariants.push(val);
+      }
+      modalVarFilter = '';
+      if (inp) inp.value = '';
+      renderModalMultiVarList();
+      renderModalMultiVarChips();
+      showToast(`Jenis "${val}" ditambahkan.`, 'success');
+    }
+
+    function renderModalMultiVarChips() {
+      const lbl = document.getElementById('lblItmMultiVar');
+      const badge = document.getElementById('itmVarCountBadge');
+      const wrap = document.getElementById('itmSelectedVarChips');
+      if (lbl) lbl.textContent = modalSelectedVariants.join(', ') || 'Pilih jenis / varian (opsional)...';
+      if (badge) badge.textContent = `${modalSelectedVariants.length} dipilih`;
+      if (wrap) {
+        wrap.innerHTML = modalSelectedVariants.map(v => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">
+            <span>${escapeHtml(v)}</span>
+            <button type="button" onclick="toggleModalVariantSelection('${escapeHtml(v)}')" class="hover:text-rose-600 font-extrabold">&times;</button>
+          </span>
+        `).join('');
+      }
     }
 
     function pickItemCatPortal(anchor) {
       openPortalDropdown(anchor, appState.categories.map(c => ({ value: c, label: c })), (chosen) => {
-        document.getElementById('itmCategory').value = chosen.value;
-        document.getElementById('lblItmCat').textContent = chosen.value;
+        modalSelectedCategories = [chosen.value];
+        renderModalMultiCatChips();
       });
     }
 
@@ -2311,12 +2806,19 @@
     function recalcItemPreview() {
       const conv = Math.max(1, Number(document.getElementById('itmConversion')?.value) || 1);
       const stock = Number(document.getElementById('itmStockPack')?.value) || 0;
+      const minStock = Number(document.getElementById('itmMinStock')?.value) || 0;
       const sellPack = Number(document.getElementById('itmSellPack')?.value) || 0;
       const innerU = document.getElementById('itmInnerUnit')?.value || 'Isi';
       const autoEl = document.getElementById('itmSellInnerAuto');
       const prevEl = document.getElementById('itmConvPreview');
+      const stEl = document.getElementById('itmLiveStatusPreview');
       if (autoEl) autoEl.value = formatRp(Math.round(sellPack / conv));
       if (prevEl) prevEl.textContent = `Total Konversi Isi: ${(stock * conv).toLocaleString('id-ID')} ${innerU}`;
+      if (stEl) {
+        const stInfo = getItemStockStatusInfo({ stockPack: stock, minStockPack: minStock });
+        stEl.className = `px-3 py-2 rounded-xl border font-extrabold flex items-center gap-1.5 ${stInfo.badgeClass}`;
+        stEl.innerHTML = `<i class="ph-bold ${stInfo.icon}"></i><span>${stInfo.label}</span>`;
+      }
     }
 
     function saveItemForm(e, editId) {
@@ -2327,10 +2829,15 @@
         showToast(`Kode SKU ${sku} duplikat!`, 'error'); return;
       }
 
+      const cats = modalSelectedCategories.length > 0 ? [...modalSelectedCategories] : [appState.categories[0] || 'Sembako'];
+      const vars = [...modalSelectedVariants];
+
       const payload = {
         id: editId || `itm-${Date.now()}`,
         sku, name,
-        category: document.getElementById('itmCategory').value,
+        category: cats[0],
+        categories: cats,
+        variants: vars,
         conversion: Math.max(1, Number(document.getElementById('itmConversion').value) || 1),
         packUnit: document.getElementById('itmPackUnit').value || 'Dus',
         innerUnit: document.getElementById('itmInnerUnit').value || 'Pcs',
@@ -3094,7 +3601,7 @@
               </div>
             </div>
 
-            <div class="category-scroll-track">
+            <div id="trackMutFilter" class="category-scroll-track">
               ${filterTabs.map(ft => {
                 const isAct = mutationFilterType === ft.key;
                 return `
@@ -3800,37 +4307,277 @@
     }
 
     let selectedCalDate = new Date().toISOString().slice(0, 10);
+    let selectedCustomConvId = 'cc-1';
+    let customConvDirection = 'FORWARD'; // FORWARD (fromUnit -> toUnit) | REVERSE (toUnit -> fromUnit)
+
+    function ensureCustomConversions() {
+      if (!Array.isArray(appState.customConversions) || appState.customConversions.length === 0) {
+        appState.customConversions = structuredClone(DEFAULT_STATE.customConversions);
+      }
+      if (!appState.customConversions.some(c => c.id === selectedCustomConvId)) {
+        selectedCustomConvId = appState.customConversions[0].id;
+      }
+    }
 
     function renderAnalyticsCalcView() {
+      ensureCustomConversions();
       const list = appState.transactions.filter(t => t.date === selectedCalDate);
+      const activeRule = appState.customConversions.find(c => c.id === selectedCustomConvId) || appState.customConversions[0];
+      const fromLbl = customConvDirection === 'FORWARD' ? activeRule.fromUnit : activeRule.toUnit;
+      const toLbl = customConvDirection === 'FORWARD' ? activeRule.toUnit : activeRule.fromUnit;
+
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-extrabold text-sm">Kalender Transaksi</h3>
-              <input type="date" value="${selectedCalDate}" onchange="selectedCalDate=this.value; renderCurrentTab();" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold" />
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Kalender Transaksi -->
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">Kalender Transaksi</h3>
+                <input type="date" value="${selectedCalDate}" onchange="selectedCalDate=this.value; renderCurrentTab();" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold" />
+              </div>
+              <div class="space-y-2 text-xs max-h-60 overflow-y-auto">
+                ${list.length === 0 ? `<p class="text-slate-400">Tidak ada transaksi pada tanggal ini.</p>` : list.map(t => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>${escapeHtml(t.itemName)} (${t.type})</span><span class="font-mono font-bold">${t.qtyPack} ${escapeHtml(t.packUnit)}</span></div>`).join('')}
+              </div>
             </div>
-            <div class="space-y-2 text-xs">
-              ${list.length === 0 ? `<p class="text-slate-400">Tidak ada transaksi pada tanggal ini.</p>` : list.map(t => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>${escapeHtml(t.itemName)} (${t.type})</span><span class="font-mono font-bold">${t.qtyPack} ${escapeHtml(t.packUnit)}</span></div>`).join('')}
+
+            <!-- Kalkulator Harga Kemasan ke Isi -->
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+              <h3 class="font-extrabold text-sm">Kalkulator Harga Kemasan & Isi</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold mb-1">Harga Kemasan (Rp)</label>
+                  <input type="number" id="calcPackPrice" value="100000" oninput="runUnitCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">Isi per Kemasan</label>
+                  <input type="number" id="calcConvRate" value="12" min="1" oninput="runUnitCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
+                </div>
+              </div>
+              <div id="calcResultBox" class="p-3 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-500 font-mono font-extrabold">Harga per Isi: Rp 8.333</div>
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm">Kalkulator Konversi Satuan & Harga</h3>
-            <div class="grid grid-cols-2 gap-2.5">
+          <!-- KALKULATOR KONVERSI BUATAN SENDIRI (CUSTOM CONVERSION ENGINE) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label class="block font-bold mb-1">Harga Kemasan (Rp)</label>
-                <input type="number" id="calcPackPrice" value="100000" oninput="runUnitCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">Isi per Kemasan</label>
-                <input type="number" id="calcConvRate" value="12" min="1" oninput="runUnitCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
+                <h3 class="font-extrabold text-sm sm:text-base text-brand-600 dark:text-brand-500 flex items-center gap-1.5">
+                  <i class="ph-bold ph-calculator text-lg"></i>
+                  <span>Kalkulator Konversi Buatan Sendiri</span>
+                </h3>
+                <p class="text-[11px] text-slate-500">Buat rumus konversi satuan sendiri (misal: 1 Ball = 20 Pak, 1 Peti = 15 Kg, 1 Roll = 50 Meter) dan hitung otomatis dua arah.</p>
               </div>
             </div>
-            <div id="calcResultBox" class="p-3 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-500 font-mono font-extrabold">Harga per Isi: Rp 8.333</div>
+
+            <!-- Panel Hitung Menggunakan Konversi Terpilih -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-5">
+                  <label class="block font-bold mb-1">Pilih Rumus Konversi</label>
+                  <button type="button" onclick="pickCustomConversionPortal(this)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-left flex items-center justify-between gap-2">
+                    <span class="truncate">${escapeHtml(activeRule.name)} (1 ${escapeHtml(activeRule.fromUnit)} = ${activeRule.factor} ${escapeHtml(activeRule.toUnit)})</span>
+                    <i class="ph-bold ph-caret-down shrink-0"></i>
+                  </button>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label class="block font-bold mb-1">Jumlah (${escapeHtml(fromLbl)})</label>
+                  <input type="number" id="customConvQtyInput" value="1" min="0" step="any" oninput="runCustomConversionCalc()" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-extrabold" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <button type="button" onclick="toggleCustomConvDirection()" class="w-full py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 hover:opacity-90 font-bold flex items-center justify-center gap-1" title="Balik Arah Konversi">
+                    <i class="ph-bold ph-arrows-left-right"></i>
+                    <span>Balik Arah</span>
+                  </button>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block font-bold mb-1">Harga / ${escapeHtml(fromLbl)} (Opsional)</label>
+                  <input type="number" id="customConvPriceInput" value="0" min="0" step="any" oninput="runCustomConversionCalc()" placeholder="Rp 0" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+                </div>
+              </div>
+
+              <div id="customConvResultBanner" class="p-3 rounded-xl bg-brand-600 text-white font-mono font-extrabold flex flex-wrap items-center justify-between gap-2">
+                <span>1 ${escapeHtml(fromLbl)} = ${activeRule.factor} ${escapeHtml(toLbl)}</span>
+                <span class="text-xs opacity-90">Rasio: 1 ${escapeHtml(activeRule.fromUnit)} : ${activeRule.factor} ${escapeHtml(activeRule.toUnit)}</span>
+              </div>
+            </div>
+
+            <!-- Form Buat Rumus Konversi Baru -->
+            <form onsubmit="addCustomConversionRule(event)" class="p-3.5 rounded-2xl border border-dashed border-brand-500/40 bg-brand-500/5 space-y-2.5">
+              <div class="font-extrabold text-xs text-slate-800 dark:text-slate-200">+ Buat Rumus Konversi Baru</div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input type="text" id="newConvName" required placeholder="Nama Konversi (mis: Karton ke Sachet)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold" />
+                <input type="text" id="newConvFrom" required placeholder="Satuan Awal (mis: Karton)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold" />
+                <input type="number" id="newConvFactor" required min="0.0001" step="any" placeholder="Nilai Isi (mis: 120)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+                <input type="text" id="newConvTo" required placeholder="Satuan Hasil (mis: Sachet)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold" />
+                <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold shadow-xs">Simpan Rumus</button>
+              </div>
+            </form>
+
+            <!-- Daftar Rumus Konversi Tersimpan -->
+            <div class="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+              ${appState.customConversions.map(rule => {
+                const isSelected = rule.id === activeRule.id;
+                return `
+                  <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${isSelected ? 'bg-brand-50/70 dark:bg-slate-800/80' : 'bg-white dark:bg-slate-900'}">
+                    <div class="min-w-0">
+                      <div class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span>${escapeHtml(rule.name)}</span>
+                        ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-brand-600 text-white text-[9px]">AKTIF</span>` : ''}
+                      </div>
+                      <div class="text-[11px] font-mono text-slate-500">1 ${escapeHtml(rule.fromUnit)} = <b>${rule.factor}</b> ${escapeHtml(rule.toUnit)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="selectCustomConvRule('${rule.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-500/15 text-brand-700 dark:text-brand-400 font-bold">Pakai</button>
+                      <button type="button" onclick="openEditCustomConvModal('${rule.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">Edit</button>
+                      ${appState.customConversions.length > 1 ? `<button type="button" onclick="deleteCustomConvRule('${rule.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
         </div>
       `;
+    }
+
+    function pickCustomConversionPortal(anchor) {
+      ensureCustomConversions();
+      openPortalDropdown(anchor, appState.customConversions.map(c => ({
+        value: c.id,
+        label: c.name,
+        sub: `1 ${c.fromUnit} = ${c.factor} ${c.toUnit}`
+      })), (chosen) => {
+        selectedCustomConvId = chosen.value;
+        customConvDirection = 'FORWARD';
+        renderCurrentTab();
+        runCustomConversionCalc();
+      });
+    }
+
+    function selectCustomConvRule(id) {
+      selectedCustomConvId = id;
+      customConvDirection = 'FORWARD';
+      renderCurrentTab();
+      runCustomConversionCalc();
+    }
+
+    function toggleCustomConvDirection() {
+      customConvDirection = customConvDirection === 'FORWARD' ? 'REVERSE' : 'FORWARD';
+      renderCurrentTab();
+      runCustomConversionCalc();
+    }
+
+    function runCustomConversionCalc() {
+      ensureCustomConversions();
+      const rule = appState.customConversions.find(c => c.id === selectedCustomConvId) || appState.customConversions[0];
+      const qty = Math.max(0, Number(document.getElementById('customConvQtyInput')?.value) || 0);
+      const pricePerFrom = Math.max(0, Number(document.getElementById('customConvPriceInput')?.value) || 0);
+      const factor = Math.max(0.000001, Number(rule.factor) || 1);
+
+      let resultVal = 0;
+      let fromLbl = rule.fromUnit;
+      let toLbl = rule.toUnit;
+
+      if (customConvDirection === 'FORWARD') {
+        resultVal = qty * factor;
+      } else {
+        resultVal = qty / factor;
+        fromLbl = rule.toUnit;
+        toLbl = rule.fromUnit;
+      }
+
+      const formattedRes = Number.isInteger(resultVal) ? resultVal.toLocaleString('id-ID') : resultVal.toLocaleString('id-ID', { maximumFractionDigits: 4 });
+      const banner = document.getElementById('customConvResultBanner');
+      if (banner) {
+        let priceInfo = `Rasio: 1 ${escapeHtml(rule.fromUnit)} = ${factor} ${escapeHtml(rule.toUnit)}`;
+        if (pricePerFrom > 0 && resultVal > 0) {
+          const totalMoney = qty * pricePerFrom;
+          const unitEquivalentPrice = Math.round(totalMoney / resultVal);
+          priceInfo = `Total: ${formatRp(Math.round(totalMoney))} • Setara ${formatRp(unitEquivalentPrice)} / ${escapeHtml(toLbl)}`;
+        }
+        banner.innerHTML = `
+          <span>${qty.toLocaleString('id-ID')} ${escapeHtml(fromLbl)} = ${formattedRes} ${escapeHtml(toLbl)}</span>
+          <span class="text-xs opacity-95">${priceInfo}</span>
+        `;
+      }
+    }
+
+    function addCustomConversionRule(e) {
+      e.preventDefault();
+      const name = (document.getElementById('newConvName')?.value || '').trim();
+      const fromUnit = (document.getElementById('newConvFrom')?.value || '').trim();
+      const toUnit = (document.getElementById('newConvTo')?.value || '').trim();
+      const factor = Number(document.getElementById('newConvFactor')?.value) || 0;
+      if (!name || !fromUnit || !toUnit || factor <= 0) {
+        showToast('Lengkapi semua kolom rumus konversi dengan benar!', 'error');
+        return;
+      }
+      const newRule = { id: `cc-${Date.now()}`, name, fromUnit, toUnit, factor };
+      appState.customConversions.unshift(newRule);
+      selectedCustomConvId = newRule.id;
+      customConvDirection = 'FORWARD';
+      saveDatabase('customConversions');
+      renderCurrentTab();
+      runCustomConversionCalc();
+      showToast(`Rumus konversi "${name}" berhasil disimpan!`, 'success');
+    }
+
+    function openEditCustomConvModal(id) {
+      const rule = appState.customConversions.find(c => c.id === id);
+      if (!rule) return;
+      openGlobalModal('Edit Rumus Konversi Satuan', `
+        <form onsubmit="saveEditedCustomConv(event, '${rule.id}')" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">Nama Konversi *</label>
+            <input type="text" id="editConvName" required value="${escapeHtml(rule.name)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Satuan Awal *</label>
+              <input type="text" id="editConvFrom" required value="${escapeHtml(rule.fromUnit)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Faktor Isi *</label>
+              <input type="number" id="editConvFactor" required min="0.0001" step="any" value="${rule.factor}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Satuan Hasil *</label>
+              <input type="text" id="editConvTo" required value="${escapeHtml(rule.toUnit)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Perubahan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedCustomConv(e, id) {
+      e.preventDefault();
+      const rule = appState.customConversions.find(c => c.id === id);
+      if (!rule) return;
+      rule.name = document.getElementById('editConvName').value.trim();
+      rule.fromUnit = document.getElementById('editConvFrom').value.trim();
+      rule.factor = Math.max(0.0001, Number(document.getElementById('editConvFactor').value) || 1);
+      rule.toUnit = document.getElementById('editConvTo').value.trim();
+      saveDatabase('customConversions');
+      closeGlobalModal();
+      renderCurrentTab();
+      runCustomConversionCalc();
+      showToast('Rumus konversi diperbarui.', 'success');
+    }
+
+    function deleteCustomConvRule(id) {
+      if (appState.customConversions.length <= 1) return;
+      appState.customConversions = appState.customConversions.filter(c => c.id !== id);
+      if (selectedCustomConvId === id) selectedCustomConvId = appState.customConversions[0].id;
+      saveDatabase('customConversions');
+      renderCurrentTab();
+      showToast('Rumus konversi dihapus.', 'info');
     }
 
     function runUnitCalc() {
@@ -4042,7 +4789,21 @@
     function exportAllExcel() {
       if (typeof XLSX === 'undefined') return;
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.items), 'Master_Barang');
+      const enrichedItems = appState.items.map(i => ({
+        SKU: i.sku,
+        Nama_Barang: i.name,
+        Kategori: getItemCategoriesList(i).join(', '),
+        Jenis_Varian: getItemVariantsList(i).join(', ') || '-',
+        Status_Persediaan: getItemStockStatusInfo(i).label,
+        Stok_Kemasan: i.stockPack,
+        Satuan_Kemasan: i.packUnit,
+        Konversi_Isi: i.conversion,
+        Satuan_Isi: i.innerUnit,
+        Min_Stok_Kemasan: i.minStockPack,
+        Harga_Beli_Kemasan: i.buyPricePack,
+        Harga_Jual_Kemasan: i.sellPricePack
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(enrichedItems), 'Master_Barang');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.transactions), 'Transaksi');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.cashLogs), 'Kas_Toko');
       XLSX.writeFile(wb, `Project002_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -4061,10 +4822,10 @@
             <div style="font-size:11px;">${escapeHtml(s.address)} • ${escapeHtml(s.phone)}</div>
           </div>
         </div>
-        <h3 style="text-align:center;font-size:14px;font-weight:800;margin-bottom:10px;">LAPORAN STOK KEMASAN & KONVERSI ISI</h3>
+        <h3 style="text-align:center;font-size:14px;font-weight:800;margin-bottom:10px;">LAPORAN STOK KEMASAN & STATUS PERSEDIAAN</h3>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
-          <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #94a3b8;padding:6px;">SKU</th><th style="border:1px solid #94a3b8;padding:6px;">Nama Barang</th><th style="border:1px solid #94a3b8;padding:6px;">Stok Kemasan</th><th style="border:1px solid #94a3b8;padding:6px;">Harga/Kemasan</th></tr></thead>
-          <tbody>${appState.items.map(i => `<tr><td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(i.sku)}</td><td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(i.name)}</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${i.stockPack} ${escapeHtml(i.packUnit)}</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${formatRp(i.sellPricePack)}</td></tr>`).join('')}</tbody>
+          <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #94a3b8;padding:6px;">SKU</th><th style="border:1px solid #94a3b8;padding:6px;">Nama Barang & Kategori</th><th style="border:1px solid #94a3b8;padding:6px;">Status Persediaan</th><th style="border:1px solid #94a3b8;padding:6px;">Stok Kemasan</th><th style="border:1px solid #94a3b8;padding:6px;">Harga/Kemasan</th></tr></thead>
+          <tbody>${appState.items.map(i => `<tr><td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(i.sku)}</td><td style="border:1px solid #94a3b8;padding:6px;"><b>${escapeHtml(i.name)}</b><br><span style="font-size:10px;">${escapeHtml(getItemCategoriesList(i).join(', '))}</span></td><td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${escapeHtml(getItemStockStatusInfo(i).label)}</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${i.stockPack} ${escapeHtml(i.packUnit)}</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${formatRp(i.sellPricePack)}</td></tr>`).join('')}</tbody>
         </table>
       `;
       window.print();
