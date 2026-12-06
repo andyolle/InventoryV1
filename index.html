@@ -157,18 +157,21 @@
     body.view-mode-mobile #topHeaderBar { padding: 8px 10px !important; }
     body.view-mode-mobile #topCompanyLogo { width: 32px !important; height: 32px !important; }
 
-    /* Highlight Cell & Baris Aktif agar Tetap Terlihat & Tidak Hilang saat Scrolling */
+    /* Highlight Cell & Baris Aktif (Toggle On/Off saat diklik kembali atau klik di luar tabel) */
+    .data-table tbody tr {
+      cursor: pointer;
+    }
     .data-table tr.active-row-focus > td {
-      background-color: rgba(20, 184, 166, 0.11) !important;
+      background-color: rgba(20, 184, 166, 0.13) !important;
     }
     html.dark .data-table tr.active-row-focus > td {
-      background-color: rgba(20, 184, 166, 0.18) !important;
+      background-color: rgba(20, 184, 166, 0.22) !important;
     }
     .data-table td.active-cell-focus,
     .data-table th.active-cell-focus {
       outline: 2px solid var(--brand-600) !important;
       outline-offset: -2px;
-      background-color: rgba(20, 184, 166, 0.16) !important;
+      background-color: rgba(20, 184, 166, 0.20) !important;
       position: relative;
       z-index: 5;
     }
@@ -324,13 +327,12 @@
       </div>
     </header>
 
-    <!-- Kontainer Utama Halaman Awal: 2 Kolom (Kiri: Masuk/Register | Kanan: URL Firebase Auto-Save & Mode Cloud Hemat) -->
+    <!-- Kontainer Utama Halaman Awal: 2 Kolom -->
     <main class="w-full max-w-5xl mx-auto my-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch z-10">
 
       <!-- KOLOM KIRI: FORM MASUK & DAFTAR AKUN (REGISTER) -->
       <div class="lg:col-span-6 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/40 dark:border-slate-700/70 flex flex-col justify-between">
         <div>
-          <!-- Identitas Toko & Jam Live -->
           <div class="flex items-center justify-between gap-3 mb-5">
             <div class="flex items-center gap-3 min-w-0">
               <img id="authCompanyLogo" src="https://placehold.co/96x96/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/96x96/0f766e/ffffff?text=P02'" alt="Logo" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm shrink-0" />
@@ -345,7 +347,6 @@
             </div>
           </div>
 
-          <!-- Switch Tab Masuk vs Daftar Akun -->
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-5">
             <button type="button" id="tabBtnLogin" onclick="switchAuthTab('login')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-brand-600 text-white shadow-sm transition flex items-center justify-center gap-1.5">
               <i class="ph-bold ph-sign-in text-sm"></i>
@@ -398,7 +399,7 @@
             </div>
           </div>
 
-          <!-- PANEL 2: FORM REGISTER (DAFTAR AKUN BARU) -->
+          <!-- PANEL 2: FORM REGISTER -->
           <div id="authRegisterPanel" class="hidden">
             <div id="regModeBanner" class="mb-3 p-3 rounded-xl border text-xs font-bold flex items-center gap-2"></div>
 
@@ -592,7 +593,7 @@
   <!-- 2. SHELL APLIKASI UTAMA (HEADER RINGKAS + BOTTOM DOCK NAVIGATION BAR)   -->
   <!-- ===================================================================== -->
   <div id="appShell" class="hidden min-h-dvh flex flex-col">
-    <!-- TOPBAR RINGKAS RESPONSIF (BEBAS TUMPUK DI LAYAR SMARTPHONE) -->
+    <!-- TOPBAR RINGKAS RESPONSIF -->
     <header id="topHeaderBar" class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-5 py-2">
       <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
         <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
@@ -652,14 +653,12 @@
       </div>
     </header>
 
-    <!-- MAIN WORKSPACE (pb-28 AGAR KONTEN TIDAK TERTUTUP BOTTOM DOCK NAV) -->
+    <!-- MAIN WORKSPACE -->
     <main id="mainWorkspace" class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-28">
       <div id="tabContentArea"></div>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- PEMBARUAN 1: BOTTOM DOCK NAVIGATION BAR (DESKTOP & MOBILE TERPADU)  -->
-    <!-- =================================================================== -->
+    <!-- BOTTOM DOCK NAVIGATION BAR -->
     <nav id="bottom-dock-nav" aria-label="Navigasi Utama Bawah" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[97%] max-w-4xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl rounded-2xl px-1.5 py-1.5">
       <div class="dock-grid-track grid grid-cols-8 gap-0.5 sm:gap-1 items-center">
         <button type="button" onclick="navigateTab('dashboard')" data-dock="dashboard" class="dock-nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl text-[10px] sm:text-[11px] font-bold transition">
@@ -706,7 +705,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. DRAWER SEMUA MODUL LENGKAP (DIBUKA DARI "MENU LAINNYA" / TOPBAR)    -->
+  <!-- 3. DRAWER SEMUA MODUL LENGKAP                                         -->
   <!-- ===================================================================== -->
   <div id="mobileDrawerBackdrop" onclick="toggleMobileDrawer(false)" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs"></div>
   <aside id="mobileDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[88vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col">
@@ -745,7 +744,7 @@
   </aside>
 
   <!-- ===================================================================== -->
-  <!-- 4. PEMBARUAN 3: CUSTOM SCROLLABLE DROPDOWN PORTAL RESPONSIF           -->
+  <!-- 4. CUSTOM SCROLLABLE DROPDOWN PORTAL RESPONSIF                        -->
   <!-- ===================================================================== -->
   <div id="mini-dropdown-portal">
     <div id="portalSearchWrap" class="p-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
@@ -1658,7 +1657,6 @@
         }).join('');
       }
 
-      // Highlight tombol pada Bottom Dock Bar
       const dockIds = ['dashboard', 'inventory', 'stockin', 'stockout', 'mutations', 'cash', 'checker'];
       const isMoreActive = !dockIds.includes(activeTab);
       document.querySelectorAll('.dock-nav-btn').forEach(btn => {
@@ -1680,7 +1678,6 @@
       renderCurrentTab();
     }
 
-    // Alias kompatibilitas untuk navigateTo()
     function navigateTo(tabId) {
       navigateTab(tabId);
     }
@@ -1694,38 +1691,83 @@
       backdrop.classList.toggle('hidden', !next);
     }
 
+    /* =========================================================================
+       H. HIGHLIGHT SEL & BARIS TABEL (TOGGLE ON/OFF + KLIK LUAR TABEL HILANG)
+       ========================================================================= */
     let activeTableCellTracker = { tableId: null, rowKey: null, colIdx: null };
 
-    function bindActiveCellTracking() {
-      document.querySelectorAll('.data-table').forEach(tbl => {
-        const tblId = tbl.id || 'tbl_default';
-        tbl.querySelectorAll('tbody tr').forEach((tr, rIdx) => {
-          const rowKey = tr.getAttribute('data-row-key') || String(rIdx);
-          tr.querySelectorAll('td').forEach((td, cIdx) => {
-            if (activeTableCellTracker.tableId === tblId && activeTableCellTracker.rowKey === rowKey && activeTableCellTracker.colIdx === cIdx) {
-              tr.classList.add('active-row-focus');
-              td.classList.add('active-cell-focus');
-            }
-            td.addEventListener('pointerdown', () => {
-              document.querySelectorAll('.data-table tr.active-row-focus').forEach(el => el.classList.remove('active-row-focus'));
-              document.querySelectorAll('.data-table td.active-cell-focus').forEach(el => el.classList.remove('active-cell-focus'));
-              tr.classList.add('active-row-focus');
-              td.classList.add('active-cell-focus');
-              activeTableCellTracker = { tableId: tblId, rowKey, colIdx: cIdx };
-              keepActiveCellVisible(td);
-            });
-          });
-        });
-      });
-
-      // Pertahankan posisi scroll ke cell aktif setelah re-render jika ada
-      if (activeTableCellTracker.tableId) {
-        const targetTbl = document.getElementById(activeTableCellTracker.tableId);
-        if (targetTbl) {
-          const activeTd = targetTbl.querySelector('td.active-cell-focus');
-          if (activeTd) keepActiveCellVisible(activeTd, true);
-        }
+    function clearAllTableHighlights(resetTracker = true) {
+      document.querySelectorAll('.data-table tr.active-row-focus').forEach(el => el.classList.remove('active-row-focus'));
+      document.querySelectorAll('.data-table td.active-cell-focus').forEach(el => el.classList.remove('active-cell-focus'));
+      if (resetTracker) {
+        activeTableCellTracker = { tableId: null, rowKey: null, colIdx: null };
       }
+    }
+
+    // Delegasi klik global pada document:
+    // 1. Jika klik sel tabel yang sama -> toggle mati (highlight hilang)
+    // 2. Jika klik sel tabel lain -> pindah highlight ke sel baru
+    // 3. Jika klik di luar tabel (bukan tombol toolbar/zoom/modal) -> hilangkan highlight
+    document.addEventListener('click', (e) => {
+      // Abaikan klik pada portal dropdown, tombol aksi, atau input langsung
+      if (e.target.closest('#mini-dropdown-portal')) return;
+
+      const td = e.target.closest('.data-table tbody td');
+      if (td) {
+        if (e.target.closest('button, input, select, textarea, a')) return;
+        const tr = td.closest('tr');
+        const tbl = td.closest('.data-table');
+        if (!tr || !tbl) return;
+
+        const tblId = tbl.id || 'tbl_default';
+        const tbodyRows = Array.from(tbl.querySelectorAll('tbody tr'));
+        const rIdx = tbodyRows.indexOf(tr);
+        const rowKey = tr.getAttribute('data-row-key') || String(rIdx);
+        const cIdx = Array.from(tr.children).indexOf(td);
+
+        const isSameCell =
+          td.classList.contains('active-cell-focus') ||
+          (activeTableCellTracker.tableId === tblId &&
+           activeTableCellTracker.rowKey === rowKey &&
+           activeTableCellTracker.colIdx === cIdx);
+
+        clearAllTableHighlights(true);
+
+        if (!isSameCell) {
+          tr.classList.add('active-row-focus');
+          td.classList.add('active-cell-focus');
+          activeTableCellTracker = { tableId: tblId, rowKey, colIdx: cIdx };
+          keepActiveCellVisible(td);
+        }
+        return;
+      }
+
+      // Jika klik di luar tabel (dan bukan toolbar zoom tabel), bersihkan highlight agar tidak menempel terus
+      if (activeTableCellTracker.tableId && !e.target.closest('.table-workspace')) {
+        clearAllTableHighlights(true);
+      }
+    });
+
+    function bindActiveCellTracking() {
+      // Pulihkan highlight setelah re-render parsial jika tracker masih aktif
+      if (!activeTableCellTracker.tableId) return;
+      const tbl = document.getElementById(activeTableCellTracker.tableId);
+      if (!tbl) {
+        activeTableCellTracker = { tableId: null, rowKey: null, colIdx: null };
+        return;
+      }
+      const rows = Array.from(tbl.querySelectorAll('tbody tr'));
+      rows.forEach((tr, rIdx) => {
+        const rowKey = tr.getAttribute('data-row-key') || String(rIdx);
+        if (rowKey === activeTableCellTracker.rowKey) {
+          tr.classList.add('active-row-focus');
+          const td = tr.children[activeTableCellTracker.colIdx];
+          if (td) {
+            td.classList.add('active-cell-focus');
+            keepActiveCellVisible(td, true);
+          }
+        }
+      });
     }
 
     function keepActiveCellVisible(cellEl, instant = false) {
@@ -1822,7 +1864,7 @@
     }
 
     /* =========================================================================
-       H. UNIVERSAL TABLE ZOOM (-, 100%, +, FIT) & FULL SCREEN
+       I. UNIVERSAL TABLE ZOOM (-, 100%, +, FIT) & FULL SCREEN
        ========================================================================= */
     function renderTableToolbar(tableId, title, extraHtml = '') {
       const z = tableZoomLevels[tableId] || 100;
@@ -1875,28 +1917,39 @@
       if (e.key === 'Escape') {
         document.querySelectorAll('.table-workspace.is-fullscreen').forEach(el => el.classList.remove('is-fullscreen'));
         closePortalDropdown();
+        closeModalMultiDropdowns();
       }
     });
 
     /* =========================================================================
-       I. PEMBARUAN 3: CUSTOM SCROLLABLE DROPDOWN PORTAL RESPONSIF AMAN KEYBOARD
+       J. CUSTOM SCROLLABLE DROPDOWN PORTAL (LANGSUNG HILANG SETELAH DIPILIH)
        ========================================================================= */
     let activePortalCallback = null;
     let activePortalOptions = [];
     let activePortalAnchor = null;
     let portalFilterQuery = '';
+    let portalJustOpenedAt = 0;
 
     function openPortalDropdown(anchorEl, options, onSelect, showSearch = null) {
+      const menu = document.getElementById('mini-dropdown-portal');
+      const isVisible = menu && window.getComputedStyle(menu).display !== 'none';
+
+      // Toggle jika tombol yang sama diklik kembali
+      if (isVisible && activePortalAnchor === anchorEl) {
+        closePortalDropdown();
+        return;
+      }
+
       activePortalAnchor = anchorEl;
-      activePortalOptions = options;
+      activePortalOptions = options || [];
       activePortalCallback = onSelect;
       portalFilterQuery = '';
+      portalJustOpenedAt = Date.now();
 
-      const menu = document.getElementById('mini-dropdown-portal');
       const searchWrap = document.getElementById('portalSearchWrap');
       const searchInp = document.getElementById('portalDropdownSearch');
 
-      const shouldShowSearch = showSearch !== null ? showSearch : options.length > 5;
+      const shouldShowSearch = showSearch !== null ? showSearch : activePortalOptions.length > 5;
       searchWrap.classList.toggle('hidden', !shouldShowSearch);
       searchInp.value = '';
       menu.style.display = 'flex';
@@ -1912,7 +1965,7 @@
 
     function positionPortalDropdown() {
       const menu = document.getElementById('mini-dropdown-portal');
-      if (!activePortalAnchor || menu.style.display === 'none') return;
+      if (!activePortalAnchor || !menu || menu.style.display === 'none') return;
 
       const rect = activePortalAnchor.getBoundingClientRect();
       const vv = window.visualViewport;
@@ -1953,49 +2006,79 @@
       }
 
       listEl.innerHTML = filtered.map((opt, idx) => `
-        <button type="button" onclick="selectPortalFilteredItem(${idx})" class="w-full px-3.5 py-2.5 text-left hover:bg-brand-50 dark:hover:bg-slate-800 active:bg-brand-100 transition flex flex-col">
-          <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(opt.label)}</span>
-          ${opt.sub ? `<span class="text-[10px] text-slate-500">${escapeHtml(opt.sub)}</span>` : ''}
+        <button type="button" data-portal-idx="${idx}" class="portal-opt-item w-full px-3.5 py-2.5 text-left hover:bg-brand-50 dark:hover:bg-slate-800 active:bg-brand-100 transition flex flex-col">
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-100 pointer-events-none">${escapeHtml(opt.label)}</span>
+          ${opt.sub ? `<span class="text-[10px] text-slate-500 pointer-events-none">${escapeHtml(opt.sub)}</span>` : ''}
         </button>
       `).join('');
     }
 
-    function selectPortalFilteredItem(idx) {
+    function handleSelectPortalIndex(idx) {
       const kw = portalFilterQuery.toLowerCase();
       const filtered = activePortalOptions.filter(o =>
         o.label.toLowerCase().includes(kw) || (o.sub && o.sub.toLowerCase().includes(kw))
       );
       const chosen = filtered[idx];
-      if (chosen && activePortalCallback) activePortalCallback(chosen);
+      const cb = activePortalCallback;
+      // Tutup dropdown terlebih dahulu agar pasti hilang dari layar
       closePortalDropdown();
+      if (chosen && typeof cb === 'function') {
+        cb(chosen);
+      }
     }
 
     function closePortalDropdown() {
       const menu = document.getElementById('mini-dropdown-portal');
       if (menu) menu.style.display = 'none';
       activePortalAnchor = null;
+      activePortalCallback = null;
+      portalFilterQuery = '';
     }
+
+    // Event delegation khusus di dalam #portalDropdownList agar pilihan langsung tereksekusi & menutup portal
+    document.getElementById('portalDropdownList').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const btn = e.target.closest('.portal-opt-item');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-portal-idx'));
+      if (!Number.isNaN(idx)) {
+        handleSelectPortalIndex(idx);
+      }
+    });
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', positionPortalDropdown);
       window.visualViewport.addEventListener('scroll', positionPortalDropdown);
     }
-    // Hanya reposisi saat window scroll; JANGAN tutup dropdown saat user scrolling daftar opsi atau mengetik
     window.addEventListener('scroll', (e) => {
       const menu = document.getElementById('mini-dropdown-portal');
       if (menu && menu.contains(e.target)) return;
       positionPortalDropdown();
     }, true);
 
-    document.addEventListener('pointerdown', (e) => {
+    // Tutup dropdown saat klik di luar area anchor & portal
+    document.addEventListener('click', (e) => {
+      if (Date.now() - portalJustOpenedAt < 60) return;
+
       const menu = document.getElementById('mini-dropdown-portal');
-      if (menu && menu.style.display !== 'none' && !menu.contains(e.target) && (!activePortalAnchor || !activePortalAnchor.contains(e.target))) {
-        closePortalDropdown();
+      if (menu && window.getComputedStyle(menu).display !== 'none') {
+        if (!menu.contains(e.target) && (!activePortalAnchor || !activePortalAnchor.contains(e.target))) {
+          closePortalDropdown();
+        }
+      }
+
+      const catWrap = document.getElementById('modalMultiCatWrap');
+      if (catWrap && modalCatDropdownOpen && !catWrap.contains(e.target)) {
+        closeModalMultiDropdowns();
+      }
+      const varWrap = document.getElementById('modalMultiVarWrap');
+      if (varWrap && modalVarDropdownOpen && !varWrap.contains(e.target)) {
+        closeModalMultiDropdowns();
       }
     });
 
     /* =========================================================================
-       J. PEMBARUAN 4: HALAMAN KHUSUS "KATEGORI & MASTER" (5 JENIS KATEGORI)
+       K. HALAMAN KHUSUS "KATEGORI & MASTER" (5 JENIS KATEGORI)
        ========================================================================= */
     let activeCategoryMasterTab = 'categories';
 
@@ -2018,7 +2101,6 @@
             <p class="text-xs text-slate-500">Tambah, ubah nama (otomatis memperbarui data terkait), atau hapus seluruh kategori dalam aplikasi.</p>
           </div>
 
-          <!-- Horizontal Scroll Pill Pemilih 5 Jenis Kategori -->
           <div id="trackCatMaster" class="category-scroll-track pb-1">
             ${CATEGORY_MASTER_SECTIONS.map(sec => {
               const isAct = sec.key === activeCategoryMasterTab;
@@ -2039,7 +2121,6 @@
               <p class="text-xs text-slate-500">${currMeta.desc}</p>
             </div>
 
-            <!-- Form Tambah Item Kategori Baru -->
             <form onsubmit="addMasterCategoryItem(event, '${currMeta.key}')" class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="newMasterCatVal" required placeholder="Tambah ${currMeta.title} baru..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
               <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-xs">
@@ -2047,7 +2128,6 @@
               </button>
             </form>
 
-            <!-- Daftar Item dengan Edit Inline & Hapus -->
             <div class="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
               ${list.length === 0 ? `<div class="p-6 text-center text-xs text-slate-400">Belum ada data pada ${currMeta.title}.</div>` : list.map((val, idx) => `
                 <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50">
@@ -2115,7 +2195,6 @@
 
       appState[sectionKey][idx] = newVal;
 
-      // Sinkronisasi otomatis ke data terkait
       if (sectionKey === 'categories') {
         appState.items.forEach(i => { if (i.category === oldVal) i.category = newVal; });
       } else if (sectionKey === 'units') {
@@ -2144,7 +2223,7 @@
     }
 
     /* =========================================================================
-       K. VIEW DASHBOARD, DATA BARANG, UPDATE HARGA, MASUK/KELUAR, CHECKER, KAS, DLL
+       L. VIEW DASHBOARD, DATA BARANG, UPDATE HARGA, MASUK/KELUAR, CHECKER, KAS, DLL
        ========================================================================= */
     function renderDashboardView() {
       const totalItems = appState.items.length;
@@ -2475,6 +2554,13 @@
       return Array.from(set);
     }
 
+    function closeModalMultiDropdowns() {
+      modalCatDropdownOpen = false;
+      modalVarDropdownOpen = false;
+      document.getElementById('modalMultiCatPanel')?.classList.add('hidden');
+      document.getElementById('modalMultiVarPanel')?.classList.add('hidden');
+    }
+
     function openItemFormModal(editId = null) {
       const ex = editId ? appState.items.find(i => i.id === editId) : null;
       modalSelectedCategories = ex ? [...getItemCategoriesList(ex)] : [appState.categories[0] || 'Sembako'];
@@ -2502,9 +2588,9 @@
             </div>
           </div>
 
-          <!-- MULTI-KATEGORI & MULTI-JENIS / VARIAN (DROPDOWN SCROLLING) -->
+          <!-- MULTI-KATEGORI & MULTI-JENIS / VARIAN -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="relative">
+            <div id="modalMultiCatWrap" class="relative">
               <div class="flex items-center justify-between mb-1">
                 <label class="font-bold">Kategori Barang (Bisa &gt; 1)</label>
                 <span id="itmCatCountBadge" class="text-[10px] font-bold text-brand-600">${modalSelectedCategories.length} dipilih</span>
@@ -2515,7 +2601,6 @@
               </button>
               <div id="itmSelectedCatChips" class="flex flex-wrap gap-1 mt-1.5"></div>
 
-              <!-- Dropdown Scrolling Multi-Kategori -->
               <div id="modalMultiCatPanel" class="hidden mt-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl overflow-hidden">
                 <div class="p-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex gap-1.5">
                   <input type="text" id="modalCatSearchInput" placeholder="Cari / tambah kategori..." oninput="modalCatFilter=this.value; renderModalMultiCatList();" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
@@ -2525,7 +2610,7 @@
               </div>
             </div>
 
-            <div class="relative">
+            <div id="modalMultiVarWrap" class="relative">
               <div class="flex items-center justify-between mb-1">
                 <label class="font-bold">Jenis / Varian Barang (Bisa &gt; 1)</label>
                 <span id="itmVarCountBadge" class="text-[10px] font-bold text-indigo-600">${modalSelectedVariants.length} dipilih</span>
@@ -2536,7 +2621,6 @@
               </button>
               <div id="itmSelectedVarChips" class="flex flex-wrap gap-1 mt-1.5"></div>
 
-              <!-- Dropdown Scrolling Multi-Jenis / Varian -->
               <div id="modalMultiVarPanel" class="hidden mt-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl overflow-hidden">
                 <div class="p-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex gap-1.5">
                   <input type="text" id="modalVarSearchInput" placeholder="Cari / ketik jenis baru..." oninput="modalVarFilter=this.value; renderModalMultiVarList();" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
@@ -2635,29 +2719,39 @@
         listEl.innerHTML = `<div class="p-3 text-center text-[11px] text-slate-400">Tidak ditemukan. Klik <b>+ Baru</b> untuk menambahkan.</div>`;
         return;
       }
-      listEl.innerHTML = cats.map(c => {
+      listEl.innerHTML = cats.map((c, idx) => {
         const checked = modalSelectedCategories.includes(c);
         return `
-          <button type="button" onclick="toggleModalCategorySelection('${escapeHtml(c)}')" class="w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${checked ? 'bg-brand-50/70 dark:bg-slate-800/80 font-extrabold text-brand-700 dark:text-brand-400' : ''}">
-            <span class="truncate">${escapeHtml(c)}</span>
-            <i class="ph-bold ${checked ? 'ph-check-square text-brand-600 text-base' : 'ph-square text-slate-400 text-base'}"></i>
+          <button type="button" data-cat-idx="${idx}" class="modal-cat-opt-btn w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${checked ? 'bg-brand-50/70 dark:bg-slate-800/80 font-extrabold text-brand-700 dark:text-brand-400' : ''}">
+            <span class="truncate pointer-events-none">${escapeHtml(c)}</span>
+            <i class="ph-bold pointer-events-none ${checked ? 'ph-check-square text-brand-600 text-base' : 'ph-square text-slate-400 text-base'}"></i>
           </button>
         `;
       }).join('');
+
+      listEl.querySelectorAll('.modal-cat-opt-btn').forEach(btn => {
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          const idx = Number(btn.getAttribute('data-cat-idx'));
+          const chosen = cats[idx];
+          if (chosen) toggleModalCategorySelection(chosen);
+        };
+      });
     }
 
     function toggleModalCategorySelection(cat) {
       if (modalSelectedCategories.includes(cat)) {
         if (modalSelectedCategories.length === 1) {
           showToast('Minimal 1 kategori harus dipilih.', 'info');
+          closeModalMultiDropdowns();
           return;
         }
         modalSelectedCategories = modalSelectedCategories.filter(x => x !== cat);
       } else {
         modalSelectedCategories.push(cat);
       }
-      renderModalMultiCatList();
       renderModalMultiCatChips();
+      closeModalMultiDropdowns();
     }
 
     function quickAddModalCategory() {
@@ -2672,8 +2766,8 @@
       if (!modalSelectedCategories.includes(exact)) modalSelectedCategories.push(exact);
       modalCatFilter = '';
       if (inp) inp.value = '';
-      renderModalMultiCatList();
       renderModalMultiCatChips();
+      closeModalMultiDropdowns();
       showToast(`Kategori "${exact}" dipilih.`, 'success');
     }
 
@@ -2684,13 +2778,19 @@
       if (lbl) lbl.textContent = modalSelectedCategories.join(', ') || 'Pilih kategori...';
       if (badge) badge.textContent = `${modalSelectedCategories.length} dipilih`;
       if (wrap) {
-        wrap.innerHTML = modalSelectedCategories.map(c => `
+        wrap.innerHTML = modalSelectedCategories.map((c, idx) => `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-400 text-[10px] font-bold">
             <span>${escapeHtml(c)}</span>
-            ${modalSelectedCategories.length > 1 ? `<button type="button" onclick="toggleModalCategorySelection('${escapeHtml(c)}')" class="hover:text-rose-600 font-extrabold">&times;</button>` : ''}
+            ${modalSelectedCategories.length > 1 ? `<button type="button" onclick="removeModalCatByIdx(${idx})" class="hover:text-rose-600 font-extrabold">&times;</button>` : ''}
           </span>
         `).join('');
       }
+    }
+
+    function removeModalCatByIdx(idx) {
+      if (modalSelectedCategories.length <= 1) return;
+      modalSelectedCategories.splice(idx, 1);
+      renderModalMultiCatChips();
     }
 
     function toggleModalMultiVarDropdown() {
@@ -2715,15 +2815,24 @@
         listEl.innerHTML = `<div class="p-3 text-center text-[11px] text-slate-400">Tidak ditemukan. Klik <b>+ Jenis</b> untuk menambahkan.</div>`;
         return;
       }
-      listEl.innerHTML = vars.map(v => {
+      listEl.innerHTML = vars.map((v, idx) => {
         const checked = modalSelectedVariants.includes(v);
         return `
-          <button type="button" onclick="toggleModalVariantSelection('${escapeHtml(v)}')" class="w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${checked ? 'bg-indigo-50/70 dark:bg-slate-800/80 font-extrabold text-indigo-700 dark:text-indigo-300' : ''}">
-            <span class="truncate">${escapeHtml(v)}</span>
-            <i class="ph-bold ${checked ? 'ph-check-square text-indigo-600 text-base' : 'ph-square text-slate-400 text-base'}"></i>
+          <button type="button" data-var-idx="${idx}" class="modal-var-opt-btn w-full px-3 py-2 text-left flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800 transition ${checked ? 'bg-indigo-50/70 dark:bg-slate-800/80 font-extrabold text-indigo-700 dark:text-indigo-300' : ''}">
+            <span class="truncate pointer-events-none">${escapeHtml(v)}</span>
+            <i class="ph-bold pointer-events-none ${checked ? 'ph-check-square text-indigo-600 text-base' : 'ph-square text-slate-400 text-base'}"></i>
           </button>
         `;
       }).join('');
+
+      listEl.querySelectorAll('.modal-var-opt-btn').forEach(btn => {
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          const idx = Number(btn.getAttribute('data-var-idx'));
+          const chosen = vars[idx];
+          if (chosen) toggleModalVariantSelection(chosen);
+        };
+      });
     }
 
     function toggleModalVariantSelection(v) {
@@ -2732,8 +2841,8 @@
       } else {
         modalSelectedVariants.push(v);
       }
-      renderModalMultiVarList();
       renderModalMultiVarChips();
+      closeModalMultiDropdowns();
     }
 
     function quickAddModalVariant() {
@@ -2745,8 +2854,8 @@
       }
       modalVarFilter = '';
       if (inp) inp.value = '';
-      renderModalMultiVarList();
       renderModalMultiVarChips();
+      closeModalMultiDropdowns();
       showToast(`Jenis "${val}" ditambahkan.`, 'success');
     }
 
@@ -2757,13 +2866,18 @@
       if (lbl) lbl.textContent = modalSelectedVariants.join(', ') || 'Pilih jenis / varian (opsional)...';
       if (badge) badge.textContent = `${modalSelectedVariants.length} dipilih`;
       if (wrap) {
-        wrap.innerHTML = modalSelectedVariants.map(v => `
+        wrap.innerHTML = modalSelectedVariants.map((v, idx) => `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">
             <span>${escapeHtml(v)}</span>
-            <button type="button" onclick="toggleModalVariantSelection('${escapeHtml(v)}')" class="hover:text-rose-600 font-extrabold">&times;</button>
+            <button type="button" onclick="removeModalVarByIdx(${idx})" class="hover:text-rose-600 font-extrabold">&times;</button>
           </span>
         `).join('');
       }
+    }
+
+    function removeModalVarByIdx(idx) {
+      modalSelectedVariants.splice(idx, 1);
+      renderModalMultiVarChips();
     }
 
     function pickItemCatPortal(anchor) {
@@ -3460,7 +3574,7 @@
     }
 
     /* =========================================================================
-       K2. MODUL BARU: RIWAYAT MUTASI TERPADU & KOREKSI DATA (EDIT / HAPUS)
+       K2. MODUL RIWAYAT MUTASI TERPADU & KOREKSI DATA (EDIT / HAPUS)
        ========================================================================= */
     let mutationFilterType = 'ALL';
     let mutationFilterDate = '';
@@ -3469,7 +3583,6 @@
     function buildUnifiedMutationRecords() {
       const records = [];
 
-      // 1. Transaksi Barang Masuk & Barang Keluar (termasuk hasil Checker Harian)
       (appState.transactions || []).forEach((t, idx) => {
         const isChecker = (t.note || '').toLowerCase().includes('checker');
         records.push({
@@ -3493,7 +3606,6 @@
         });
       });
 
-      // 2. Reject / Return
       (appState.rejects || []).forEach((r, idx) => {
         records.push({
           uid: `REJ::${r.id || idx}`,
@@ -3516,7 +3628,6 @@
         });
       });
 
-      // 3. Stok Opname
       (appState.opnames || []).forEach((o, idx) => {
         const diff = Number(o.newStock) - Number(o.oldStock);
         records.push({
@@ -3538,7 +3649,6 @@
         });
       });
 
-      // 4. Transaksi Kas Toko
       (appState.cashLogs || []).forEach((c, idx) => {
         records.push({
           uid: `KAS::${c.id || idx}`,
@@ -3588,7 +3698,6 @@
             </div>
           </div>
 
-          <!-- Sticky Filter Bar Stabil (Pencarian + Filter Tanggal + Pill Jenis Riwayat) -->
           <div class="sticky top-14 z-30 p-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <div class="sm:col-span-8 relative">
@@ -3605,33 +3714,32 @@
               ${filterTabs.map(ft => {
                 const isAct = mutationFilterType === ft.key;
                 return `
-                  <button type="button" onclick="mutationFilterType='${ft.key}'; renderCurrentTab();" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap flex items-center gap-1.5 transition ${isAct ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                  <button type="button" onclick="mutationFilterType='${ft.key}'; renderCurrentTab();" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap flex items-center gap-1.5 transition ${isAct ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
                     <span>${ft.label}</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isAct ? 'bg-white/20 text-white' : 'bg-white dark:bg-slate-700'}">${ft.count}</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isAct ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700'}">${ft.count}</span>
                   </button>
                 `;
               }).join('')}
             </div>
           </div>
 
-          <!-- Tabel Riwayat Mutasi Terpadu dengan Zoom & Full Screen -->
-          <div id="wrap_tblMutations" class="table-workspace">
-            ${renderTableToolbar('tblMutations', 'Log Riwayat Mutasi & Koreksi')}
+          <div id="wrap_tblMutationsAll" class="table-workspace">
+            ${renderTableToolbar('tblMutationsAll', 'Log Riwayat Mutasi & Transaksi')}
             <div class="table-scroll-area">
-              <table id="tblMutations" class="data-table zoomable-table w-full text-left border-collapse text-xs">
+              <table id="tblMutationsAll" class="data-table zoomable-table w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="text-[11px] uppercase tracking-wider text-slate-500">
-                    <th class="p-3">Tanggal & Jam</th>
-                    <th class="p-3">Jenis Mutasi</th>
-                    <th class="p-3">Barang / Pos Kas</th>
+                    <th class="p-3">Waktu</th>
+                    <th class="p-3">Jenis Aktivitas</th>
+                    <th class="p-3">Objek / Barang / Kategori</th>
                     <th class="p-3 text-right">Perubahan Qty</th>
                     <th class="p-3 text-right">Nominal</th>
-                    <th class="p-3">Keterangan / PIC</th>
+                    <th class="p-3">Keterangan & Petugas</th>
                     <th class="p-3 text-center">Koreksi Data</th>
                   </tr>
                 </thead>
                 <tbody id="mutationsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${buildMutationsRowsHtml()}
+                  ${buildMutationsRowsHtml(allRecords)}
                 </tbody>
               </table>
             </div>
@@ -3640,48 +3748,72 @@
       `;
     }
 
-    function buildMutationsRowsHtml() {
+    function buildMutationsRowsHtml(precomputed = null) {
+      const list = precomputed || buildUnifiedMutationRecords();
       const kw = mutationSearchQuery.toLowerCase();
-      const filtered = buildUnifiedMutationRecords().filter(r => {
+      const filtered = list.filter(r => {
         const matchType = mutationFilterType === 'ALL' || r.filterKey === mutationFilterType;
         const matchDate = !mutationFilterDate || r.date === mutationFilterDate;
-        const matchKw = !kw || r.title.toLowerCase().includes(kw) || r.note.toLowerCase().includes(kw) || r.sku.toLowerCase().includes(kw) || r.categoryBadge.toLowerCase().includes(kw);
+        const matchKw = !kw
+          || r.title.toLowerCase().includes(kw)
+          || (r.sku && r.sku.toLowerCase().includes(kw))
+          || r.note.toLowerCase().includes(kw)
+          || r.categoryBadge.toLowerCase().includes(kw)
+          || r.pic.toLowerCase().includes(kw);
         return matchType && matchDate && matchKw;
       });
 
       if (filtered.length === 0) {
-        return `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada riwayat mutasi yang sesuai filter.</td></tr>`;
+        return `<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada riwayat mutasi yang cocok dengan filter.</td></tr>`;
       }
 
-      return filtered.map(r => `
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-          <td class="p-3 font-mono whitespace-nowrap">
-            <div class="font-bold">${escapeHtml(r.date)}</div>
-            <div class="text-[10px] text-slate-400">${escapeHtml(r.time)}</div>
-          </td>
-          <td class="p-3 whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${r.badgeColor}">${r.categoryBadge}</span>
-          </td>
-          <td class="p-3">
-            <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(r.title)}</div>
-            ${r.sku ? `<div class="text-[10px] font-mono text-slate-400">${escapeHtml(r.sku)}</div>` : ''}
-          </td>
-          <td class="p-3 text-right font-mono font-extrabold whitespace-nowrap">${escapeHtml(r.qtyText)}</td>
-          <td class="p-3 text-right font-mono font-bold whitespace-nowrap">${escapeHtml(r.amountText)}</td>
-          <td class="p-3">
-            <div class="text-slate-600 dark:text-slate-300">${escapeHtml(r.note)}</div>
-            <div class="text-[10px] text-slate-400">Oleh: ${escapeHtml(r.pic)}</div>
-          </td>
-          <td class="p-3 text-center whitespace-nowrap">
-            <button type="button" onclick="dispatchEditMutation('${r.source}', '${escapeHtml(r.refId)}', ${r.refIndex})" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 font-bold mr-1">
-              Edit
-            </button>
-            <button type="button" onclick="dispatchDeleteMutation('${r.source}', '${escapeHtml(r.refId)}', ${r.refIndex})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold">
-              Hapus
-            </button>
-          </td>
-        </tr>
-      `).join('');
+      return filtered.map(r => {
+        let actionBtns = '';
+        if (r.source === 'TRX') {
+          actionBtns = `
+            <button type="button" onclick="openEditStockTrxModal('${escapeHtml(r.refId)}')" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+            <button type="button" onclick="confirmDeleteStockTrx('${escapeHtml(r.refId)}')" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+          `;
+        } else if (r.source === 'REJ') {
+          actionBtns = `
+            <button type="button" onclick="openEditRejectModal('${escapeHtml(r.refId)}', ${r.refIndex})" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+            <button type="button" onclick="confirmDeleteReject('${escapeHtml(r.refId)}', ${r.refIndex})" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+          `;
+        } else if (r.source === 'OPN') {
+          actionBtns = `
+            <button type="button" onclick="openEditOpnameModal(${r.refIndex})" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+            <button type="button" onclick="confirmDeleteOpname(${r.refIndex})" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+          `;
+        } else if (r.source === 'KAS') {
+          actionBtns = `
+            <button type="button" onclick="openEditCashLogModal('${escapeHtml(r.refId)}')" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+            <button type="button" onclick="confirmDeleteCashLog('${escapeHtml(r.refId)}')" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+          `;
+        }
+
+        return `
+          <tr data-row-key="${escapeHtml(r.uid)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="p-3 font-mono whitespace-nowrap">
+              <div class="font-bold">${escapeHtml(r.date)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(r.time)}</div>
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${r.badgeColor}">${r.categoryBadge}</span>
+            </td>
+            <td class="p-3">
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(r.title)}</div>
+              ${r.sku ? `<div class="text-[10px] font-mono text-slate-400">${escapeHtml(r.sku)}</div>` : ''}
+            </td>
+            <td class="p-3 text-right font-mono font-extrabold whitespace-nowrap">${escapeHtml(r.qtyText)}</td>
+            <td class="p-3 text-right font-mono font-bold whitespace-nowrap">${escapeHtml(r.amountText)}</td>
+            <td class="p-3">
+              <div class="text-slate-700 dark:text-slate-300">${escapeHtml(r.note)}</div>
+              <div class="text-[10px] text-slate-400">Oleh: ${escapeHtml(r.pic)}</div>
+            </td>
+            <td class="p-3 text-center whitespace-nowrap">${actionBtns}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function onMutationSearchInput(val) {
@@ -3691,344 +3823,39 @@
 
     function updateMutationsTablePartial() {
       const tbody = document.getElementById('mutationsTableBody');
-      if (tbody) tbody.innerHTML = buildMutationsRowsHtml();
+      if (tbody) {
+        tbody.innerHTML = buildMutationsRowsHtml();
+        bindActiveCellTracking();
+      }
     }
 
-    function dispatchEditMutation(source, refId, refIndex) {
-      if (source === 'TRX') openEditStockTrxModal(refId);
-      else if (source === 'KAS') openEditCashLogModal(refId);
-      else if (source === 'REJ') openEditRejectModal(refId, refIndex);
-      else if (source === 'OPN') openEditOpnameModal(refIndex);
-    }
-
-    function dispatchDeleteMutation(source, refId, refIndex) {
-      if (source === 'TRX') confirmDeleteStockTrx(refId);
-      else if (source === 'KAS') confirmDeleteCashLog(refId);
-      else if (source === 'REJ') confirmDeleteReject(refId, refIndex);
-      else if (source === 'OPN') confirmDeleteOpname(refIndex);
-    }
-
-    /* -------------------------------------------------------------------------
-       ENGINE KOREKSI (EDIT & HAPUS) DENGAN AUTO-REVERT & RE-APPLY STOK / KAS
-       ------------------------------------------------------------------------- */
+    /* --- KOREKSI (EDIT & HAPUS) TRANSAKSI STOK (MASUK / KELUAR / CHECKER) --- */
     function openEditStockTrxModal(trxId) {
       const trx = appState.transactions.find(t => t.id === trxId);
-      if (!trx) { showToast('Data transaksi tidak ditemukan.', 'error'); return; }
-      const targetItem = appState.items.find(i => i.id === trx.itemId) || appState.items[0];
-
-      openGlobalModal(`Koreksi Transaksi Stok (${trx.id})`, `
-        <form onsubmit="saveEditedStockTrx(event, '${trx.id}')" class="space-y-3 text-xs">
-          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-300 font-semibold">
-            Saat disimpan, efek stok lama (${trx.type} ${trx.qtyPack} ${escapeHtml(trx.packUnit)}) akan dikembalikan terlebih dahulu lalu diterapkan nilai koreksi baru.
+      if (!trx) return;
+      openGlobalModal(`Koreksi Transaksi ${trx.type} (${trx.id})`, `
+        <form onsubmit="saveEditStockTrx(event, '${trx.id}')" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <div class="font-extrabold text-sm">${escapeHtml(trx.itemName)}</div>
+            <div class="text-[11px] text-slate-500">Jenis: <b>${trx.type}</b> • Qty Sebelumnya: <b>${trx.qtyPack} ${escapeHtml(trx.packUnit)}</b></div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold mb-1">Jenis Transaksi</label>
-              <input type="hidden" id="editTrxType" value="${trx.type}" />
-              <button type="button" onclick="pickEditTrxTypePortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                <span id="lblEditTrxType">${trx.type === 'MASUK' ? 'BARANG MASUK (+)' : 'BARANG KELUAR (-)'}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Tanggal Transaksi</label>
+              <label class="block font-bold mb-1">Tanggal Transaksi *</label>
               <input type="date" id="editTrxDate" required value="${trx.date}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
-          </div>
-
-          <div>
-            <label class="block font-bold mb-1">Barang Tujuan</label>
-            <input type="hidden" id="editTrxItemId" value="${targetItem ? targetItem.id : ''}" />
-            <button type="button" onclick="pickEditTrxItemPortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-              <span id="lblEditTrxItem" class="truncate">${targetItem ? `${escapeHtml(targetItem.name)} (Stok kini: ${targetItem.stockPack} ${escapeHtml(targetItem.packUnit)})` : 'Pilih barang...'}</span><i class="ph-bold ph-caret-down"></i>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold mb-1">Jumlah Kemasan Baru *</label>
+              <label class="block font-bold mb-1">Jumlah Kemasan Baru (${escapeHtml(trx.packUnit)}) *</label>
               <input type="number" id="editTrxQty" min="1" step="any" required value="${trx.qtyPack}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
             </div>
-            <div>
-              <label class="block font-bold mb-1">Keterangan / Catatan</label>
-              <input type="text" id="editTrxNote" value="${escapeHtml(trx.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
-            </div>
           </div>
-
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi Stok</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function pickEditTrxTypePortal(anchor) {
-      openPortalDropdown(anchor, [
-        { value: 'MASUK', label: 'BARANG MASUK (+)' },
-        { value: 'KELUAR', label: 'BARANG KELUAR (-)' }
-      ], (c) => {
-        document.getElementById('editTrxType').value = c.value;
-        document.getElementById('lblEditTrxType').textContent = c.label;
-      }, false);
-    }
-
-    function pickEditTrxItemPortal(anchor) {
-      openPortalDropdown(anchor, appState.items.map(i => ({
-        value: i.id,
-        label: `${i.name} (${i.sku})`,
-        sub: `Stok saat ini: ${i.stockPack} ${i.packUnit}`
-      })), (c) => {
-        document.getElementById('editTrxItemId').value = c.value;
-        document.getElementById('lblEditTrxItem').textContent = c.label;
-      });
-    }
-
-    function saveEditedStockTrx(e, trxId) {
-      e.preventDefault();
-      const trx = appState.transactions.find(t => t.id === trxId);
-      if (!trx) return;
-
-      const oldItem = appState.items.find(i => i.id === trx.itemId);
-      const newItemId = document.getElementById('editTrxItemId').value;
-      const newItem = appState.items.find(i => i.id === newItemId);
-      const newType = document.getElementById('editTrxType').value;
-      const newQty = Number(document.getElementById('editTrxQty').value) || 0;
-      const newDate = document.getElementById('editTrxDate').value || trx.date;
-      const newNote = document.getElementById('editTrxNote').value.trim();
-
-      if (!newItem || newQty <= 0) { showToast('Barang dan jumlah koreksi harus valid!', 'error'); return; }
-
-      // Hitung simulasi stok setelah revert transaksi lama
-      let simulatedStockNewItem = Number(newItem.stockPack);
-      if (oldItem && oldItem.id === newItem.id) {
-        simulatedStockNewItem = trx.type === 'MASUK'
-          ? simulatedStockNewItem - Number(trx.qtyPack)
-          : simulatedStockNewItem + Number(trx.qtyPack);
-      }
-
-      if (newType === 'KELUAR' && simulatedStockNewItem < newQty) {
-        showToast(`Stok ${newItem.name} tidak cukup setelah koreksi (Tersedia: ${simulatedStockNewItem} ${newItem.packUnit})!`, 'error');
-        return;
-      }
-
-      // 1. Revert efek stok pada barang lama
-      if (oldItem) {
-        oldItem.stockPack = trx.type === 'MASUK'
-          ? Math.max(0, Number(oldItem.stockPack) - Number(trx.qtyPack))
-          : Number(oldItem.stockPack) + Number(trx.qtyPack);
-      }
-
-      // 2. Terapkan efek stok baru pada barang tujuan
-      newItem.stockPack = newType === 'MASUK'
-        ? Number(newItem.stockPack) + newQty
-        : Number(newItem.stockPack) - newQty;
-
-      // 3. Perbarui record transaksi & sinkronkan entri kas terkait jika ada
-      const newUnitPrice = newType === 'MASUK' ? Number(newItem.buyPricePack) : Number(newItem.sellPricePack);
-      const newTotal = newUnitPrice * newQty;
-
-      trx.type = newType;
-      trx.date = newDate;
-      trx.itemId = newItem.id;
-      trx.itemName = newItem.name;
-      trx.sku = newItem.sku;
-      trx.qtyPack = newQty;
-      trx.packUnit = newItem.packUnit;
-      trx.pricePerPack = newUnitPrice;
-      trx.totalAmount = newTotal;
-      trx.note = newNote || `${newType} (Dikoreksi)`;
-
-      const linkedCash = appState.cashLogs.find(c => (c.note || '').startsWith(trx.id));
-      if (linkedCash) {
-        linkedCash.date = newDate;
-        linkedCash.flow = newType === 'KELUAR' ? 'MASUK' : 'KELUAR';
-        linkedCash.amount = newTotal;
-        linkedCash.note = `${trx.id} • ${newItem.name}`;
-      }
-
-      saveDatabase('all');
-      closeGlobalModal();
-      renderCurrentTab();
-      showToast(`Koreksi ${trx.id} berhasil disimpan & stok diperbarui!`, 'success');
-    }
-
-    function confirmDeleteStockTrx(trxId) {
-      const trx = appState.transactions.find(t => t.id === trxId);
-      if (!trx) return;
-      openGlobalModal('Konfirmasi Hapus & Pemulihan Stok', `
-        <div class="space-y-4 text-xs">
-          <p>Hapus transaksi <b>${escapeHtml(trx.id)}</b> (${trx.type} <b>${trx.qtyPack} ${escapeHtml(trx.packUnit)} ${escapeHtml(trx.itemName)}</b>)?</p>
-          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 font-semibold">
-            Saldo stok barang akan otomatis dipulihkan (${trx.type === 'MASUK' ? 'dikurangi kembali' : 'ditambahkan kembali'} ${trx.qtyPack} ${escapeHtml(trx.packUnit)}).
-          </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="button" onclick="executeDeleteStockTrx('${trx.id}')" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold">Ya, Hapus & Pulihkan Stok</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function executeDeleteStockTrx(trxId) {
-      const trx = appState.transactions.find(t => t.id === trxId);
-      if (!trx) { closeGlobalModal(); return; }
-      const item = appState.items.find(i => i.id === trx.itemId);
-      if (item) {
-        item.stockPack = trx.type === 'MASUK'
-          ? Math.max(0, Number(item.stockPack) - Number(trx.qtyPack))
-          : Number(item.stockPack) + Number(trx.qtyPack);
-      }
-      appState.transactions = appState.transactions.filter(t => t.id !== trxId);
-      appState.cashLogs = appState.cashLogs.filter(c => !(c.note || '').startsWith(trxId));
-      saveDatabase('all');
-      closeGlobalModal();
-      renderCurrentTab();
-      showToast(`Transaksi ${trxId} dihapus & saldo stok dipulihkan.`, 'success');
-    }
-
-    function openEditCashLogModal(cashId) {
-      const cash = appState.cashLogs.find(c => c.id === cashId);
-      if (!cash) return;
-
-      openGlobalModal(`Koreksi Transaksi Kas (${cash.id})`, `
-        <form onsubmit="saveEditedCashLog(event, '${cash.id}')" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Arus Kas</label>
-              <input type="hidden" id="editCashFlow" value="${cash.flow}" />
-              <button type="button" onclick="pickEditCashFlowPortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                <span id="lblEditCashFlow">${cash.flow === 'MASUK' ? 'KAS MASUK (+)' : 'KAS KELUAR (-)'}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Tanggal</label>
-              <input type="date" id="editCashDate" required value="${cash.date}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Kategori Kas</label>
-              <input type="hidden" id="editCashCat" value="${escapeHtml(cash.category)}" />
-              <button type="button" onclick="pickEditCashCatPortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                <span id="lblEditCashCat">${escapeHtml(cash.category)}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Nominal (Rp) *</label>
-              <input type="number" id="editCashAmount" min="1" required value="${cash.amount}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-            </div>
-          </div>
-
           <div>
-            <label class="block font-bold mb-1">Uraian / Keterangan</label>
-            <input type="text" id="editCashNote" value="${escapeHtml(cash.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <label class="block font-bold mb-1">Keterangan / Catatan</label>
+            <input type="text" id="editTrxNote" value="${escapeHtml(trx.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
-
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi Kas</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function pickEditCashFlowPortal(anchor) {
-      openPortalDropdown(anchor, [
-        { value: 'MASUK', label: 'KAS MASUK (+)' },
-        { value: 'KELUAR', label: 'KAS KELUAR (-)' }
-      ], (c) => {
-        document.getElementById('editCashFlow').value = c.value;
-        document.getElementById('lblEditCashFlow').textContent = c.label;
-        const def = c.value === 'MASUK' ? (appState.cashCategoriesIn[0] || 'Penjualan') : (appState.cashCategoriesOut[0] || 'Operasional');
-        document.getElementById('editCashCat').value = def;
-        document.getElementById('lblEditCashCat').textContent = def;
-      }, false);
-    }
-
-    function pickEditCashCatPortal(anchor) {
-      const flow = document.getElementById('editCashFlow').value;
-      const list = flow === 'MASUK' ? appState.cashCategoriesIn : appState.cashCategoriesOut;
-      openPortalDropdown(anchor, list.map(x => ({ value: x, label: x })), (c) => {
-        document.getElementById('editCashCat').value = c.value;
-        document.getElementById('lblEditCashCat').textContent = c.label;
-      });
-    }
-
-    function saveEditedCashLog(e, cashId) {
-      e.preventDefault();
-      const cash = appState.cashLogs.find(c => c.id === cashId);
-      if (!cash) return;
-      cash.flow = document.getElementById('editCashFlow').value;
-      cash.date = document.getElementById('editCashDate').value || cash.date;
-      cash.category = document.getElementById('editCashCat').value;
-      cash.amount = Math.max(0, Number(document.getElementById('editCashAmount').value) || 0);
-      cash.note = document.getElementById('editCashNote').value.trim();
-
-      saveDatabase('cashLogs');
-      closeGlobalModal();
-      renderCurrentTab();
-      showToast(`Catatan kas ${cash.id} berhasil dikoreksi.`, 'success');
-    }
-
-    function confirmDeleteCashLog(cashId) {
-      const cash = appState.cashLogs.find(c => c.id === cashId);
-      if (!cash) return;
-      openGlobalModal('Konfirmasi Hapus Catatan Kas', `
-        <div class="space-y-4 text-xs">
-          <p>Hapus catatan kas <b>${escapeHtml(cash.id)}</b> (${cash.flow} <b>${formatRp(cash.amount)}</b> - ${escapeHtml(cash.category)})?</p>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="button" onclick="executeDeleteCashLog('${cash.id}')" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold">Ya, Hapus Kas</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function executeDeleteCashLog(cashId) {
-      appState.cashLogs = appState.cashLogs.filter(c => c.id !== cashId);
-      saveDatabase('cashLogs');
-      closeGlobalModal();
-      renderCurrentTab();
-      showToast(`Catatan kas ${cashId} dihapus.`, 'success');
-    }
-
-    function openEditRejectModal(refId, refIndex) {
-      const rej = appState.rejects.find(r => r.id === refId) || appState.rejects[refIndex];
-      if (!rej) return;
-      const actualIdx = appState.rejects.indexOf(rej);
-
-      openGlobalModal('Koreksi Reject / Return Barang', `
-        <form onsubmit="saveEditedReject(event, ${actualIdx})" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Jenis</label>
-              <input type="hidden" id="editRejType" value="${rej.type}" />
-              <button type="button" onclick="pickEditRejTypePortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                <span id="lblEditRejType">${rej.type === 'REJECT' ? 'Reject Rusak (- Stok)' : 'Return Layak (+ Stok)'}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Tanggal</label>
-              <input type="date" id="editRejDate" required value="${rej.date}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold mb-1">Alasan</label>
-              <input type="hidden" id="editRejReason" value="${escapeHtml(rej.reason)}" />
-              <button type="button" onclick="pickEditRejReasonPortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                <span id="lblEditRejReason" class="truncate">${escapeHtml(rej.reason)}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Jumlah (${escapeHtml(rej.packUnit)}) *</label>
-              <input type="number" id="editRejQty" min="1" step="any" required value="${rej.qty}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-            </div>
-          </div>
-
+          <p class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
+            Sistem akan otomatis menghitung ulang selisih stok pada Master Barang dan nominal pada Kas Toko terkait.
+          </p>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi</button>
@@ -4037,623 +3864,629 @@
       `);
     }
 
-    function pickEditRejTypePortal(anchor) {
-      openPortalDropdown(anchor, [
-        { value: 'REJECT', label: 'Reject Rusak (- Stok)' },
-        { value: 'RETURN', label: 'Return Layak (+ Stok)' }
-      ], (c) => {
-        document.getElementById('editRejType').value = c.value;
-        document.getElementById('lblEditRejType').textContent = c.label;
-      }, false);
-    }
-
-    function pickEditRejReasonPortal(anchor) {
-      openPortalDropdown(anchor, appState.reject_categories.map(r => ({ value: r, label: r })), (c) => {
-        document.getElementById('editRejReason').value = c.value;
-        document.getElementById('lblEditRejReason').textContent = c.label;
-      });
-    }
-
-    function saveEditedReject(e, idx) {
+    function saveEditStockTrx(e, trxId) {
       e.preventDefault();
-      const rej = appState.rejects[idx];
-      if (!rej) return;
-      const itm = appState.items.find(i => i.id === rej.itemId || i.name === rej.itemName);
-      const newType = document.getElementById('editRejType').value;
-      const newDate = document.getElementById('editRejDate').value || rej.date;
-      const newReason = document.getElementById('editRejReason').value;
-      const newQty = Number(document.getElementById('editRejQty').value) || 0;
+      const trx = appState.transactions.find(t => t.id === trxId);
+      if (!trx) return;
+      const newQty = Number(document.getElementById('editTrxQty').value) || 0;
+      const newDate = document.getElementById('editTrxDate').value || trx.date;
+      const newNote = (document.getElementById('editTrxNote').value || '').trim();
+      if (newQty <= 0) { showToast('Jumlah harus lebih dari 0!', 'error'); return; }
 
-      if (itm) {
-        // Revert efek lama
-        itm.stockPack = rej.type === 'REJECT' ? Number(itm.stockPack) + Number(rej.qty) : Math.max(0, Number(itm.stockPack) - Number(rej.qty));
-        // Terapkan efek baru
-        itm.stockPack = newType === 'REJECT' ? Math.max(0, Number(itm.stockPack) - newQty) : Number(itm.stockPack) + newQty;
+      const oldQty = Number(trx.qtyPack);
+      const diff = newQty - oldQty;
+      const item = appState.items.find(i => i.id === trx.itemId);
+
+      if (item && diff !== 0) {
+        if (trx.type === 'MASUK') {
+          if (Number(item.stockPack) + diff < 0) {
+            showToast('Koreksi gagal: stok barang saat ini tidak mencukupi pengurangan!', 'error');
+            return;
+          }
+          item.stockPack = Number(item.stockPack) + diff;
+        } else {
+          if (Number(item.stockPack) - diff < 0) {
+            showToast(`Koreksi gagal: stok ${item.name} tidak cukup untuk tambahan keluar!`, 'error');
+            return;
+          }
+          item.stockPack = Number(item.stockPack) - diff;
+        }
       }
 
-      rej.type = newType;
-      rej.date = newDate;
-      rej.reason = newReason;
-      rej.qty = newQty;
+      trx.qtyPack = newQty;
+      trx.date = newDate;
+      trx.note = newNote || trx.type;
+      trx.totalAmount = Number(trx.pricePerPack || 0) * newQty;
+
+      const linkedCash = appState.cashLogs.find(c => (c.note || '').startsWith(trx.id));
+      if (linkedCash) {
+        linkedCash.amount = trx.totalAmount;
+        linkedCash.date = newDate;
+      }
 
       saveDatabase('all');
       closeGlobalModal();
       renderCurrentTab();
-      showToast('Koreksi Reject/Return berhasil disimpan.', 'success');
+      showToast(`Transaksi ${trx.id} dikoreksi & stok disesuaikan.`, 'success');
     }
 
-    function confirmDeleteReject(refId, refIndex) {
-      const rej = appState.rejects.find(r => r.id === refId) || appState.rejects[refIndex];
-      if (!rej) return;
-      const actualIdx = appState.rejects.indexOf(rej);
-      openGlobalModal('Konfirmasi Hapus Reject / Return', `
-        <div class="space-y-4 text-xs">
-          <p>Hapus riwayat <b>${rej.type}</b> (${rej.qty} ${escapeHtml(rej.packUnit)} ${escapeHtml(rej.itemName)}) dan pulihkan saldo stoknya?</p>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="button" onclick="executeDeleteReject(${actualIdx})" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold">Ya, Hapus & Pulihkan</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function executeDeleteReject(idx) {
-      const rej = appState.rejects[idx];
-      if (rej) {
-        const itm = appState.items.find(i => i.id === rej.itemId || i.name === rej.itemName);
-        if (itm) {
-          itm.stockPack = rej.type === 'REJECT' ? Number(itm.stockPack) + Number(rej.qty) : Math.max(0, Number(itm.stockPack) - Number(rej.qty));
+    function confirmDeleteStockTrx(trxId) {
+      const trx = appState.transactions.find(t => t.id === trxId);
+      if (!trx) return;
+      requireAdminPinOrQueue(`Hapus Riwayat ${trx.type}: ${trx.itemName} (${trx.qtyPack} ${trx.packUnit})`, () => {
+        const item = appState.items.find(i => i.id === trx.itemId);
+        if (item) {
+          if (trx.type === 'MASUK') {
+            item.stockPack = Math.max(0, Number(item.stockPack) - Number(trx.qtyPack));
+          } else {
+            item.stockPack = Number(item.stockPack) + Number(trx.qtyPack);
+          }
         }
-        appState.rejects.splice(idx, 1);
+        appState.transactions = appState.transactions.filter(t => t.id !== trxId);
+        appState.cashLogs = appState.cashLogs.filter(c => !(c.note || '').startsWith(trx.id));
         saveDatabase('all');
-      }
-      closeGlobalModal();
-      renderCurrentTab();
-      showToast('Riwayat Reject/Return dihapus & stok dipulihkan.', 'success');
+        renderCurrentTab();
+        showToast(`Riwayat ${trx.id} dihapus & stok dikembalikan.`, 'success');
+      });
     }
 
-    function openEditOpnameModal(idx) {
-      const opn = appState.opnames[idx];
-      if (!opn) return;
-      openGlobalModal('Koreksi Penyesuaian Stok Opname', `
-        <form onsubmit="saveEditedOpname(event, ${idx})" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold mb-1">Barang</label>
-            <input type="text" readonly value="${escapeHtml(opn.itemName)} (Stok Sistem Awal: ${opn.oldStock})" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-semibold" />
+    /* --- KOREKSI (EDIT & HAPUS) REJECT / RETURN --- */
+    function openEditRejectModal(rejId, idx) {
+      const rej = appState.rejects.find(r => r.id === rejId) || appState.rejects[idx];
+      if (!rej) return;
+      openGlobalModal(`Koreksi Data ${rej.type}`, `
+        <form onsubmit="saveEditReject(event, '${escapeHtml(rejId)}', ${idx})" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <div class="font-extrabold text-sm">${escapeHtml(rej.itemName)}</div>
+            <div class="text-[11px] text-slate-500">Jenis: <b>${rej.type}</b> • Qty Sebelumnya: <b>${rej.qty} ${escapeHtml(rej.packUnit)}</b></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Tanggal *</label>
+              <input type="date" id="editRejDate" required value="${rej.date}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Jumlah Kemasan Baru *</label>
+              <input type="number" id="editRejQty" min="1" step="any" required value="${rej.qty}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
           </div>
           <div>
-            <label class="block font-bold mb-1">Hasil Stok Fisik Terkoreksi *</label>
-            <input type="number" id="editOpNewStock" min="0" step="any" required value="${opn.newStock}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            <label class="block font-bold mb-1">Alasan Reject / Return</label>
+            <input type="text" id="editRejReason" required value="${escapeHtml(rej.reason)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi Opname</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi</button>
           </div>
         </form>
       `);
     }
 
-    function saveEditedOpname(e, idx) {
+    function saveEditReject(e, rejId, idx) {
       e.preventDefault();
-      const opn = appState.opnames[idx];
-      if (!opn) return;
-      const newPhysical = Number(document.getElementById('editOpNewStock').value);
-      const itm = appState.items.find(i => i.id === opn.itemId || i.name === opn.itemName);
-      if (itm) itm.stockPack = newPhysical;
-      opn.newStock = newPhysical;
+      const rej = appState.rejects.find(r => r.id === rejId) || appState.rejects[idx];
+      if (!rej) return;
+      const newQty = Number(document.getElementById('editRejQty').value) || 0;
+      const diff = newQty - Number(rej.qty);
+      const item = appState.items.find(i => i.id === rej.itemId || i.name === rej.itemName);
+
+      if (item && diff !== 0) {
+        if (rej.type === 'REJECT') {
+          if (Number(item.stockPack) - diff < 0) {
+            showToast('Stok barang tidak mencukupi untuk penambahan Reject!', 'error'); return;
+          }
+          item.stockPack = Number(item.stockPack) - diff;
+        } else {
+          item.stockPack = Math.max(0, Number(item.stockPack) + diff);
+        }
+      }
+
+      rej.date = document.getElementById('editRejDate').value || rej.date;
+      rej.qty = newQty;
+      rej.reason = (document.getElementById('editRejReason').value || '').trim();
+
       saveDatabase('all');
       closeGlobalModal();
       renderCurrentTab();
-      showToast('Stok opname berhasil dikoreksi.', 'success');
+      showToast('Data Reject/Return dikoreksi & stok disesuaikan.', 'success');
+    }
+
+    function confirmDeleteReject(rejId, idx) {
+      const realIdx = appState.rejects.findIndex(r => r.id === rejId);
+      const targetIdx = realIdx >= 0 ? realIdx : idx;
+      const rej = appState.rejects[targetIdx];
+      if (!rej) return;
+
+      requireAdminPinOrQueue(`Hapus ${rej.type}: ${rej.itemName} (${rej.qty} ${rej.packUnit})`, () => {
+        const item = appState.items.find(i => i.id === rej.itemId || i.name === rej.itemName);
+        if (item) {
+          if (rej.type === 'REJECT') item.stockPack = Number(item.stockPack) + Number(rej.qty);
+          else item.stockPack = Math.max(0, Number(item.stockPack) - Number(rej.qty));
+        }
+        appState.rejects.splice(targetIdx, 1);
+        saveDatabase('all');
+        renderCurrentTab();
+        showToast('Riwayat Reject/Return dihapus & stok dikembalikan.', 'success');
+      });
+    }
+
+    /* --- KOREKSI (EDIT & HAPUS) STOK OPNAME --- */
+    function openEditOpnameModal(idx) {
+      const opn = appState.opnames[idx];
+      if (!opn) return;
+      openGlobalModal('Koreksi Penyesuaian Stok Opname', `
+        <form onsubmit="saveEditOpname(event, ${idx})" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <div class="font-extrabold text-sm">${escapeHtml(opn.itemName)}</div>
+            <div class="text-[11px] text-slate-500">Stok Sistem Awal: <b>${opn.oldStock}</b> • Stok Fisik Sebelumnya: <b>${opn.newStock}</b></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Tanggal Opname *</label>
+              <input type="date" id="editOpnDate" required value="${opn.date}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Stok Fisik Baru *</label>
+              <input type="number" id="editOpnNewStock" min="0" step="any" required value="${opn.newStock}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditOpname(e, idx) {
+      e.preventDefault();
+      const opn = appState.opnames[idx];
+      if (!opn) return;
+      const updatedPhysical = Number(document.getElementById('editOpnNewStock').value);
+      const diff = updatedPhysical - Number(opn.newStock);
+      const item = appState.items.find(i => i.id === opn.itemId || i.name === opn.itemName);
+      if (item) item.stockPack = Math.max(0, Number(item.stockPack) + diff);
+
+      opn.date = document.getElementById('editOpnDate').value || opn.date;
+      opn.newStock = updatedPhysical;
+
+      saveDatabase('all');
+      closeGlobalModal();
+      renderCurrentTab();
+      showToast('Koreksi stok opname berhasil disimpan.', 'success');
     }
 
     function confirmDeleteOpname(idx) {
       const opn = appState.opnames[idx];
       if (!opn) return;
-      openGlobalModal('Konfirmasi Hapus Riwayat Opname', `
-        <div class="space-y-4 text-xs">
-          <p>Hapus riwayat opname <b>${escapeHtml(opn.itemName)}</b> dan kembalikan stok ke angka sebelum opname (${opn.oldStock})?</p>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="button" onclick="executeDeleteOpname(${idx})" class="px-5 py-2 rounded-xl bg-rose-600 text-white font-bold">Ya, Hapus & Kembalikan</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function executeDeleteOpname(idx) {
-      const opn = appState.opnames[idx];
-      if (opn) {
-        const itm = appState.items.find(i => i.id === opn.itemId || i.name === opn.itemName);
-        if (itm) itm.stockPack = Number(opn.oldStock);
+      requireAdminPinOrQueue(`Hapus Opname: ${opn.itemName} (${opn.oldStock} → ${opn.newStock})`, () => {
+        const item = appState.items.find(i => i.id === opn.itemId || i.name === opn.itemName);
+        if (item) {
+          const appliedDiff = Number(opn.newStock) - Number(opn.oldStock);
+          item.stockPack = Math.max(0, Number(item.stockPack) - appliedDiff);
+        }
         appState.opnames.splice(idx, 1);
         saveDatabase('all');
-      }
-      closeGlobalModal();
-      renderCurrentTab();
-      showToast('Riwayat opname dihapus & stok dipulihkan.', 'success');
-    }
-
-    function pickCashFlowPortal(anchor) {
-      openPortalDropdown(anchor, [{ value: 'MASUK', label: 'KAS MASUK (+)' }, { value: 'KELUAR', label: 'KAS KELUAR (-)' }], (c) => {
-        document.getElementById('cashFlow').value = c.value;
-        document.getElementById('lblCashFlow').textContent = c.label;
-        const def = c.value === 'MASUK' ? (appState.cashCategoriesIn[0] || 'Penjualan') : (appState.cashCategoriesOut[0] || 'Operasional');
-        document.getElementById('cashCat').value = def;
-        document.getElementById('lblCashCat').textContent = def;
-      }, false);
-    }
-
-    function pickCashCategoryPortal(anchor) {
-      const flow = document.getElementById('cashFlow').value;
-      const list = flow === 'MASUK' ? appState.cashCategoriesIn : appState.cashCategoriesOut;
-      openPortalDropdown(anchor, list.map(x => ({ value: x, label: x })), (c) => {
-        document.getElementById('cashCat').value = c.value;
-        document.getElementById('lblCashCat').textContent = c.label;
-      });
-    }
-
-    function addCashEntry(e) {
-      e.preventDefault();
-      const now = new Date();
-      appState.cashLogs.unshift({
-        id: `KAS-${Date.now().toString().slice(-4)}`, date: now.toISOString().slice(0, 10), time: now.toTimeString().slice(0, 5),
-        flow: document.getElementById('cashFlow').value, category: document.getElementById('cashCat').value,
-        amount: Number(document.getElementById('cashAmount').value) || 0, pic: currentUser ? currentUser.fullName : 'Admin'
-      });
-      saveDatabase('cashLogs');
-      renderCurrentTab();
-      showToast('Entri kas dicatat.', 'success');
-    }
-
-    function renderRejectView() {
-      const firstItm = appState.items[0];
-      const defReason = appState.reject_categories[0] || 'Kemasan Rusak';
-      return `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-extrabold">Reject / Return Barang</h2>
-            <button type="button" onclick="navigateTab('categories')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Edit Alasan Reject</button>
-          </div>
-          <form onsubmit="submitRejectForm(event)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="hidden" id="rejType" value="REJECT" />
-            <button type="button" onclick="pickRejTypePortal(this)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-left flex justify-between">
-              <span id="lblRejType">Reject Rusak (- Stok)</span><i class="ph-bold ph-caret-down"></i>
-            </button>
-            <div>
-              <input type="hidden" id="rejItemId" value="${firstItm ? firstItm.id : ''}" />
-              <button type="button" onclick="pickRejItemPortal(this)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-left flex justify-between">
-                <span id="lblRejItem" class="truncate">${firstItm ? escapeHtml(firstItm.name) : 'Pilih barang...'}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <div>
-              <input type="hidden" id="rejReason" value="${escapeHtml(defReason)}" />
-              <button type="button" onclick="pickRejReasonPortal(this)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-left flex justify-between">
-                <span id="lblRejReason" class="truncate">${escapeHtml(defReason)}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <input type="number" id="rejQty" min="1" value="1" required class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold" />
-            <button type="submit" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Proses</button>
-          </form>
-        </div>
-      `;
-    }
-
-    function pickRejTypePortal(anchor) {
-      openPortalDropdown(anchor, [{ value: 'REJECT', label: 'Reject Rusak (- Stok)' }, { value: 'RETURN', label: 'Return Layak (+ Stok)' }], (c) => {
-        document.getElementById('rejType').value = c.value; document.getElementById('lblRejType').textContent = c.label;
-      }, false);
-    }
-    function pickRejItemPortal(anchor) {
-      openPortalDropdown(anchor, appState.items.map(i => ({ value: i.id, label: i.name, sub: `Stok: ${i.stockPack} ${i.packUnit}` })), (c) => {
-        document.getElementById('rejItemId').value = c.value; document.getElementById('lblRejItem').textContent = c.label;
-      });
-    }
-    function pickRejReasonPortal(anchor) {
-      openPortalDropdown(anchor, appState.reject_categories.map(r => ({ value: r, label: r })), (c) => {
-        document.getElementById('rejReason').value = c.value; document.getElementById('lblRejReason').textContent = c.label;
-      });
-    }
-
-    function submitRejectForm(e) {
-      e.preventDefault();
-      const type = document.getElementById('rejType').value;
-      const itm = appState.items.find(i => i.id === document.getElementById('rejItemId').value);
-      const reason = document.getElementById('rejReason').value;
-      const qty = Number(document.getElementById('rejQty').value) || 0;
-      if (!itm || qty <= 0) return;
-      itm.stockPack = type === 'REJECT' ? Math.max(0, Number(itm.stockPack) - qty) : Number(itm.stockPack) + qty;
-      appState.rejects.unshift({ date: new Date().toISOString().slice(0, 10), type, itemName: itm.name, reason, qty, packUnit: itm.packUnit });
-      saveDatabase('all');
-      renderCurrentTab();
-      showToast('Data Reject/Return diproses.', 'success');
-    }
-
-    function renderOpnameMutationView() {
-      const firstItm = appState.items[0];
-      return `
-        <div class="space-y-4">
-          <h2 class="text-xl font-extrabold">Stok Opname & Mutasi Lokasi</h2>
-          <form onsubmit="submitOpname(event)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <input type="hidden" id="opItemId" value="${firstItm ? firstItm.id : ''}" />
-              <button type="button" onclick="pickOpItemPortal(this)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-left flex justify-between">
-                <span id="lblOpItem" class="truncate">${firstItm ? `${escapeHtml(firstItm.name)} (Sistem: ${firstItm.stockPack})` : 'Pilih barang...'}</span><i class="ph-bold ph-caret-down"></i>
-              </button>
-            </div>
-            <input type="number" id="opActual" min="0" required placeholder="Stok Fisik Kemasan..." class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold" />
-            <button type="submit" class="py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Sesuaikan Opname</button>
-          </form>
-        </div>
-      `;
-    }
-
-    function pickOpItemPortal(anchor) {
-      openPortalDropdown(anchor, appState.items.map(i => ({ value: i.id, label: `${i.name} (Sistem: ${i.stockPack} ${i.packUnit})` })), (c) => {
-        document.getElementById('opItemId').value = c.value; document.getElementById('lblOpItem').textContent = c.label;
-      });
-    }
-
-    function submitOpname(e) {
-      e.preventDefault();
-      const itm = appState.items.find(i => i.id === document.getElementById('opItemId').value);
-      const act = Number(document.getElementById('opActual').value);
-      if (!itm) return;
-      appState.opnames.unshift({ date: new Date().toISOString().slice(0, 10), itemName: itm.name, oldStock: itm.stockPack, newStock: act });
-      itm.stockPack = act;
-      saveDatabase('all');
-      renderCurrentTab();
-      showToast('Stok opname diperbarui.', 'success');
-    }
-
-    let selectedCalDate = new Date().toISOString().slice(0, 10);
-    let selectedCustomConvId = 'cc-1';
-    let customConvDirection = 'FORWARD'; // FORWARD (fromUnit -> toUnit) | REVERSE (toUnit -> fromUnit)
-
-    function ensureCustomConversions() {
-      if (!Array.isArray(appState.customConversions) || appState.customConversions.length === 0) {
-        appState.customConversions = structuredClone(DEFAULT_STATE.customConversions);
-      }
-      if (!appState.customConversions.some(c => c.id === selectedCustomConvId)) {
-        selectedCustomConvId = appState.customConversions[0].id;
-      }
-    }
-
-    function renderAnalyticsCalcView() {
-      ensureCustomConversions();
-      const list = appState.transactions.filter(t => t.date === selectedCalDate);
-      const activeRule = appState.customConversions.find(c => c.id === selectedCustomConvId) || appState.customConversions[0];
-      const fromLbl = customConvDirection === 'FORWARD' ? activeRule.fromUnit : activeRule.toUnit;
-      const toLbl = customConvDirection === 'FORWARD' ? activeRule.toUnit : activeRule.fromUnit;
-
-      return `
-        <div class="space-y-4">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Kalender Transaksi -->
-            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-sm">Kalender Transaksi</h3>
-                <input type="date" value="${selectedCalDate}" onchange="selectedCalDate=this.value; renderCurrentTab();" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold" />
-              </div>
-              <div class="space-y-2 text-xs max-h-60 overflow-y-auto">
-                ${list.length === 0 ? `<p class="text-slate-400">Tidak ada transaksi pada tanggal ini.</p>` : list.map(t => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-between"><span>${escapeHtml(t.itemName)} (${t.type})</span><span class="font-mono font-bold">${t.qtyPack} ${escapeHtml(t.packUnit)}</span></div>`).join('')}
-              </div>
-            </div>
-
-            <!-- Kalkulator Harga Kemasan ke Isi -->
-            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
-              <h3 class="font-extrabold text-sm">Kalkulator Harga Kemasan & Isi</h3>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block font-bold mb-1">Harga Kemasan (Rp)</label>
-                  <input type="number" id="calcPackPrice" value="100000" oninput="runUnitCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="block font-bold mb-1">Isi per Kemasan</label>
-                  <input type="number" id="calcConvRate" value="12" min="1" oninput="runUnitCalc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
-                </div>
-              </div>
-              <div id="calcResultBox" class="p-3 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-500 font-mono font-extrabold">Harga per Isi: Rp 8.333</div>
-            </div>
-          </div>
-
-          <!-- KALKULATOR KONVERSI BUATAN SENDIRI (CUSTOM CONVERSION ENGINE) -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-extrabold text-sm sm:text-base text-brand-600 dark:text-brand-500 flex items-center gap-1.5">
-                  <i class="ph-bold ph-calculator text-lg"></i>
-                  <span>Kalkulator Konversi Buatan Sendiri</span>
-                </h3>
-                <p class="text-[11px] text-slate-500">Buat rumus konversi satuan sendiri (misal: 1 Ball = 20 Pak, 1 Peti = 15 Kg, 1 Roll = 50 Meter) dan hitung otomatis dua arah.</p>
-              </div>
-            </div>
-
-            <!-- Panel Hitung Menggunakan Konversi Terpilih -->
-            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                <div class="sm:col-span-5">
-                  <label class="block font-bold mb-1">Pilih Rumus Konversi</label>
-                  <button type="button" onclick="pickCustomConversionPortal(this)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-left flex items-center justify-between gap-2">
-                    <span class="truncate">${escapeHtml(activeRule.name)} (1 ${escapeHtml(activeRule.fromUnit)} = ${activeRule.factor} ${escapeHtml(activeRule.toUnit)})</span>
-                    <i class="ph-bold ph-caret-down shrink-0"></i>
-                  </button>
-                </div>
-
-                <div class="sm:col-span-3">
-                  <label class="block font-bold mb-1">Jumlah (${escapeHtml(fromLbl)})</label>
-                  <input type="number" id="customConvQtyInput" value="1" min="0" step="any" oninput="runCustomConversionCalc()" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-extrabold" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <button type="button" onclick="toggleCustomConvDirection()" class="w-full py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 hover:opacity-90 font-bold flex items-center justify-center gap-1" title="Balik Arah Konversi">
-                    <i class="ph-bold ph-arrows-left-right"></i>
-                    <span>Balik Arah</span>
-                  </button>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block font-bold mb-1">Harga / ${escapeHtml(fromLbl)} (Opsional)</label>
-                  <input type="number" id="customConvPriceInput" value="0" min="0" step="any" oninput="runCustomConversionCalc()" placeholder="Rp 0" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-                </div>
-              </div>
-
-              <div id="customConvResultBanner" class="p-3 rounded-xl bg-brand-600 text-white font-mono font-extrabold flex flex-wrap items-center justify-between gap-2">
-                <span>1 ${escapeHtml(fromLbl)} = ${activeRule.factor} ${escapeHtml(toLbl)}</span>
-                <span class="text-xs opacity-90">Rasio: 1 ${escapeHtml(activeRule.fromUnit)} : ${activeRule.factor} ${escapeHtml(activeRule.toUnit)}</span>
-              </div>
-            </div>
-
-            <!-- Form Buat Rumus Konversi Baru -->
-            <form onsubmit="addCustomConversionRule(event)" class="p-3.5 rounded-2xl border border-dashed border-brand-500/40 bg-brand-500/5 space-y-2.5">
-              <div class="font-extrabold text-xs text-slate-800 dark:text-slate-200">+ Buat Rumus Konversi Baru</div>
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input type="text" id="newConvName" required placeholder="Nama Konversi (mis: Karton ke Sachet)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold" />
-                <input type="text" id="newConvFrom" required placeholder="Satuan Awal (mis: Karton)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold" />
-                <input type="number" id="newConvFactor" required min="0.0001" step="any" placeholder="Nilai Isi (mis: 120)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-                <input type="text" id="newConvTo" required placeholder="Satuan Hasil (mis: Sachet)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold" />
-                <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold shadow-xs">Simpan Rumus</button>
-              </div>
-            </form>
-
-            <!-- Daftar Rumus Konversi Tersimpan -->
-            <div class="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-              ${appState.customConversions.map(rule => {
-                const isSelected = rule.id === activeRule.id;
-                return `
-                  <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${isSelected ? 'bg-brand-50/70 dark:bg-slate-800/80' : 'bg-white dark:bg-slate-900'}">
-                    <div class="min-w-0">
-                      <div class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <span>${escapeHtml(rule.name)}</span>
-                        ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-brand-600 text-white text-[9px]">AKTIF</span>` : ''}
-                      </div>
-                      <div class="text-[11px] font-mono text-slate-500">1 ${escapeHtml(rule.fromUnit)} = <b>${rule.factor}</b> ${escapeHtml(rule.toUnit)}</div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="selectCustomConvRule('${rule.id}')" class="px-2.5 py-1.5 rounded-lg bg-brand-500/15 text-brand-700 dark:text-brand-400 font-bold">Pakai</button>
-                      <button type="button" onclick="openEditCustomConvModal('${rule.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">Edit</button>
-                      ${appState.customConversions.length > 1 ? `<button type="button" onclick="deleteCustomConvRule('${rule.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function pickCustomConversionPortal(anchor) {
-      ensureCustomConversions();
-      openPortalDropdown(anchor, appState.customConversions.map(c => ({
-        value: c.id,
-        label: c.name,
-        sub: `1 ${c.fromUnit} = ${c.factor} ${c.toUnit}`
-      })), (chosen) => {
-        selectedCustomConvId = chosen.value;
-        customConvDirection = 'FORWARD';
         renderCurrentTab();
-        runCustomConversionCalc();
+        showToast('Riwayat opname dihapus & stok dipulihkan.', 'success');
       });
     }
 
-    function selectCustomConvRule(id) {
-      selectedCustomConvId = id;
-      customConvDirection = 'FORWARD';
-      renderCurrentTab();
-      runCustomConversionCalc();
-    }
-
-    function toggleCustomConvDirection() {
-      customConvDirection = customConvDirection === 'FORWARD' ? 'REVERSE' : 'FORWARD';
-      renderCurrentTab();
-      runCustomConversionCalc();
-    }
-
-    function runCustomConversionCalc() {
-      ensureCustomConversions();
-      const rule = appState.customConversions.find(c => c.id === selectedCustomConvId) || appState.customConversions[0];
-      const qty = Math.max(0, Number(document.getElementById('customConvQtyInput')?.value) || 0);
-      const pricePerFrom = Math.max(0, Number(document.getElementById('customConvPriceInput')?.value) || 0);
-      const factor = Math.max(0.000001, Number(rule.factor) || 1);
-
-      let resultVal = 0;
-      let fromLbl = rule.fromUnit;
-      let toLbl = rule.toUnit;
-
-      if (customConvDirection === 'FORWARD') {
-        resultVal = qty * factor;
-      } else {
-        resultVal = qty / factor;
-        fromLbl = rule.toUnit;
-        toLbl = rule.fromUnit;
-      }
-
-      const formattedRes = Number.isInteger(resultVal) ? resultVal.toLocaleString('id-ID') : resultVal.toLocaleString('id-ID', { maximumFractionDigits: 4 });
-      const banner = document.getElementById('customConvResultBanner');
-      if (banner) {
-        let priceInfo = `Rasio: 1 ${escapeHtml(rule.fromUnit)} = ${factor} ${escapeHtml(rule.toUnit)}`;
-        if (pricePerFrom > 0 && resultVal > 0) {
-          const totalMoney = qty * pricePerFrom;
-          const unitEquivalentPrice = Math.round(totalMoney / resultVal);
-          priceInfo = `Total: ${formatRp(Math.round(totalMoney))} • Setara ${formatRp(unitEquivalentPrice)} / ${escapeHtml(toLbl)}`;
-        }
-        banner.innerHTML = `
-          <span>${qty.toLocaleString('id-ID')} ${escapeHtml(fromLbl)} = ${formattedRes} ${escapeHtml(toLbl)}</span>
-          <span class="text-xs opacity-95">${priceInfo}</span>
-        `;
-      }
-    }
-
-    function addCustomConversionRule(e) {
-      e.preventDefault();
-      const name = (document.getElementById('newConvName')?.value || '').trim();
-      const fromUnit = (document.getElementById('newConvFrom')?.value || '').trim();
-      const toUnit = (document.getElementById('newConvTo')?.value || '').trim();
-      const factor = Number(document.getElementById('newConvFactor')?.value) || 0;
-      if (!name || !fromUnit || !toUnit || factor <= 0) {
-        showToast('Lengkapi semua kolom rumus konversi dengan benar!', 'error');
-        return;
-      }
-      const newRule = { id: `cc-${Date.now()}`, name, fromUnit, toUnit, factor };
-      appState.customConversions.unshift(newRule);
-      selectedCustomConvId = newRule.id;
-      customConvDirection = 'FORWARD';
-      saveDatabase('customConversions');
-      renderCurrentTab();
-      runCustomConversionCalc();
-      showToast(`Rumus konversi "${name}" berhasil disimpan!`, 'success');
-    }
-
-    function openEditCustomConvModal(id) {
-      const rule = appState.customConversions.find(c => c.id === id);
-      if (!rule) return;
-      openGlobalModal('Edit Rumus Konversi Satuan', `
-        <form onsubmit="saveEditedCustomConv(event, '${rule.id}')" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold mb-1">Nama Konversi *</label>
-            <input type="text" id="editConvName" required value="${escapeHtml(rule.name)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+    /* --- KOREKSI (EDIT & HAPUS) CATATAN KAS TOKO --- */
+    function openEditCashLogModal(cashId) {
+      const cash = appState.cashLogs.find(c => c.id === cashId);
+      if (!cash) return;
+      openGlobalModal(`Koreksi Catatan Kas (${cash.id})`, `
+        <form onsubmit="saveEditCashLog(event, '${cash.id}')" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Tanggal *</label>
+              <input type="date" id="editCashDate" required value="${cash.date}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Nominal (Rp) *</label>
+              <input type="number" id="editCashAmount" min="1" required value="${cash.amount}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block font-bold mb-1">Satuan Awal *</label>
-              <input type="text" id="editConvFrom" required value="${escapeHtml(rule.fromUnit)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Faktor Isi *</label>
-              <input type="number" id="editConvFactor" required min="0.0001" step="any" value="${rule.factor}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Satuan Hasil *</label>
-              <input type="text" id="editConvTo" required value="${escapeHtml(rule.toUnit)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
-            </div>
+          <div>
+            <label class="block font-bold mb-1">Kategori Kas *</label>
+            <input type="text" id="editCashCat" required value="${escapeHtml(cash.category)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Uraian / Keterangan</label>
+            <input type="text" id="editCashNote" value="${escapeHtml(cash.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Perubahan</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Koreksi Kas</button>
           </div>
         </form>
       `);
     }
 
-    function saveEditedCustomConv(e, id) {
+    function saveEditCashLog(e, cashId) {
       e.preventDefault();
-      const rule = appState.customConversions.find(c => c.id === id);
-      if (!rule) return;
-      rule.name = document.getElementById('editConvName').value.trim();
-      rule.fromUnit = document.getElementById('editConvFrom').value.trim();
-      rule.factor = Math.max(0.0001, Number(document.getElementById('editConvFactor').value) || 1);
-      rule.toUnit = document.getElementById('editConvTo').value.trim();
+      const cash = appState.cashLogs.find(c => c.id === cashId);
+      if (!cash) return;
+      cash.date = document.getElementById('editCashDate').value || cash.date;
+      cash.amount = Math.max(1, Number(document.getElementById('editCashAmount').value) || 0);
+      cash.category = (document.getElementById('editCashCat').value || '').trim();
+      cash.note = (document.getElementById('editCashNote').value || '').trim();
+      saveDatabase('cashLogs');
+      closeGlobalModal();
+      renderCurrentTab();
+      showToast(`Catatan kas ${cash.id} diperbarui.`, 'success');
+    }
+
+    function confirmDeleteCashLog(cashId) {
+      const cash = appState.cashLogs.find(c => c.id === cashId);
+      if (!cash) return;
+      requireAdminPinOrQueue(`Hapus Catatan Kas: ${cash.category} (${formatRp(cash.amount)})`, () => {
+        appState.cashLogs = appState.cashLogs.filter(c => c.id !== cashId);
+        saveDatabase('cashLogs');
+        renderCurrentTab();
+        showToast(`Catatan kas ${cash.id} dihapus.`, 'success');
+      });
+    }
+
+    /* =========================================================================
+       K3. MODUL KALENDER OPERASIONAL & KALKULATOR KONVERSI SATUAN LENGKAP
+       ========================================================================= */
+    let calcMonthCursor = new Date();
+    let selectedCalDate = new Date().toISOString().slice(0, 10);
+
+    // State Kalkulator Konversi Satuan
+    let unitCalcMode = 'preset'; // 'preset' | 'item'
+    let selectedConvPresetId = 'cc-1';
+    let selectedConvItemId = '';
+    let convCalcInputQty = 1;
+    let convCalcDirection = 'forward'; // 'forward' (Kemasan -> Isi) | 'reverse' (Isi -> Kemasan)
+
+    function renderAnalyticsCalcView() {
+      const year = calcMonthCursor.getFullYear();
+      const month = calcMonthCursor.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      const activeDates = new Set();
+      appState.transactions.forEach(t => activeDates.add(t.date));
+      appState.cashLogs.forEach(c => activeDates.add(c.date));
+      appState.rejects.forEach(r => activeDates.add(r.date));
+      appState.opnames.forEach(o => activeDates.add(o.date));
+
+      let cells = '';
+      for (let b = 0; b < firstDay; b++) cells += `<div class="p-2"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasActivity = activeDates.has(ds);
+        const isSel = selectedCalDate === ds;
+        cells += `
+          <button type="button" onclick="selectedCalDate='${ds}'; renderCurrentTab();" class="p-2 rounded-xl border text-center relative transition ${isSel ? 'bg-brand-600 text-white border-brand-600 font-extrabold shadow-xs' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:bg-brand-50'}">
+            <span class="text-xs font-mono">${d}</span>
+            ${hasActivity ? `<span class="block w-1.5 h-1.5 rounded-full mx-auto mt-1 ${isSel ? 'bg-white' : 'bg-emerald-500'}"></span>` : `<span class="block h-1.5 mt-1"></span>`}
+          </button>
+        `;
+      }
+
+      const dayTrx = appState.transactions.filter(t => t.date === selectedCalDate);
+      const dayCash = appState.cashLogs.filter(c => c.date === selectedCalDate);
+      const dayRej = appState.rejects.filter(r => r.date === selectedCalDate);
+
+      // Pastikan preset / item terpilih valid
+      const presets = appState.customConversions || [];
+      if (!presets.some(p => p.id === selectedConvPresetId) && presets.length > 0) {
+        selectedConvPresetId = presets[0].id;
+      }
+      if (!selectedConvItemId && appState.items.length > 0) {
+        selectedConvItemId = appState.items[0].id;
+      }
+
+      const activePreset = presets.find(p => p.id === selectedConvPresetId) || presets[0];
+      const activeItem = appState.items.find(i => i.id === selectedConvItemId) || appState.items[0];
+
+      const fromUnit = unitCalcMode === 'item' && activeItem
+        ? activeItem.packUnit
+        : (activePreset ? activePreset.fromUnit : 'Dus');
+      const toUnit = unitCalcMode === 'item' && activeItem
+        ? activeItem.innerUnit
+        : (activePreset ? activePreset.toUnit : 'Pcs');
+      const factor = unitCalcMode === 'item' && activeItem
+        ? Math.max(1, Number(activeItem.conversion) || 1)
+        : (activePreset ? Math.max(1, Number(activePreset.factor) || 1) : 1);
+
+      const qtyVal = Math.max(0, Number(convCalcInputQty) || 0);
+      const forwardResult = qtyVal * factor;
+      const reverseWhole = Math.floor(qtyVal / factor);
+      const reverseRemainder = qtyVal % factor;
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Kalender Operasional & Kalkulator Konversi Satuan</h2>
+            <p class="text-xs text-slate-500">Pantau aktivitas gudang per tanggal dan hitung konversi satuan kemasan ke isi (atau buat aturan konversi sendiri).</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mobile-force-grid-1">
+            <!-- KALENDER AKTIVITAS -->
+            <div class="lg:col-span-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="calcMonthCursor = new Date(calcMonthCursor.getFullYear(), calcMonthCursor.getMonth()-1, 1); renderCurrentTab();" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"><i class="ph-bold ph-caret-left"></i></button>
+                <span class="font-extrabold text-sm">${monthNames[month]} ${year}</span>
+                <button type="button" onclick="calcMonthCursor = new Date(calcMonthCursor.getFullYear(), calcMonthCursor.getMonth()+1, 1); renderCurrentTab();" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200"><i class="ph-bold ph-caret-right"></i></button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+              </div>
+              <div class="grid grid-cols-7 gap-1">${cells}</div>
+
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div class="text-xs font-extrabold text-brand-600 mb-2">Aktivitas Tanggal ${selectedCalDate} (${dayTrx.length + dayCash.length + dayRej.length} log)</div>
+                <div class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
+                  ${dayTrx.map(t => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><b>[${t.type}]</b> ${escapeHtml(t.itemName)}</span><span class="font-mono font-bold">${t.qtyPack} ${escapeHtml(t.packUnit)}</span></div>`).join('')}
+                  ${dayCash.map(c => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><b>[KAS ${c.flow}]</b> ${escapeHtml(c.category)}</span><span class="font-mono font-bold">${formatRp(c.amount)}</span></div>`).join('')}
+                  ${dayRej.map(r => `<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex justify-between"><span><b>[${r.type}]</b> ${escapeHtml(r.itemName)}</span><span class="font-mono font-bold">${r.qty} ${escapeHtml(r.packUnit)}</span></div>`).join('')}
+                  ${(dayTrx.length + dayCash.length + dayRej.length === 0) ? `<div class="text-slate-400 italic py-2">Tidak ada transaksi pada tanggal ini.</div>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- KALKULATOR KONVERSI SATUAN BARANG & ATURAN CUSTOM -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <i class="ph-bold ph-swap text-brand-600 text-base"></i>
+                      <span>Kalkulator Konversi Satuan</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-500">Hitung konversi dari aturan satuan atau langsung dari Master Barang.</p>
+                  </div>
+                  <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">
+                    <button type="button" onclick="unitCalcMode='preset'; renderCurrentTab();" class="px-2.5 py-1 rounded-lg transition ${unitCalcMode === 'preset' ? 'bg-brand-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Aturan Satuan</button>
+                    <button type="button" onclick="unitCalcMode='item'; renderCurrentTab();" class="px-2.5 py-1 rounded-lg transition ${unitCalcMode === 'item' ? 'bg-brand-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Dari Data Barang</button>
+                  </div>
+                </div>
+
+                ${unitCalcMode === 'preset' ? `
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Pilih Aturan Konversi Satuan</label>
+                    <button type="button" onclick="pickConvPresetPortal(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-left flex justify-between items-center">
+                      <span class="truncate">${activePreset ? `${escapeHtml(activePreset.name)} (1 ${escapeHtml(activePreset.fromUnit)} = ${activePreset.factor} ${escapeHtml(activePreset.toUnit)})` : 'Pilih aturan konversi...'}</span>
+                      <i class="ph-bold ph-caret-down"></i>
+                    </button>
+                  </div>
+                ` : `
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Pilih Master Barang</label>
+                    <button type="button" onclick="pickConvItemPortal(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-left flex justify-between items-center">
+                      <span class="truncate">${activeItem ? `${escapeHtml(activeItem.name)} (1 ${escapeHtml(activeItem.packUnit)} = ${activeItem.conversion} ${escapeHtml(activeItem.innerUnit)})` : 'Belum ada data barang...'}</span>
+                      <i class="ph-bold ph-caret-down"></i>
+                    </button>
+                  </div>
+                `}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Arah Konversi</label>
+                    <button type="button" onclick="convCalcDirection = convCalcDirection === 'forward' ? 'reverse' : 'forward'; renderCurrentTab();" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-between">
+                      <span>${convCalcDirection === 'forward' ? `${escapeHtml(fromUnit)} → ${escapeHtml(toUnit)}` : `${escapeHtml(toUnit)} → ${escapeHtml(fromUnit)}`}</span>
+                      <i class="ph-bold ph-arrows-left-right text-brand-600"></i>
+                    </button>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold mb-1">Jumlah (${escapeHtml(convCalcDirection === 'forward' ? fromUnit : toUnit)})</label>
+                    <input type="number" min="0" step="any" value="${qtyVal}" oninput="onConvCalcQtyInput(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-extrabold" />
+                  </div>
+                </div>
+
+                <!-- HASIL KONVERSI REAL-TIME -->
+                <div id="convCalcResultBox" class="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/25 space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-500">Hasil Konversi</div>
+                  ${convCalcDirection === 'forward' ? `
+                    <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white">
+                      ${qtyVal.toLocaleString('id-ID')} ${escapeHtml(fromUnit)} = <span class="text-brand-600">${forwardResult.toLocaleString('id-ID')} ${escapeHtml(toUnit)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 font-mono">Faktor Konversi: 1 ${escapeHtml(fromUnit)} = ${factor} ${escapeHtml(toUnit)}</div>
+                  ` : `
+                    <div class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 dark:text-white">
+                      ${qtyVal.toLocaleString('id-ID')} ${escapeHtml(toUnit)} = <span class="text-brand-600">${reverseWhole.toLocaleString('id-ID')} ${escapeHtml(fromUnit)}</span> ${reverseRemainder > 0 ? `+ ${reverseRemainder.toLocaleString('id-ID')} ${escapeHtml(toUnit)}` : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-500 font-mono">Desimal: ${(qtyVal / factor).toFixed(2)} ${escapeHtml(fromUnit)} (1 ${escapeHtml(fromUnit)} = ${factor} ${escapeHtml(toUnit)})</div>
+                  `}
+                </div>
+              </div>
+
+              <!-- MANAJEMEN ATURAN KONVERSI SATUAN CUSTOM (TAMBAH / EDIT / HAPUS) -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Daftar Aturan Konversi Custom</h3>
+                    <p class="text-[11px] text-slate-500">Buat & edit rumus konversi satuan sendiri (misal: 1 Karton = 36 Cup).</p>
+                  </div>
+                  <button type="button" onclick="openCustomConversionModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">
+                    + Aturan Baru
+                  </button>
+                </div>
+
+                <div class="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                  ${presets.length === 0 ? `<div class="p-4 text-center text-xs text-slate-400">Belum ada aturan konversi custom.</div>` : presets.map((p, idx) => `
+                    <div onclick="selectedConvPresetId='${p.id}'; unitCalcMode='preset'; renderCurrentTab();" class="cursor-pointer p-3 flex items-center justify-between gap-2 text-xs transition ${p.id === selectedConvPresetId && unitCalcMode === 'preset' ? 'bg-brand-500/10' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</div>
+                        <div class="text-[11px] font-mono text-brand-600 font-bold">1 ${escapeHtml(p.fromUnit)} = ${p.factor} ${escapeHtml(p.toUnit)}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                        <button type="button" onclick="openCustomConversionModal('${p.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">Edit</button>
+                        <button type="button" onclick="deleteCustomConversion(${idx})" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickConvPresetPortal(anchor) {
+      const opts = (appState.customConversions || []).map(p => ({
+        value: p.id,
+        label: p.name,
+        sub: `1 ${p.fromUnit} = ${p.factor} ${p.toUnit}`
+      }));
+      openPortalDropdown(anchor, opts, (chosen) => {
+        selectedConvPresetId = chosen.value;
+        renderCurrentTab();
+      });
+    }
+
+    function pickConvItemPortal(anchor) {
+      const opts = (appState.items || []).map(i => ({
+        value: i.id,
+        label: i.name,
+        sub: `1 ${i.packUnit} = ${i.conversion} ${i.innerUnit}`
+      }));
+      openPortalDropdown(anchor, opts, (chosen) => {
+        selectedConvItemId = chosen.value;
+        renderCurrentTab();
+      });
+    }
+
+    function onConvCalcQtyInput(rawVal) {
+      convCalcInputQty = Math.max(0, Number(rawVal) || 0);
+      const presets = appState.customConversions || [];
+      const activePreset = presets.find(p => p.id === selectedConvPresetId) || presets[0];
+      const activeItem = appState.items.find(i => i.id === selectedConvItemId) || appState.items[0];
+      const fromUnit = unitCalcMode === 'item' && activeItem ? activeItem.packUnit : (activePreset ? activePreset.fromUnit : 'Dus');
+      const toUnit = unitCalcMode === 'item' && activeItem ? activeItem.innerUnit : (activePreset ? activePreset.toUnit : 'Pcs');
+      const factor = unitCalcMode === 'item' && activeItem ? Math.max(1, Number(activeItem.conversion) || 1) : (activePreset ? Math.max(1, Number(activePreset.factor) || 1) : 1);
+
+      const box = document.getElementById('convCalcResultBox');
+      if (!box) return;
+      const qtyVal = convCalcInputQty;
+      const forwardResult = qtyVal * factor;
+      const reverseWhole = Math.floor(qtyVal / factor);
+      const reverseRemainder = qtyVal % factor;
+
+      box.innerHTML = `
+        <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-500">Hasil Konversi</div>
+        ${convCalcDirection === 'forward' ? `
+          <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white">
+            ${qtyVal.toLocaleString('id-ID')} ${escapeHtml(fromUnit)} = <span class="text-brand-600">${forwardResult.toLocaleString('id-ID')} ${escapeHtml(toUnit)}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 font-mono">Faktor Konversi: 1 ${escapeHtml(fromUnit)} = ${factor} ${escapeHtml(toUnit)}</div>
+        ` : `
+          <div class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 dark:text-white">
+            ${qtyVal.toLocaleString('id-ID')} ${escapeHtml(toUnit)} = <span class="text-brand-600">${reverseWhole.toLocaleString('id-ID')} ${escapeHtml(fromUnit)}</span> ${reverseRemainder > 0 ? `+ ${reverseRemainder.toLocaleString('id-ID')} ${escapeHtml(toUnit)}` : ''}
+          </div>
+          <div class="text-[11px] text-slate-500 font-mono">Desimal: ${(qtyVal / factor).toFixed(2)} ${escapeHtml(fromUnit)} (1 ${escapeHtml(fromUnit)} = ${factor} ${escapeHtml(toUnit)})</div>
+        `}
+      `;
+    }
+
+    function openCustomConversionModal(editId = null) {
+      const ex = editId ? (appState.customConversions || []).find(c => c.id === editId) : null;
+      openGlobalModal(ex ? 'Edit Aturan Konversi Satuan' : 'Tambah Aturan Konversi Satuan', `
+        <form onsubmit="saveCustomConversionForm(event, '${editId || ''}')" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">Nama Aturan Konversi *</label>
+            <input type="text" id="ccName" required value="${ex ? escapeHtml(ex.name) : ''}" placeholder="Contoh: 1 Bal = 20 Bungkus" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">Satuan Besar (Asal) *</label>
+              <input type="text" id="ccFrom" required value="${ex ? escapeHtml(ex.fromUnit) : 'Dus'}" placeholder="Dus / Sak / Bal" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Jumlah Isi (Faktor) *</label>
+              <input type="number" id="ccFactor" min="1" step="any" required value="${ex ? ex.factor : 12}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-extrabold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Satuan Kecil (Tujuan) *</label>
+              <input type="text" id="ccTo" required value="${ex ? escapeHtml(ex.toUnit) : 'Pcs'}" placeholder="Pcs / Kg / Botol" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Aturan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCustomConversionForm(e, editId) {
+      e.preventDefault();
+      const name = document.getElementById('ccName').value.trim();
+      const fromUnit = document.getElementById('ccFrom').value.trim();
+      const factor = Math.max(1, Number(document.getElementById('ccFactor').value) || 1);
+      const toUnit = document.getElementById('ccTo').value.trim();
+      if (!appState.customConversions) appState.customConversions = [];
+
+      if (editId) {
+        const idx = appState.customConversions.findIndex(c => c.id === editId);
+        if (idx >= 0) appState.customConversions[idx] = { ...appState.customConversions[idx], name, fromUnit, factor, toUnit };
+      } else {
+        const newId = `cc-${Date.now()}`;
+        appState.customConversions.unshift({ id: newId, name, fromUnit, factor, toUnit });
+        selectedConvPresetId = newId;
+      }
+
       saveDatabase('customConversions');
       closeGlobalModal();
       renderCurrentTab();
-      runCustomConversionCalc();
-      showToast('Rumus konversi diperbarui.', 'success');
+      showToast('Aturan konversi satuan berhasil disimpan.', 'success');
     }
 
-    function deleteCustomConvRule(id) {
-      if (appState.customConversions.length <= 1) return;
-      appState.customConversions = appState.customConversions.filter(c => c.id !== id);
-      if (selectedCustomConvId === id) selectedCustomConvId = appState.customConversions[0].id;
+    function deleteCustomConversion(idx) {
+      appState.customConversions.splice(idx, 1);
       saveDatabase('customConversions');
       renderCurrentTab();
-      showToast('Rumus konversi dihapus.', 'info');
-    }
-
-    function runUnitCalc() {
-      const p = Number(document.getElementById('calcPackPrice')?.value) || 0;
-      const c = Math.max(1, Number(document.getElementById('calcConvRate')?.value) || 1);
-      const box = document.getElementById('calcResultBox');
-      if (box) box.textContent = `Harga per Isi: ${formatRp(Math.round(p / c))}`;
-    }
-
-    function requireAdminPinOrQueue(actionLabel, onApproved) {
-      if (currentUser && currentUser.role === 'Admin') {
-        openGlobalModal('Verifikasi PIN 6-Digit Admin', `
-          <form onsubmit="verifyAdminPinSubmit(event)" class="space-y-3 text-xs">
-            <p>Konfirmasi tindakan: <b>${escapeHtml(actionLabel)}</b></p>
-            <input type="password" id="pinVerifyInput" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-lg font-mono tracking-[0.5em] font-extrabold" />
-            <div class="flex justify-end gap-2">
-              <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Verifikasi</button>
-            </div>
-          </form>
-        `);
-        window._pendingPinCb = onApproved;
-      } else {
-        appState.approvals.unshift({
-          id: `APR-${Date.now().toString().slice(-4)}`, date: new Date().toLocaleString('id-ID'),
-          requester: currentUser ? currentUser.fullName : 'Staff', actionLabel, status: 'PENDING'
-        });
-        saveDatabase('approvals');
-        applyBrandingToUI();
-        showToast('Permintaan dikirim ke antrean persetujuan PIN Admin.', 'info');
-      }
-    }
-
-    function verifyAdminPinSubmit(e) {
-      e.preventDefault();
-      if (document.getElementById('pinVerifyInput').value === String(appState.settings.adminPin || '123456')) {
-        closeGlobalModal();
-        if (typeof window._pendingPinCb === 'function') { window._pendingPinCb(); window._pendingPinCb = null; }
-      } else showToast('PIN 6-Digit Admin salah!', 'error');
+      showToast('Aturan konversi dihapus.', 'info');
     }
 
     function renderApprovalView() {
       return `
         <div class="space-y-4">
-          <h2 class="text-xl font-extrabold">Persetujuan PIN 6-Digit Admin</h2>
-          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
-            ${appState.approvals.length === 0 ? `<p class="text-slate-400">Tidak ada antrean persetujuan.</p>` : appState.approvals.map((a, idx) => `
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between">
-                <div><b>${escapeHtml(a.actionLabel)}</b><div class="text-[10px] text-slate-400">${escapeHtml(a.requester)} • ${a.date}</div></div>
-                ${a.status === 'PENDING' ? `<button type="button" onclick="approveQueueItem(${idx})" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-bold">Setujui</button>` : `<span class="text-emerald-600 font-bold">APPROVED</span>`}
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-extrabold">Persetujuan PIN 6-Digit Admin</h2>
+            <span class="px-3 py-1 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-500 font-mono text-xs font-extrabold">PIN Aktif: ${escapeHtml(appState.settings.adminPin)}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${appState.approvals.length === 0 ? `<p class="text-xs text-slate-400 p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">Tidak ada antrean persetujuan.</p>` : appState.approvals.map((a, idx) => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="px-2 py-0.5 rounded font-bold text-[10px] mr-1.5 ${a.status === 'PENDING' ? 'bg-amber-500/20 text-amber-700' : 'bg-emerald-500/20 text-emerald-700'}">${a.status}</span>
+                  <span class="font-extrabold">${escapeHtml(a.actionLabel)}</span>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Pemohon: ${escapeHtml(a.requester)} • ${a.date}</div>
+                </div>
+                ${a.status === 'PENDING' ? `<button type="button" onclick="appState.approvals[${idx}].status='APPROVED'; saveDatabase('approvals'); applyBrandingToUI(); renderCurrentTab(); showToast('Permintaan disetujui.', 'success');" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Setujui</button>` : ''}
               </div>
             `).join('')}
           </div>
         </div>
       `;
-    }
-
-    function approveQueueItem(idx) {
-      requireAdminPinOrQueue(appState.approvals[idx].actionLabel, () => {
-        appState.approvals[idx].status = 'APPROVED';
-        saveDatabase('approvals');
-        applyBrandingToUI();
-        renderCurrentTab();
-        showToast('Permintaan disetujui.', 'success');
-      });
     }
 
     function renderUsersView() {
       return `
         <div class="space-y-4">
-          <h2 class="text-xl font-extrabold">Manajemen Pengguna (${appState.users.length})</h2>
-          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 text-xs">
-            ${appState.users.map(u => `
-              <div class="py-3 flex items-center justify-between">
-                <div><div class="font-extrabold">${escapeHtml(u.fullName)} <span class="font-mono text-slate-400">(@${escapeHtml(u.username)})</span></div><span class="text-[10px] text-brand-600 font-bold">${u.role}</span></div>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700">Aktif</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold">Manajemen Pengguna & Akses</h2>
+              <p class="text-xs text-slate-500">Kelola akun Admin dan Staff yang terdaftar di sistem.</p>
+            </div>
+            <button type="button" onclick="openAddUserModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Tambah Pengguna</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${appState.users.map((u, idx) => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-extrabold text-sm">${escapeHtml(u.fullName)}</div>
+                  <div class="font-mono text-slate-400">@${escapeHtml(u.username)} • <span class="text-brand-600 font-bold">${u.role}</span></div>
+                </div>
+                ${u.id !== currentUser?.id ? `<button type="button" onclick="appState.users.splice(${idx},1); saveDatabase('users'); renderCurrentTab(); showToast('Pengguna dihapus.','info');" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 font-bold">Hapus</button>` : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 font-bold">Aktif</span>`}
               </div>
             `).join('')}
           </div>
@@ -4661,231 +4494,291 @@
       `;
     }
 
+    function openAddUserModal() {
+      openGlobalModal('Tambah Pengguna Baru', `
+        <form onsubmit="saveNewUserModal(event)" class="space-y-3 text-xs">
+          <div><label class="block font-bold mb-1">Nama Lengkap *</label><input type="text" id="mUsrName" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold" /></div>
+          <div><label class="block font-bold mb-1">Username *</label><input type="text" id="mUsrUname" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" /></div>
+          <div><label class="block font-bold mb-1">Kata Sandi *</label><input type="text" id="mUsrPass" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono" /></div>
+          <div>
+            <label class="block font-bold mb-1">Peran</label>
+            <input type="hidden" id="mUsrRole" value="Staff" />
+            <button type="button" onclick="openPortalDropdown(this, [{value:'Staff',label:'Staff'},{value:'Admin',label:'Admin'}], (c)=>{document.getElementById('mUsrRole').value=c.value; document.getElementById('lblMUsrRole').textContent=c.label;}, false)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-left flex justify-between">
+              <span id="lblMUsrRole">Staff</span><i class="ph-bold ph-caret-down"></i>
+            </button>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold">Simpan Akun</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNewUserModal(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('mUsrName').value.trim();
+      const username = document.getElementById('mUsrUname').value.trim();
+      const password = document.getElementById('mUsrPass').value.trim();
+      const role = document.getElementById('mUsrRole').value || 'Staff';
+      if (appState.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast('Username sudah dipakai!', 'error'); return;
+      }
+      appState.users.push({ id: `u-${Date.now()}`, username, password, fullName, role, active: true });
+      saveDatabase('users');
+      closeGlobalModal();
+      renderCurrentTab();
+      showToast('Akun baru berhasil ditambahkan.', 'success');
+    }
+
     /* =========================================================================
-       L. PEMBARUAN 2: HALAMAN TAMPILAN (15 FONT GOOGLE + 16 TEMA WARNA + KOP + CLOUD)
+       M. PENGATURAN TAMPILAN (15 FONT, 16 PALET TEMA WARNA) & CLOUD
        ========================================================================= */
     function renderSettingsView() {
       const s = appState.settings;
       return `
-        <div class="space-y-5 text-xs">
-          <!-- PEMILIH 16 PALET TEMA WARNA REAL-TIME -->
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="space-y-5 max-w-4xl">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Tampilan, Font, Branding & Cloud</h2>
+            <p class="text-xs text-slate-500">Kustomisasi 15 pilihan font Google, 16 palet tema warna real-time, identitas toko & cloud.</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
             <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-extrabold text-sm text-brand-600 dark:text-brand-500">16 Tema Warna Aplikasi</h3>
-                <p class="text-[11px] text-slate-500">Klik tema warna untuk menerapkannya ke seluruh tombol, navigasi, dan aksen aplikasi.</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-500 font-bold text-[11px]">${escapeHtml((APP_COLOR_THEMES.find(x => x.id === s.colorTheme) || APP_COLOR_THEMES[0]).name)}</span>
+              <h3 class="font-extrabold text-sm text-brand-600">1. Kustomisasi Font & 16 Tema Warna</h3>
+              <span class="text-[11px] text-slate-400">Berubah langsung saat diklik</span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-              ${APP_COLOR_THEMES.map(t => {
-                const isAct = (s.colorTheme || 'teal') === t.id;
-                return `
-                  <button type="button" onclick="selectAppColorTheme('${t.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${isAct ? 'border-brand-600 bg-brand-50 dark:bg-slate-800 ring-2 ring-brand-500/40' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-                    <span class="w-5 h-5 rounded-full shrink-0 shadow-xs" style="background:${t.p600}"></span>
-                    <span class="font-bold text-[11px] truncate">${t.name}</span>
-                  </button>
-                `;
-              }).join('')}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold mb-1.5">Pilihan Jenis Font (15 Font Google)</label>
+                <button type="button" onclick="pickAppFontPortal(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-left flex justify-between items-center">
+                  <span id="lblActiveAppFont">${escapeHtml(s.fontFamily)}</span>
+                  <i class="ph-bold ph-caret-down"></i>
+                </button>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5">PIN 6-Digit Otorisasi Admin</label>
+                <input type="text" id="setAdminPin" maxlength="6" pattern="[0-9]{6}" value="${escapeHtml(s.adminPin)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-extrabold tracking-widest" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold mb-2">Palet Tema Warna Utama (16 Pilihan)</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2">
+                ${APP_COLOR_THEMES.map(t => {
+                  const isSelected = s.colorTheme === t.id;
+                  return `
+                    <button type="button" onclick="selectAppColorTheme('${t.id}')" class="p-2 rounded-xl border text-left transition flex flex-col gap-1.5 ${isSelected ? 'border-slate-900 dark:border-white bg-slate-100 dark:bg-slate-800 shadow-xs' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+                      <div class="w-full h-5 rounded-lg" style="background: linear-gradient(135deg, ${t.p500}, ${t.p700})"></div>
+                      <span class="text-[10px] font-bold truncate block">${t.name}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
             </div>
           </div>
 
-          <!-- PEMILIH 15 FONT MODERN -->
-          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-extrabold text-sm text-brand-600 dark:text-brand-500">15 Pilihan Font Aplikasi</h3>
-                <p class="text-[11px] text-slate-500">Ubah jenis huruf antarmuka secara instan dengan pratinjau langsung.</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-[11px]">${escapeHtml(s.fontFamily)}</span>
+          <form onsubmit="saveAppBrandingSettings(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <h3 class="font-extrabold text-sm text-brand-600">2. Identitas & Kop Laporan Resmi</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block font-bold mb-1">Nama Toko / Perusahaan</label><input type="text" id="setCompName" value="${escapeHtml(s.companyName)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" /></div>
+              <div><label class="block font-bold mb-1">Subjudul / Tagline</label><input type="text" id="setTagline" value="${escapeHtml(s.tagline)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+              <div><label class="block font-bold mb-1">Alamat Lengkap</label><input type="text" id="setAddress" value="${escapeHtml(s.address)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+              <div><label class="block font-bold mb-1">URL Logo Perusahaan</label><input type="text" id="setLogoUrl" value="${escapeHtml(s.logoUrl)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div>
             </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-xs">Simpan Pengaturan</button>
+          </form>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-              ${APP_FONTS.map(f => {
-                const isAct = s.fontFamily === f;
-                return `
-                  <button type="button" onclick="selectAppFontFamily('${f}')" style="font-family: '${f}', sans-serif;" class="p-3 rounded-xl border text-left transition ${isAct ? 'border-brand-600 bg-brand-600 text-white shadow-xs' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-                    <div class="font-extrabold text-xs truncate">${f}</div>
-                    <div class="text-[10px] opacity-75">AaBbCc 12345</div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <form onsubmit="saveCompanySettings(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-              <h3 class="font-extrabold text-sm text-brand-600">Kop Perusahaan, Logo & PIN Admin</h3>
-              <input type="text" id="setCompName" value="${escapeHtml(s.companyName)}" required placeholder="Nama Perusahaan" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold" />
-              <input type="text" id="setAddress" value="${escapeHtml(s.address)}" placeholder="Alamat Kop Surat" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
-              <div class="grid grid-cols-2 gap-2">
-                <input type="text" id="setPhone" value="${escapeHtml(s.phone)}" placeholder="Telepon" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
-                <input type="text" id="setAdminPin" maxlength="6" pattern="[0-9]{6}" value="${escapeHtml(s.adminPin)}" required placeholder="PIN 6 Digit" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold" />
-              </div>
-              <input type="url" id="setLogoUrl" value="${escapeHtml(s.logoUrl)}" placeholder="URL Logo Perusahaan" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono" />
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold">Simpan Identitas & PIN</button>
-            </form>
-
-            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-              <h3 class="font-extrabold text-sm text-brand-600">Cloud Sync, Arsip & Reset Data</h3>
-              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-[11px] break-all">
-                URL: ${escapeHtml(cloudConfig.url || '(LocalDB Offline)')}<br>
-                Mode: ${escapeHtml(cloudConfig.mode.toUpperCase())} • Auto-Save: ${cloudConfig.autoSaveEnabled ? 'ON' : 'OFF'}
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="flushCloudBatchNow(false)" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white font-bold">Sync Kilat Sekarang</button>
-                <button type="button" onclick="downloadJsonBackup()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Unduh Arsip JSON</button>
-                <button type="button" onclick="resetDatabaseConfirm()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold">Reset Data</button>
-              </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <h3 class="font-extrabold text-sm text-brand-600">3. Status Sinkronisasi Cloud & Cadangan</h3>
+            <p class="text-slate-500">Mode aktif saat ini: <b>${cloudConfig.mode.toUpperCase()}</b> • URL: <span class="font-mono">${escapeHtml(cloudConfig.url || 'LocalDB Offline')}</span></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="flushCloudBatchNow(false)" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold">Sync Kilat Sekarang</button>
+              <button type="button" onclick="pullFromCloudManual(false)" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Tarik dari Cloud</button>
+              <button type="button" onclick="downloadJsonBackup()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold">Unduh Arsip JSON</button>
             </div>
           </div>
         </div>
       `;
+    }
+
+    function pickAppFontPortal(anchor) {
+      openPortalDropdown(anchor, APP_FONTS.map(f => ({ value: f, label: f })), (chosen) => {
+        appState.settings.fontFamily = chosen.value;
+        applyCustomFont(chosen.value);
+        saveDatabase('settings');
+        const lbl = document.getElementById('lblActiveAppFont');
+        if (lbl) lbl.textContent = chosen.value;
+        showToast(`Font diubah ke ${chosen.value}`, 'success');
+      });
     }
 
     function selectAppColorTheme(themeId) {
       appState.settings.colorTheme = themeId;
       applyBrandPalette(themeId);
       saveDatabase('settings');
-      renderNavMenus();
       renderCurrentTab();
-      showToast('Tema warna diperbarui.', 'success');
+      showToast('Palet tema warna diperbarui.', 'success');
     }
 
-    function selectAppFontFamily(fontName) {
-      appState.settings.fontFamily = fontName;
-      applyCustomFont(fontName);
-      saveDatabase('settings');
-      renderCurrentTab();
-      showToast(`Font diubah ke ${fontName}.`, 'success');
-    }
-
-    function saveCompanySettings(e) {
+    function saveAppBrandingSettings(e) {
       e.preventDefault();
-      appState.settings.companyName = document.getElementById('setCompName').value.trim();
+      appState.settings.companyName = document.getElementById('setCompName').value.trim() || 'Project 002';
+      appState.settings.tagline = document.getElementById('setTagline').value.trim();
       appState.settings.address = document.getElementById('setAddress').value.trim();
-      appState.settings.phone = document.getElementById('setPhone').value.trim();
-      appState.settings.adminPin = document.getElementById('setAdminPin').value.trim();
       appState.settings.logoUrl = document.getElementById('setLogoUrl').value.trim();
+      const pin = document.getElementById('setAdminPin')?.value.trim();
+      if (pin && /^\d{6}$/.test(pin)) appState.settings.adminPin = pin;
       saveDatabase('settings');
       applyBrandingToUI();
-      showToast('Pengaturan disimpan.', 'success');
-    }
-
-    function resetDatabaseConfirm() {
-      requireAdminPinOrQueue('Reset Seluruh Data Aplikasi', () => {
-        localStorage.removeItem(DB_KEY);
-        appState = structuredClone(DEFAULT_STATE);
-        saveDatabase('all');
-        renderCurrentTab();
-        showToast('Seluruh data berhasil direset.', 'success');
-      });
+      showToast('Pengaturan tampilan & branding disimpan.', 'success');
     }
 
     /* =========================================================================
-       M. EKSPOR EXCEL, CETAK PDF BERKOP & QR CODE
+       N. OTORISASI PIN ADMIN, EKSPOR EXCEL, CETAK PDF BERKOP & QR CODE
        ========================================================================= */
+    function requireAdminPinOrQueue(actionLabel, onAuthorized) {
+      openGlobalModal('Otorisasi PIN 6-Digit Admin', `
+        <div class="space-y-3 text-xs">
+          <p>Tindakan: <b>${escapeHtml(actionLabel)}</b></p>
+          <input type="password" id="verifyPinInput" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit PIN Admin..." class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-lg font-mono tracking-[0.4em] font-extrabold" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="button" onclick="confirmAdminPinCheck()" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Konfirmasi PIN</button>
+          </div>
+        </div>
+      `);
+      window.__pendingPinAction = onAuthorized;
+    }
+
+    function confirmAdminPinCheck() {
+      const val = (document.getElementById('verifyPinInput')?.value || '').trim();
+      if (val === String(appState.settings.adminPin || '123456')) {
+        const fn = window.__pendingPinAction;
+        window.__pendingPinAction = null;
+        closeGlobalModal();
+        if (typeof fn === 'function') fn();
+      } else showToast('PIN Admin salah!', 'error');
+    }
+
     function exportAllExcel() {
-      if (typeof XLSX === 'undefined') return;
+      if (typeof XLSX === 'undefined') { showToast('Library Excel belum termuat.', 'error'); return; }
       const wb = XLSX.utils.book_new();
-      const enrichedItems = appState.items.map(i => ({
+      const invSheet = appState.items.map(i => ({
         SKU: i.sku,
         Nama_Barang: i.name,
         Kategori: getItemCategoriesList(i).join(', '),
-        Jenis_Varian: getItemVariantsList(i).join(', ') || '-',
+        Jenis_Varian: getItemVariantsList(i).join(', '),
         Status_Persediaan: getItemStockStatusInfo(i).label,
         Stok_Kemasan: i.stockPack,
         Satuan_Kemasan: i.packUnit,
         Konversi_Isi: i.conversion,
         Satuan_Isi: i.innerUnit,
-        Min_Stok_Kemasan: i.minStockPack,
-        Harga_Beli_Kemasan: i.buyPricePack,
-        Harga_Jual_Kemasan: i.sellPricePack
+        Total_Isi: i.stockPack * i.conversion,
+        Harga_Jual_Kemasan: i.sellPricePack,
+        Harga_Jual_Isi: Math.round(i.sellPricePack / Math.max(1, i.conversion))
       }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(enrichedItems), 'Master_Barang');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.transactions), 'Transaksi');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.cashLogs), 'Kas_Toko');
-      XLSX.writeFile(wb, `Project002_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('File Excel (.xlsx) berhasil diunduh.', 'success');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invSheet.length ? invSheet : [{ Info: 'Kosong' }]), 'Data_Barang');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.transactions.length ? appState.transactions : [{ Info: 'Kosong' }]), 'Transaksi');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(appState.cashLogs.length ? appState.cashLogs : [{ Info: 'Kosong' }]), 'Kas_Toko');
+      XLSX.writeFile(wb, `Laporan_${(appState.settings.companyName || 'Project002').replace(/\s+/g, '_')}.xlsx`);
+      showToast('File Excel berhasil diunduh.', 'success');
     }
 
     function printInventoryReport() {
       const s = appState.settings;
-      const area = document.getElementById('printFormalArea');
-      area.classList.remove('hidden');
-      area.innerHTML = `
-        <div style="display:flex;align-items:center;gap:14px;border-bottom:3px double #0f172a;padding-bottom:10px;margin-bottom:14px;">
-          <img src="${s.logoUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" />
-          <div>
-            <div style="font-size:18px;font-weight:800;">${escapeHtml(s.companyName)}</div>
-            <div style="font-size:11px;">${escapeHtml(s.address)} • ${escapeHtml(s.phone)}</div>
+      const rows = appState.items.map((i, idx) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(i.sku)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(i.name)}<br><small style="color:#64748b;">${escapeHtml(getItemCategoriesList(i).join(', '))}${getItemVariantsList(i).length ? ' • Jenis: ' + escapeHtml(getItemVariantsList(i).join(', ')) : ''}</small></td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${escapeHtml(getItemStockStatusInfo(i).label)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${i.stockPack} ${escapeHtml(i.packUnit)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatRp(i.sellPricePack)}</td>
+        </tr>
+      `).join('');
+
+      const printEl = document.getElementById('printFormalArea');
+      printEl.classList.remove('hidden');
+      printEl.innerHTML = `
+        <div style="font-family:sans-serif;color:#0f172a;">
+          <div style="display:flex;align-items:center;gap:14px;border-bottom:3px double #0f172a;padding-bottom:10px;margin-bottom:14px;">
+            <img src="${s.logoUrl}" style="width:54px;height:54px;object-fit:cover;border-radius:8px;" />
+            <div>
+              <h2 style="margin:0;font-size:18px;">${escapeHtml(s.companyName)}</h2>
+              <p style="margin:2px 0;font-size:12px;">${escapeHtml(s.address)} • Telp: ${escapeHtml(s.phone)}</p>
+            </div>
           </div>
+          <h3 style="text-align:center;margin:10px 0;">LAPORAN STOK BARANG GUDANG</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;">No</th><th style="border:1px solid #cbd5e1;padding:6px;">SKU</th><th style="border:1px solid #cbd5e1;padding:6px;">Nama Barang, Kategori & Jenis</th><th style="border:1px solid #cbd5e1;padding:6px;">Status</th><th style="border:1px solid #cbd5e1;padding:6px;">Stok Kemasan</th><th style="border:1px solid #cbd5e1;padding:6px;">Harga/Kemasan</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
         </div>
-        <h3 style="text-align:center;font-size:14px;font-weight:800;margin-bottom:10px;">LAPORAN STOK KEMASAN & STATUS PERSEDIAAN</h3>
-        <table style="width:100%;border-collapse:collapse;font-size:11px;">
-          <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #94a3b8;padding:6px;">SKU</th><th style="border:1px solid #94a3b8;padding:6px;">Nama Barang & Kategori</th><th style="border:1px solid #94a3b8;padding:6px;">Status Persediaan</th><th style="border:1px solid #94a3b8;padding:6px;">Stok Kemasan</th><th style="border:1px solid #94a3b8;padding:6px;">Harga/Kemasan</th></tr></thead>
-          <tbody>${appState.items.map(i => `<tr><td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(i.sku)}</td><td style="border:1px solid #94a3b8;padding:6px;"><b>${escapeHtml(i.name)}</b><br><span style="font-size:10px;">${escapeHtml(getItemCategoriesList(i).join(', '))}</span></td><td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${escapeHtml(getItemStockStatusInfo(i).label)}</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${i.stockPack} ${escapeHtml(i.packUnit)}</td><td style="border:1px solid #94a3b8;padding:6px;text-align:right;">${formatRp(i.sellPricePack)}</td></tr>`).join('')}</tbody>
-        </table>
       `;
       window.print();
-      setTimeout(() => area.classList.add('hidden'), 500);
+      setTimeout(() => { printEl.classList.add('hidden'); }, 400);
     }
 
     function openQrModal() {
-      const url = window.location.href;
-      openGlobalModal('QR Code Akses Perangkat HP', `
-        <div class="flex flex-col items-center text-center space-y-3 text-xs">
-          <div id="qrTargetBox" class="p-3 bg-white rounded-2xl border border-slate-200"></div>
-          <p class="text-slate-500">Pindai QR Code ini untuk membuka aplikasi di HP Anda.</p>
+      const shareUrl = window.location.href;
+      openGlobalModal('QR Code Akses Cepat HP', `
+        <div class="flex flex-col items-center gap-3 text-center">
+          <div id="qrBoxCanvas" class="p-3 bg-white rounded-2xl border border-slate-200"></div>
+          <p class="text-xs text-slate-500">Pindai QR ini dari kamera HP untuk membuka aplikasi beserta konfigurasi Cloud-nya.</p>
+          <input type="text" readonly value="${escapeHtml(shareUrl)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-mono" />
         </div>
       `);
       setTimeout(() => {
-        const el = document.getElementById('qrTargetBox');
-        if (el && typeof QRCode !== 'undefined') new QRCode(el, { text: url, width: 170, height: 170 });
+        const box = document.getElementById('qrBoxCanvas');
+        if (box && typeof QRCode !== 'undefined') new QRCode(box, { text: shareUrl, width: 170, height: 170 });
       }, 60);
     }
 
     /* =========================================================================
-       N. MODAL, TOAST, DARK MODE & INISIALISASI
+       O. UTILITAS MODAL, TOAST, DARK MODE & INISIALISASI
        ========================================================================= */
     function openGlobalModal(title, html) {
       document.getElementById('globalModalTitle').textContent = title;
       document.getElementById('globalModalBody').innerHTML = html;
       document.getElementById('globalModalBackdrop').classList.remove('hidden');
     }
-
     function closeGlobalModal() { document.getElementById('globalModalBackdrop').classList.add('hidden'); }
 
     function showToast(msg, type = 'info') {
       const c = document.getElementById('toastContainer');
       if (!c) return;
-      const cls = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white border border-slate-700';
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-900 text-white dark:bg-slate-800' };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-bold ${cls}`;
-      el.textContent = msg;
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center justify-between gap-2 transition ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">&times;</button>`;
       c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 3400);
     }
 
     function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('p002_dark_mode', isDark ? '1' : '0');
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      html.classList.toggle('light', !isDark);
+      localStorage.setItem('p002_dark_mode', isDark ? 'dark' : 'light');
     }
 
-    function formatRp(num) { return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID'); }
-
+    function formatRp(num) { return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID'); }
     function escapeHtml(str) {
       return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      if (localStorage.getItem('p002_dark_mode') === '1') document.documentElement.classList.add('dark');
+      if (localStorage.getItem('p002_dark_mode') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      }
       initViewportMode();
+      loadDatabase();
       applyAuthTheme();
       updateAuthTimers();
       setInterval(updateAuthTimers, 1000);
-      loadDatabase();
       restoreSessionIfAvailable();
     });
   </script>
