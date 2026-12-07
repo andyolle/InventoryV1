@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id" class="light">
 <head>
@@ -4902,6 +4903,9 @@
 
     function renderApprovalView() {
       const isAdm = isCurrentUserAdmin();
+      const totalNotif = (appState.approvals || []).length;
+      const doneCount = (appState.approvals || []).filter(a => a.status !== 'PENDING').length;
+
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4909,14 +4913,18 @@
               <h2 class="text-xl font-extrabold">Persetujuan PIN & Kode Push RTDB Admin</h2>
               <p class="text-xs text-slate-500">Kelola permintaan PIN registrasi, penghapusan data, dan kirimkan Kode Push 6-Digit RTDB untuk akun User.</p>
             </div>
-            ${isAdm ? `<button type="button" onclick="syncPushRequestsFromCloud()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center gap-1.5"><i class="ph-bold ph-arrows-clockwise"></i><span>Cek Permintaan Kode Cloud</span></button>` : ''}
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${isAdm ? `<button type="button" onclick="syncPushRequestsFromCloud()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center gap-1.5"><i class="ph-bold ph-arrows-clockwise"></i><span>Cek Permintaan Cloud</span></button>` : ''}
+              ${isAdm && doneCount > 0 ? `<button type="button" onclick="clearCompletedApprovalNotifications()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold flex items-center gap-1.5"><i class="ph-bold ph-broom"></i><span>Hapus yang Selesai (${doneCount})</span></button>` : ''}
+              ${isAdm && totalNotif > 0 ? `<button type="button" onclick="confirmClearAllApprovalNotifications()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5"><i class="ph-bold ph-trash"></i><span>Hapus Semua Notif</span></button>` : ''}
+            </div>
           </div>
           ${isAdm ? `<div class="p-4 rounded-2xl bg-brand-600 text-white flex items-center justify-between"><span class="text-xs font-bold">PIN 6-Digit Admin Aktif</span><span class="font-mono text-xl font-extrabold tracking-widest">${escapeHtml(appState.settings.adminPin)}</span></div>` : ''}
           <div class="space-y-2.5">
-            ${appState.approvals.length === 0 ? `<p class="text-xs text-slate-400 p-8 text-center bg-white dark:bg-slate-900 rounded-2xl">Belum ada antrean permintaan.</p>` : appState.approvals.map((a, idx) => `
+            ${appState.approvals.length === 0 ? `<p class="text-xs text-slate-400 p-8 text-center bg-white dark:bg-slate-900 rounded-2xl">Belum ada antrean notifikasi atau permintaan.</p>` : appState.approvals.map((a, idx) => `
               <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-1.5">
+                <div class="space-y-1 min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${a.type === 'RTDB_PUSH_CODE' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'}">${a.type === 'RTDB_PUSH_CODE' ? 'KODE PUSH RTDB' : 'PIN ADMIN'}</span>
                     <span class="font-extrabold">${escapeHtml(a.actionLabel)}</span>
                   </div>
@@ -4928,16 +4936,117 @@
                     </div>
                   ` : ''}
                 </div>
-                ${isAdm && a.status === 'PENDING' ? `
-                  <div class="flex gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  ${isAdm && a.status === 'PENDING' ? `
                     <button type="button" onclick="approveRequestItem(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">${a.type === 'RTDB_PUSH_CODE' ? 'Setujui & Kirim Kode' : 'Setujui'}</button>
-                    <button type="button" onclick="rejectRequestItem(${idx})" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Tolak</button>
-                  </div>` : `<span class="font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">${a.status}</span>`}
+                    <button type="button" onclick="rejectRequestItem(${idx})" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold">Tolak</button>
+                  ` : `<span class="font-extrabold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">${a.status}</span>`}
+                  ${isAdm ? `
+                    <button type="button" onclick="deleteApprovalNotification(${idx})" title="Hapus Notifikasi Ini" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-bold flex items-center gap-1 transition">
+                      <i class="ph-bold ph-trash"></i>
+                      <span>Hapus</span>
+                    </button>
+                  ` : ''}
+                </div>
               </div>
             `).join('')}
           </div>
         </div>
       `;
+    }
+
+    async function deleteRemotePushRequestNode(reqId) {
+      if (!reqId || !cloudConfig.url || cloudConfig.mode === 'local') return;
+      try {
+        await fetch(`${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests/${encodeURIComponent(reqId)}.json`, {
+          method: 'DELETE'
+        });
+      } catch (e) {}
+    }
+
+    async function deleteApprovalNotification(idx) {
+      if (!isCurrentUserAdmin()) {
+        showToast('Hanya Admin yang dapat menghapus notifikasi.', 'error');
+        return;
+      }
+      const target = (appState.approvals || [])[idx];
+      if (!target) return;
+
+      appState.approvals.splice(idx, 1);
+      saveDatabase('approvals');
+      applyBrandingToUI();
+      renderCurrentTab();
+
+      if (target.type === 'RTDB_PUSH_CODE' && target.id) {
+        await deleteRemotePushRequestNode(target.id);
+      }
+      showToast('Notifikasi berhasil dihapus.', 'success');
+    }
+
+    async function clearCompletedApprovalNotifications() {
+      if (!isCurrentUserAdmin()) {
+        showToast('Hanya Admin yang dapat menghapus notifikasi.', 'error');
+        return;
+      }
+      const completedItems = (appState.approvals || []).filter(a => a.status !== 'PENDING');
+      if (completedItems.length === 0) {
+        showToast('Tidak ada notifikasi selesai untuk dihapus.', 'info');
+        return;
+      }
+
+      appState.approvals = (appState.approvals || []).filter(a => a.status === 'PENDING');
+      saveDatabase('approvals');
+      applyBrandingToUI();
+      renderCurrentTab();
+
+      for (const item of completedItems) {
+        if (item.type === 'RTDB_PUSH_CODE' && item.id) {
+          await deleteRemotePushRequestNode(item.id);
+        }
+      }
+      showToast(`${completedItems.length} notifikasi yang selesai telah dihapus.`, 'success');
+    }
+
+    function confirmClearAllApprovalNotifications() {
+      if (!isCurrentUserAdmin()) {
+        showToast('Hanya Admin yang dapat menghapus notifikasi.', 'error');
+        return;
+      }
+      const count = (appState.approvals || []).length;
+      if (count === 0) return;
+
+      openGlobalModal('Konfirmasi Hapus Semua Notifikasi', `
+        <div class="space-y-4 text-xs">
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 font-semibold">
+            Apakah Anda yakin ingin menghapus seluruh <b>${count} notifikasi</b> (termasuk yang masih menunggu persetujuan dan riwayat permintaan kode push RTDB)?
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="button" onclick="executeClearAllApprovalNotifications()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold flex items-center gap-1.5">
+              <i class="ph-bold ph-trash"></i>
+              <span>Ya, Hapus Semua</span>
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeClearAllApprovalNotifications() {
+      const hasPushItems = (appState.approvals || []).some(a => a.type === 'RTDB_PUSH_CODE');
+      appState.approvals = [];
+      saveDatabase('approvals');
+      applyBrandingToUI();
+      closeGlobalModal();
+      renderCurrentTab();
+
+      if (hasPushItems && cloudConfig.url && cloudConfig.mode !== 'local') {
+        try {
+          await fetch(`${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests.json`, {
+            method: 'DELETE'
+          });
+        } catch (e) {}
+      }
+      showToast('Seluruh notifikasi berhasil dibersihkan.', 'success');
     }
 
     async function approveRequestItem(idx) {
