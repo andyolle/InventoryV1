@@ -610,9 +610,10 @@
                 <span id="topSyncText">Hemat Cloud</span>
                 <i class="ph-bold ph-caret-down text-[9px]"></i>
               </button>
-              <button type="button" id="btnFlashSyncTop" onclick="flushCloudBatchNow(false)" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0 flex items-center gap-0.5 transition" title="Sync Kilat Antrian Cloud Sekarang">
+              <button type="button" id="btnFlashSyncTop" onclick="flushCloudBatchNow(false)" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0 flex items-center gap-0.5 transition" title="Admin: Push Langsung RTDB | User: Minta & Masukkan Kode Push">
                 <i class="ph-fill ph-lightning text-xs"></i>
                 <span id="topBatchCountBadge">0</span>
+                <span id="topPushRoleHint" class="hidden sm:inline ml-0.5">Push</span>
               </button>
             </div>
             <p id="topUserSubtitle" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">Gudang & Kas Toko</p>
@@ -995,6 +996,8 @@
     let batchTimerHandle = null;
     let livePollHandle = null;
     let lastKnownRemoteRev = '';
+    let userPushAuthorizedOnce = false;
+    const PUSH_CODE_STORAGE_KEY = 'p002_rtdb_push_codes_v5';
 
     function loadDatabase() {
       try {
@@ -1051,7 +1054,9 @@
         }
         updateCloudBatchIndicators();
 
-        if (cloudConfig.autoSaveEnabled) {
+        // Hanya Admin yang dapat auto-push langsung ke Firebase RTDB agar data tidak tertimpa oleh akun User/Staff
+        const canAutoPush = currentUser && currentUser.role === 'Admin';
+        if (cloudConfig.autoSaveEnabled && canAutoPush) {
           if (cloudConfig.mode === 'live') scheduleBatchFlush(2);
           else if (cloudConfig.mode === 'saver') scheduleBatchFlush(Math.max(5, Number(cloudConfig.autoSaveIntervalSec) || 60));
         }
@@ -1066,11 +1071,188 @@
       }, delaySec * 1000);
     }
 
+    function isCurrentUserAdmin() {
+      return Boolean(currentUser && currentUser.role === 'Admin');
+    }
+
+    function getActivePushCodes() {
+      try {
+        return JSON.parse(localStorage.getItem(PUSH_CODE_STORAGE_KEY) || '[]');
+      } catch (e) { return []; }
+    }
+
+    function saveActivePushCodes(list) {
+      localStorage.setItem(PUSH_CODE_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function openUserPushCodeModal() {
+      const uname = currentUser ? currentUser.username : 'guest';
+      const existingReq = (appState.approvals || []).find(
+        a => a.type === 'RTDB_PUSH_CODE' && a.requesterUsername === uname && a.status === 'PENDING'
+      );
+      const approvedReq = (appState.approvals || []).find(
+        a => a.type === 'RTDB_PUSH_CODE' && a.requesterUsername === uname && a.status === 'APPROVED' && !a.used
+      );
+
+      openGlobalModal('Otorisasi Push Database RTDB (Akun User)', `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-semibold">
+            <i class="ph-bold ph-shield-warning mr-1"></i>
+            Hanya <b>Admin</b> yang dapat melakukan Push langsung ke Firebase RTDB agar data utama tidak tertimpa. Akun <b>User/Staff</b> wajib meminta & memasukkan <b>Kode Push 6-Digit</b> dari Admin.
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <div>
+              <div class="font-extrabold text-slate-900 dark:text-white">Belum punya Kode Push RTDB?</div>
+              <div class="text-[11px] text-slate-500">Klik tombol di samping untuk mengirim permintaan kode ke Admin.</div>
+            </div>
+            <button type="button" onclick="requestRtdbPushCode()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold shadow-xs shrink-0 flex items-center gap-1">
+              <i class="ph-bold ph-paper-plane-tilt"></i>
+              <span>Minta Kode</span>
+            </button>
+          </div>
+
+          <div id="pushCodeRequestFeedback" class="${existingReq || approvedReq ? '' : 'hidden'} p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/25 text-[11px] font-semibold text-sky-800 dark:text-sky-300">
+            ${approvedReq
+              ? `Admin telah menyetujui permintaan Anda. Masukkan 6-digit kode yang dikirim Admin.`
+              : (existingReq ? `Permintaan kode terkirim pada ${escapeHtml(existingReq.date)}. Menunggu Admin mengirimkan kode 6-digit.` : '')}
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">Masukkan 6-Digit Kode Push dari Admin *</label>
+            <input type="text" id="inputUserPushCode" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-center text-lg font-mono tracking-[0.45em] font-extrabold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="button" onclick="verifyAndExecuteUserPush()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold flex items-center gap-1.5">
+              <i class="ph-bold ph-cloud-arrow-up"></i>
+              <span>Verifikasi & Push RTDB</span>
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function requestRtdbPushCode() {
+      const uname = currentUser ? currentUser.username : 'guest';
+      const fullName = currentUser ? currentUser.fullName : 'Pengguna';
+      const generatedCode = String(Math.floor(100000 + Math.random() * 900000));
+      const nowStr = new Date().toLocaleString('id-ID');
+      const reqId = `PUSH-${Date.now().toString().slice(-5)}`;
+
+      const reqObj = {
+        id: reqId,
+        type: 'RTDB_PUSH_CODE',
+        date: nowStr,
+        requester: `${fullName} (@${uname})`,
+        requesterUsername: uname,
+        actionLabel: `Minta Kode Push Database RTDB (${dirtySectionsQueue.size} modul antrean)`,
+        pushCode: generatedCode,
+        status: 'PENDING',
+        used: false
+      };
+
+      appState.approvals.unshift(reqObj);
+      saveDatabase('approvals', true);
+      applyBrandingToUI();
+
+      // Simpan kode aktif di local storage juga
+      const codes = getActivePushCodes().filter(c => c.username !== uname);
+      codes.push({ reqId, username: uname, code: generatedCode, approved: false, createdAt: Date.now() });
+      saveActivePushCodes(codes);
+
+      // Kirim HANYA notifikasi permintaan kode ke node khusus approvals di RTDB (tanpa menimpa state data utama!)
+      if (cloudConfig.url && cloudConfig.mode !== 'local') {
+        try {
+          const notifEndpoint = `${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests/${encodeURIComponent(reqId)}.json`;
+          await fetch(notifEndpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(reqObj)
+          });
+        } catch (e) {}
+      }
+
+      const fb = document.getElementById('pushCodeRequestFeedback');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.innerHTML = `Permintaan kode berhasil dikirim ke Admin (ID: <b>${reqId}</b>). Silakan minta Admin membuka menu <b>Persetujuan PIN Admin</b> untuk mengirimkan 6-digit kode push Anda.`;
+      }
+      showToast('Permintaan Kode Push RTDB dikirim ke Admin!', 'success');
+    }
+
+    async function verifyAndExecuteUserPush() {
+      const inputCode = (document.getElementById('inputUserPushCode')?.value || '').trim();
+      if (!/^\d{6}$/.test(inputCode)) {
+        showToast('Masukkan 6 digit angka kode push dari Admin!', 'error');
+        return;
+      }
+
+      const uname = currentUser ? currentUser.username : 'guest';
+      let matchedApproval = (appState.approvals || []).find(
+        a => a.type === 'RTDB_PUSH_CODE' && a.pushCode === inputCode && !a.used && (a.status === 'APPROVED' || a.status === 'PENDING')
+      );
+
+      // Cek juga dari node push_requests di RTDB jika Admin menyetujui dari perangkat lain
+      if (!matchedApproval && cloudConfig.url && cloudConfig.mode !== 'local') {
+        try {
+          const res = await fetch(`${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests.json`);
+          if (res.ok) {
+            const remoteReqs = await res.json();
+            if (remoteReqs && typeof remoteReqs === 'object') {
+              const foundRemote = Object.values(remoteReqs).find(
+                r => r && r.pushCode === inputCode && !r.used && r.status === 'APPROVED'
+              );
+              if (foundRemote) matchedApproval = foundRemote;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Pastikan Admin sudah menyetujui permintaan kode tersebut (status APPROVED)
+      if (!matchedApproval || matchedApproval.status !== 'APPROVED') {
+        showToast('Kode tidak valid atau belum disetujui/dikirim oleh Admin!', 'error');
+        return;
+      }
+
+      matchedApproval.used = true;
+      matchedApproval.status = 'USED';
+      saveDatabase('approvals', true);
+
+      if (cloudConfig.url && cloudConfig.mode !== 'local' && matchedApproval.id) {
+        try {
+          await fetch(`${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests/${encodeURIComponent(matchedApproval.id)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ used: true, status: 'USED' })
+          });
+        } catch (e) {}
+      }
+
+      closeGlobalModal();
+      userPushAuthorizedOnce = true;
+      await flushCloudBatchNow(false);
+    }
+
     async function flushCloudBatchNow(silent = false) {
       if (batchTimerHandle) { clearTimeout(batchTimerHandle); batchTimerHandle = null; }
       if (!cloudConfig.url || cloudConfig.mode === 'local') {
         if (!silent) showToast('Mode LocalDB Offline aktif. Data tersimpan aman di perangkat.', 'info');
         return;
+      }
+
+      // Proteksi Push RTDB: Hanya Admin yang dapat push langsung; User/Staff wajib minta & verifikasi kode
+      if (!isCurrentUserAdmin() && !userPushAuthorizedOnce) {
+        if (!silent) {
+          openUserPushCodeModal();
+        }
+        return;
+      }
+
+      // Reset izin sekali pakai untuk non-admin setelah push berjalan
+      if (!isCurrentUserAdmin()) {
+        userPushAuthorizedOnce = false;
       }
 
       const sectionsToSync = dirtySectionsQueue.size > 0 ? Array.from(dirtySectionsQueue) : Object.keys(DEFAULT_STATE);
@@ -1273,7 +1455,10 @@
         badgeCls = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0 flex items-center gap-1';
       }
 
-      if (authQueueTxt) authQueueTxt.textContent = `Antrian batch: ${count} modul • Auto-Save: ${cloudConfig.autoSaveEnabled ? 'ON' : 'OFF'}`;
+      const isAdm = isCurrentUserAdmin();
+      const pushHintEl = document.getElementById('topPushRoleHint');
+      if (pushHintEl) pushHintEl.textContent = isAdm ? 'Push Admin' : 'Minta Kode';
+      if (authQueueTxt) authQueueTxt.textContent = `Antrian batch: ${count} modul • Auto-Save: ${cloudConfig.autoSaveEnabled ? 'ON (Khusus Admin)' : 'OFF'}`;
       if (authMini) authMini.textContent = modeLabel;
       if (topTxt) topTxt.textContent = modeLabel;
       if (topBadge) topBadge.className = badgeCls;
@@ -1296,6 +1481,18 @@
     }
 
     async function saveAndConnectCloudFromAuth() {
+      const url = (document.getElementById('authFirebaseUrl').value || '').trim().replace(/\/+$/, '');
+      // Jika sudah ada Admin terdaftar dan sedang tidak login sebagai Admin, wajib verifikasi PIN Admin untuk mengubah URL RTDB
+      if (hasExistingAdmin() && !isCurrentUserAdmin()) {
+        requireAdminPinOrQueue('Ubah Konfigurasi URL Firebase RTDB', () => {
+          executeSaveAndConnectCloudFromAuth();
+        });
+        return;
+      }
+      await executeSaveAndConnectCloudFromAuth();
+    }
+
+    async function executeSaveAndConnectCloudFromAuth() {
       const url = (document.getElementById('authFirebaseUrl').value || '').trim().replace(/\/+$/, '');
       const namespace = (document.getElementById('authAppNamespace').value || 'project_002_gudang_utama').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
       const intervalSec = Number(document.getElementById('authAutoSaveInterval').value) || 60;
@@ -1397,6 +1594,10 @@
     }
 
     function openQuickCloudPopover(anchor) {
+      if (!isCurrentUserAdmin()) {
+        showToast('Hanya Admin yang dapat mengubah mode sinkronisasi RTDB. Gunakan tombol petir untuk Minta Kode Push.', 'info');
+        return;
+      }
       const opts = [
         { value: 'live', label: 'Mode Live RTDB', sub: 'Sinkronisasi real-time + Auto-Save 2 detik' },
         { value: 'saver', label: 'Mode Hemat Cloud (Rekomendasi)', sub: 'Batching antrian + hemat kuota bandwidth' },
@@ -1566,6 +1767,7 @@
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       applyBrandingToUI();
+      updateCloudBatchIndicators();
       renderNavMenus();
       navigateTab('dashboard');
       startCloudRuntimeWorkers();
@@ -4446,24 +4648,127 @@
       showToast('Aturan konversi dihapus.', 'info');
     }
 
+    async function syncRemotePushRequestsForAdmin() {
+      if (!cloudConfig.url || cloudConfig.mode === 'local') {
+        showToast('Mode LocalDB aktif.', 'info');
+        return;
+      }
+      try {
+        const res = await fetch(`${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests.json`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          let added = 0;
+          Object.values(data).forEach(r => {
+            if (r && r.id && !appState.approvals.some(x => x.id === r.id)) {
+              appState.approvals.unshift(r);
+              added++;
+            }
+          });
+          if (added > 0) {
+            saveDatabase('approvals', true);
+            applyBrandingToUI();
+            renderCurrentTab();
+          }
+          showToast(added > 0 ? `${added} permintaan kode push baru ditarik dari Cloud.` : 'Tidak ada permintaan kode baru di Cloud.', 'success');
+        }
+      } catch (e) {
+        showToast('Gagal memeriksa permintaan kode dari Cloud.', 'error');
+      }
+    }
+
+    async function approveAndSendPushCode(idx) {
+      const item = appState.approvals[idx];
+      if (!item) return;
+      if (!isCurrentUserAdmin()) {
+        showToast('Hanya Admin yang dapat menyetujui & mengirimkan kode!', 'error');
+        return;
+      }
+      item.status = 'APPROVED';
+      if (!item.pushCode) {
+        item.pushCode = String(Math.floor(100000 + Math.random() * 900000));
+      }
+      saveDatabase('approvals');
+      applyBrandingToUI();
+
+      // Perbarui status APPROVED di node push_requests RTDB agar perangkat User bisa langsung memverifikasi kode
+      if (cloudConfig.url && cloudConfig.mode !== 'local' && item.id) {
+        try {
+          await fetch(`${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}/push_requests/${encodeURIComponent(item.id)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item)
+          });
+        } catch (e) {}
+      }
+
+      renderCurrentTab();
+      showToast(`Kode Push ${item.pushCode} disetujui & siap dikirim ke ${item.requester}!`, 'success');
+    }
+
+    function copyPushCodeToClipboard(code) {
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Kode Push ${code} disalin ke clipboard!`, 'success');
+    }
+
     function renderApprovalView() {
+      const adminFlag = isCurrentUserAdmin();
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-extrabold">Persetujuan PIN 6-Digit Admin</h2>
-            <span class="px-3 py-1 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-500 font-mono text-xs font-extrabold">PIN Aktif: ${escapeHtml(appState.settings.adminPin)}</span>
+            <div>
+              <h2 class="text-xl font-extrabold">Persetujuan PIN & Kode Push RTDB Admin</h2>
+              <p class="text-xs text-slate-500">Hanya Admin yang dapat Push langsung ke RTDB. Setujui & kirimkan kode 6-digit saat User meminta izin Push.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${adminFlag ? `<button type="button" onclick="syncRemotePushRequestsForAdmin()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1"><i class="ph-bold ph-arrows-clockwise"></i><span>Cek Permintaan Cloud</span></button>` : ''}
+              ${adminFlag ? `<span class="px-3 py-1 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-500 font-mono text-xs font-extrabold">PIN Aktif: ${escapeHtml(appState.settings.adminPin)}</span>` : `<span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 font-xs font-bold">Mode User/Staff</span>`}
+            </div>
           </div>
-          <div class="space-y-2.5">
-            ${appState.approvals.length === 0 ? `<p class="text-xs text-slate-400 p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">Tidak ada antrean persetujuan.</p>` : appState.approvals.map((a, idx) => `
-              <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="px-2 py-0.5 rounded font-bold text-[10px] mr-1.5 ${a.status === 'PENDING' ? 'bg-amber-500/20 text-amber-700' : 'bg-emerald-500/20 text-emerald-700'}">${a.status}</span>
-                  <span class="font-extrabold">${escapeHtml(a.actionLabel)}</span>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Pemohon: ${escapeHtml(a.requester)} • ${a.date}</div>
-                </div>
-                ${a.status === 'PENDING' ? `<button type="button" onclick="appState.approvals[${idx}].status='APPROVED'; saveDatabase('approvals'); applyBrandingToUI(); renderCurrentTab(); showToast('Permintaan disetujui.', 'success');" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Setujui</button>` : ''}
+
+          ${!adminFlag ? `
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-extrabold text-amber-800 dark:text-amber-300">Perlu Push Data ke Database RTDB?</div>
+                <div class="text-slate-600 dark:text-slate-300">Akun User/Staff wajib meminta kode otorisasi 6-digit dari Admin terlebih dahulu.</div>
               </div>
-            `).join('')}
+              <button type="button" onclick="openUserPushCodeModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Minta & Masukkan Kode Push</button>
+            </div>
+          ` : ''}
+
+          <div class="space-y-2.5">
+            ${appState.approvals.length === 0 ? `<p class="text-xs text-slate-400 p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">Tidak ada antrean persetujuan.</p>` : appState.approvals.map((a, idx) => {
+              const isPushReq = a.type === 'RTDB_PUSH_CODE';
+              return `
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="space-y-1">
+                    <div>
+                      <span class="px-2 py-0.5 rounded font-bold text-[10px] mr-1.5 ${a.status === 'PENDING' ? 'bg-amber-500/20 text-amber-700' : (a.status === 'USED' ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300' : 'bg-emerald-500/20 text-emerald-700')}">${a.status}</span>
+                      <span class="font-extrabold">${escapeHtml(a.actionLabel)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">Pemohon: ${escapeHtml(a.requester)} • ${a.date}</div>
+                    ${adminFlag && isPushReq && a.pushCode ? `
+                      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-brand-500/10 border border-brand-500/30 font-mono font-extrabold text-brand-700 dark:text-brand-400">
+                        <span>Kode Push 6-Digit: ${escapeHtml(a.pushCode)}</span>
+                        <button type="button" onclick="copyPushCodeToClipboard('${escapeHtml(a.pushCode)}')" class="px-2 py-0.5 rounded bg-brand-600 text-white text-[10px] font-sans font-bold">Salin Kode</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${adminFlag && a.status === 'PENDING' ? (
+                      isPushReq
+                        ? `<button type="button" onclick="approveAndSendPushCode(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-xs">Setujui & Kirim Kode</button>`
+                        : `<button type="button" onclick="appState.approvals[${idx}].status='APPROVED'; saveDatabase('approvals'); applyBrandingToUI(); renderCurrentTab(); showToast('Permintaan disetujui.', 'success');" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Setujui</button>`
+                    ) : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -4591,12 +4896,19 @@
           </form>
 
           <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
-            <h3 class="font-extrabold text-sm text-brand-600">3. Status Sinkronisasi Cloud & Cadangan</h3>
-            <p class="text-slate-500">Mode aktif saat ini: <b>${cloudConfig.mode.toUpperCase()}</b> • URL: <span class="font-mono">${escapeHtml(cloudConfig.url || 'LocalDB Offline')}</span></p>
+            <h3 class="font-extrabold text-sm text-brand-600">3. Status Sinkronisasi Cloud RTDB & Cadangan</h3>
+            <p class="text-slate-500">Mode aktif saat ini: <b>${cloudConfig.mode.toUpperCase()}</b> • URL: <span class="font-mono">${escapeHtml(isCurrentUserAdmin() ? (cloudConfig.url || 'LocalDB Offline') : (cloudConfig.url ? 'Terkonfigurasi (Terkunci Admin)' : 'LocalDB Offline'))}</span></p>
+            <div class="p-2.5 rounded-xl ${isCurrentUserAdmin() ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300' : 'bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-300'} font-semibold">
+              ${isCurrentUserAdmin()
+                ? 'Hak Akses Admin Aktif: Anda dapat melakukan Push langsung ke database RTDB.'
+                : 'Hak Akses User/Staff: Push langsung ke RTDB dikunci agar data tidak tertimpa. Klik tombol di bawah untuk Minta Kode Push 6-Digit dari Admin.'}
+            </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="flushCloudBatchNow(false)" class="px-4 py-2 rounded-xl bg-amber-600 text-white font-bold">Sync Kilat Sekarang</button>
-              <button type="button" onclick="pullFromCloudManual(false)" class="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold">Tarik dari Cloud</button>
-              <button type="button" onclick="downloadJsonBackup()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold">Unduh Arsip JSON</button>
+              <button type="button" onclick="flushCloudBatchNow(false)" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold">
+                ${isCurrentUserAdmin() ? 'Push RTDB Sekarang (Admin)' : 'Minta / Masukkan Kode Push RTDB'}
+              </button>
+              <button type="button" onclick="pullFromCloudManual(false)" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold">Tarik dari Cloud</button>
+              <button type="button" onclick="downloadJsonBackup()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">Unduh Arsip JSON</button>
             </div>
           </div>
         </div>
