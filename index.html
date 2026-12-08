@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Project 002 - Sistem Manajemen Inventory, Gudang & Kas Toko</title>
+  <title>Sistem Manajemen Inventory</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -289,7 +289,7 @@
           <i class="ph-bold ph-warehouse text-xl"></i>
         </div>
         <div>
-          <h1 id="authHeaderTitle" class="text-white font-extrabold text-base sm:text-lg leading-tight">Project 002</h1>
+          <h1 id="authHeaderTitle" class="text-white font-extrabold text-base sm:text-lg leading-tight">GreenMist_Inventory</h1>
         </div>
       </div>
 
@@ -325,7 +325,7 @@
             <div class="flex items-center gap-3 min-w-0">
               <img id="authCompanyLogo" src="https://placehold.co/96x96/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/96x96/0f766e/ffffff?text=P02'" alt="Logo" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm shrink-0" />
               <div class="min-w-0">
-                <h2 id="authCompanyName" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">Project 002</h2>
+                <h2 id="authCompanyName" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">GreenMist_Inventory</h2>
                 <p id="authCompanyTagline" class="text-xs text-slate-500 dark:text-slate-400 truncate">Gudang & Kas Toko</p>
               </div>
             </div>
@@ -474,7 +474,7 @@
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-          <span>Project 002</span>
+          <span>GreenMist_Inventory</span>
           <button type="button" onclick="openQrModal()" class="text-brand-600 dark:text-brand-500 font-bold hover:underline flex items-center gap-1">
             <i class="ph-bold ph-qr-code text-sm"></i>
             <span>QR Link HP</span>
@@ -526,12 +526,8 @@
               </div>
             </form>
 
-            <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span id="authCloudPassStatusHint" class="text-slate-500 font-semibold">Sandi angka aktif</span>
-              <button type="button" onclick="openSetupCloudNumericPassModal()" class="font-extrabold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
-                <i class="ph-bold ph-key"></i>
-                <span id="btnSetupCloudPassLabel">Buat / Ubah Sandi Angka</span>
-              </button>
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-[11px]">
+              <span id="authCloudPassStatusHint" class="text-slate-500 font-semibold flex items-center gap-1"><i class="ph-bold ph-lock-key text-brand-600"></i> Sandi pengamanan cloud permanen aktif</span>
             </div>
           </div>
 
@@ -606,10 +602,7 @@
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Riwayat URL Cloud</span>
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="openSetupCloudNumericPassModal()" class="text-[10px] font-bold text-brand-600 dark:text-brand-400 hover:underline">Ubah Sandi Angka</button>
-                  <span id="savedUrlsCountBadge" class="text-[10px] font-mono text-brand-600 dark:text-brand-500 font-bold">0</span>
-                </div>
+                <span id="savedUrlsCountBadge" class="text-[10px] font-mono text-brand-600 dark:text-brand-500 font-bold">0</span>
               </div>
               <div id="savedFirebaseHistoryList" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
             </div>
@@ -649,7 +642,7 @@
 
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
-              <h1 id="topCompanyName" class="font-extrabold text-xs sm:text-base text-slate-900 dark:text-white truncate">Project 002</h1>
+              <h1 id="topCompanyName" class="font-extrabold text-xs sm:text-base text-slate-900 dark:text-white truncate">GreenMist_Inventory</h1>
               <button type="button" id="topSyncBadge" onclick="openQuickCloudPopover(this)" class="hidden xs:inline-flex top-hide-on-mobile px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0 items-center gap-1">
                 <span id="topSyncText">Hemat Cloud</span>
                 <i class="ph-bold ph-caret-down text-[9px]"></i>
@@ -944,7 +937,7 @@
        ========================================================================= */
     const STORAGE_VIEWPORT_MODE = 'p002_viewport_mode_v5';
 
-    function setViewportMode(mode) {
+    function setViewportMode(mode, persistToCloud = true) {
       const valid = mode === 'mobile' ? 'mobile' : 'desktop';
       localStorage.setItem(STORAGE_VIEWPORT_MODE, valid);
       document.body.classList.toggle('view-mode-mobile', valid === 'mobile');
@@ -974,12 +967,63 @@
           ? 'py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-brand-600 bg-brand-600 text-white transition'
           : 'py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition';
       }
+
+      if (persistToCloud && typeof appState !== 'undefined' && appState.settings) {
+        const isDark = document.documentElement.classList.contains('dark');
+        const changed = appState.settings.lastViewportMode !== valid || appState.settings.lastDarkMode !== isDark;
+        appState.settings.lastViewportMode = valid;
+        appState.settings.lastDarkMode = isDark;
+        if (changed) {
+          saveDatabase('settings');
+          syncDisplayPrefsDirectlyToCloud();
+        }
+      }
+    }
+
+    function applySavedDisplayPreferencesFromState(settingsObj) {
+      if (!settingsObj) return;
+      if (settingsObj.fontFamily) applyCustomFont(settingsObj.fontFamily);
+      if (settingsObj.colorTheme) applyBrandPalette(settingsObj.colorTheme);
+      if (typeof settingsObj.lastDarkMode === 'boolean') {
+        const isDark = settingsObj.lastDarkMode;
+        document.documentElement.classList.toggle('dark', isDark);
+        localStorage.setItem('p002_dark_mode', isDark ? '1' : '0');
+        document.querySelectorAll('.dark-mode-icon').forEach(ic => {
+          ic.className = isDark ? 'ph-bold ph-sun text-base dark-mode-icon' : 'ph-bold ph-moon text-base dark-mode-icon';
+        });
+      }
+      if (settingsObj.lastViewportMode === 'mobile' || settingsObj.lastViewportMode === 'desktop') {
+        setViewportMode(settingsObj.lastViewportMode, false);
+      }
+    }
+
+    async function syncDisplayPrefsDirectlyToCloud() {
+      if (!cloudConfig || !cloudConfig.url || cloudConfig.mode === 'local') return;
+      const baseAppPath = `${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}`;
+      const isDark = document.documentElement.classList.contains('dark');
+      const vp = appState.settings.lastViewportMode || localStorage.getItem(STORAGE_VIEWPORT_MODE) || 'desktop';
+      appState.settings.lastViewportMode = vp;
+      appState.settings.lastDarkMode = isDark;
+      try {
+        await fetch(`${baseAppPath}/state/settings.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lastViewportMode: vp,
+            lastDarkMode: isDark,
+            fontFamily: appState.settings.fontFamily || 'Plus Jakarta Sans',
+            colorTheme: appState.settings.colorTheme || 'teal',
+            cloudNumericPass: appState.settings.cloudNumericPass || cloudConfig.cloudNumericPass || ''
+          })
+        });
+      } catch (e) {}
     }
 
     function initViewportMode() {
-      const saved = localStorage.getItem(STORAGE_VIEWPORT_MODE);
-      if (saved === 'mobile' || saved === 'desktop') setViewportMode(saved);
-      else setViewportMode(window.innerWidth < 768 ? 'mobile' : 'desktop');
+      const stateVp = (typeof appState !== 'undefined' && appState.settings) ? appState.settings.lastViewportMode : null;
+      const saved = stateVp || localStorage.getItem(STORAGE_VIEWPORT_MODE);
+      if (saved === 'mobile' || saved === 'desktop') setViewportMode(saved, false);
+      else setViewportMode(window.innerWidth < 768 ? 'mobile' : 'desktop', false);
     }
 
     /* =========================================================================
@@ -992,15 +1036,18 @@
 
     const DEFAULT_STATE = {
       settings: {
-        companyName: 'Project 002',
+        companyName: 'GreenMist_Inventory',
         tagline: 'Gudang & Kas Toko',
         address: 'Jl. Raya Gudang Logistik No. 02, Bantul, Yogyakarta',
         phone: '0812-0000-0002',
         logoUrl: 'https://placehold.co/120x120/0f766e/ffffff?text=P02',
         adminPin: '123456',
+        cloudNumericPass: '123456',
         fontFamily: 'Plus Jakarta Sans',
         colorTheme: 'teal',
-        promoEnabled: true
+        promoEnabled: true,
+        lastViewportMode: '',
+        lastDarkMode: false
       },
       users: [],
       categories: ['Sembako', 'Minuman', 'Makanan Ringan', 'ATK & Kantor', 'Kebersihan', 'Elektronik'],
@@ -1088,6 +1135,17 @@
         if (cfgRaw) cloudConfig = { ...cloudConfig, ...JSON.parse(cfgRaw) };
       } catch (e) {}
 
+      // Sinkronkan sandi pengamanan cloud permanen dari appState.settings
+      if (appState.settings.cloudNumericPass && /^\d{4,12}$/.test(String(appState.settings.cloudNumericPass))) {
+        cloudConfig.cloudNumericPass = String(appState.settings.cloudNumericPass);
+      } else if (cloudConfig.cloudNumericPass && /^\d{4,12}$/.test(String(cloudConfig.cloudNumericPass))) {
+        appState.settings.cloudNumericPass = String(cloudConfig.cloudNumericPass);
+      } else {
+        const fallbackPass = String(appState.settings.adminPin || '123456');
+        cloudConfig.cloudNumericPass = fallbackPass;
+        appState.settings.cloudNumericPass = fallbackPass;
+      }
+
       // Default tersembunyi di halaman awal sampai pengguna memasukkan kata sandi angka
       authCloudUnlockedInSession = false;
       cloudConfig.panelCollapsed = true;
@@ -1095,9 +1153,14 @@
       const params = new URLSearchParams(window.location.search);
       const urlParam = params.get('rtdb');
       const appIdParam = params.get('appId');
+      const cpassParam = params.get('cpass');
       if (urlParam) {
         cloudConfig.url = urlParam.trim().replace(/\/+$/, '');
         if (appIdParam) cloudConfig.namespace = appIdParam.trim();
+        if (cpassParam && /^\d{4,12}$/.test(cpassParam.trim())) {
+          cloudConfig.cloudNumericPass = cpassParam.trim();
+          appState.settings.cloudNumericPass = cpassParam.trim();
+        }
         if (cloudConfig.mode === 'local') cloudConfig.mode = 'saver';
         saveCloudConfigToStorage();
         addUrlToHistory(cloudConfig.url, cloudConfig.namespace, cloudConfig.mode);
@@ -1107,8 +1170,36 @@
       updateAuthPullSwitchUI();
       renderSavedUrlHistory();
       applyBrandingToUI();
-      applyCustomFont(appState.settings.fontFamily);
-      applyBrandPalette(appState.settings.colorTheme);
+      applySavedDisplayPreferencesFromState(appState.settings);
+
+      // Saat URL dibuka di HP Android / browser berbeda, otomatis tarik sandi cloud permanen & tampilan terakhir yang disimpan
+      if (cloudConfig.url && cloudConfig.mode !== 'local') {
+        autoSyncPermanentCloudSecurityAndView();
+      }
+    }
+
+    async function autoSyncPermanentCloudSecurityAndView() {
+      if (!cloudConfig.url || cloudConfig.mode === 'local') return;
+      const baseAppPath = `${cloudConfig.url}/apps/${encodeURIComponent(cloudConfig.namespace)}`;
+      try {
+        const res = await fetch(`${baseAppPath}/state/settings.json`);
+        if (!res.ok) return;
+        const remoteSettings = await res.json();
+        if (remoteSettings && typeof remoteSettings === 'object') {
+          appState.settings = { ...appState.settings, ...remoteSettings };
+          if (remoteSettings.cloudNumericPass && /^\d{4,12}$/.test(String(remoteSettings.cloudNumericPass))) {
+            cloudConfig.cloudNumericPass = String(remoteSettings.cloudNumericPass);
+          } else if (remoteSettings.adminPin && /^\d{4,12}$/.test(String(remoteSettings.adminPin))) {
+            cloudConfig.cloudNumericPass = String(remoteSettings.adminPin);
+            appState.settings.cloudNumericPass = String(remoteSettings.adminPin);
+          }
+          saveCloudConfigToStorage();
+          localStorage.setItem(DB_KEY, JSON.stringify(appState));
+          syncAuthCloudFormFromState();
+          applyBrandingToUI();
+          applySavedDisplayPreferencesFromState(appState.settings);
+        }
+      } catch (e) {}
     }
 
     function saveCloudConfigToStorage() {
@@ -1354,11 +1445,15 @@
             settings: { ...DEFAULT_STATE.settings, ...(data.settings || {}) }
           };
           normalizeAppStateArrays();
+          if (appState.settings.cloudNumericPass && /^\d{4,12}$/.test(String(appState.settings.cloudNumericPass))) {
+            cloudConfig.cloudNumericPass = String(appState.settings.cloudNumericPass);
+            saveCloudConfigToStorage();
+          }
           lastKnownRemoteRev = data._lastSyncRev || '';
           saveDatabase('all', true);
+          syncAuthCloudFormFromState();
           applyBrandingToUI();
-          applyCustomFont(appState.settings.fontFamily);
-          applyBrandPalette(appState.settings.colorTheme);
+          applySavedDisplayPreferencesFromState(appState.settings);
           renderRegisterPanelState();
           if (currentUser) renderCurrentTab();
           if (!silent) showToast('Data update berhasil ditarik dari Firebase!', 'success');
@@ -1392,14 +1487,16 @@
        E. KONTROL CLOUD HALAMAN AWAL (TERKUNCI SANDI ANGKA + SAKLAR TARIK DATA)
        ========================================================================= */
     function getEffectiveCloudNumericPassword() {
-      const customPass = (cloudConfig.cloudNumericPass || '').trim();
-      if (/^\d+$/.test(customPass) && customPass.length >= 4) return customPass;
+      const statePass = String(appState.settings.cloudNumericPass || '').trim();
+      if (/^\d{4,12}$/.test(statePass)) return statePass;
+      const customPass = String(cloudConfig.cloudNumericPass || '').trim();
+      if (/^\d{4,12}$/.test(customPass)) return customPass;
       return String(appState.settings.adminPin || '123456');
     }
 
     function hasCustomCloudNumericPassword() {
-      const customPass = (cloudConfig.cloudNumericPass || '').trim();
-      return /^\d+$/.test(customPass) && customPass.length >= 4;
+      const eff = getEffectiveCloudNumericPassword();
+      return /^\d{4,12}$/.test(eff);
     }
 
     function syncAuthCloudFormFromState() {
@@ -1415,8 +1512,6 @@
       const icoTog = document.getElementById('iconToggleAuthCloud');
       const subLock = document.getElementById('authCloudLockSubtitle');
       const statusHint = document.getElementById('authCloudPassStatusHint');
-      const setupBtnLbl = document.getElementById('btnSetupCloudPassLabel');
-      const lockDesc = document.getElementById('authCloudLockDesc');
 
       if (urlInp) urlInp.value = cloudConfig.url || '';
       if (nsInp) nsInp.value = cloudConfig.namespace || 'project_002_gudang_utama';
@@ -1432,20 +1527,13 @@
       if (lblTog) lblTog.textContent = isUnlocked ? 'Sembunyikan' : 'Buka Sandi';
       if (icoTog) icoTog.className = isUnlocked ? 'ph-bold ph-lock-simple text-rose-500' : 'ph-bold ph-lock-key text-brand-600';
       if (subLock) {
-        subLock.textContent = isUnlocked ? 'Terbuka • Konfigurasi Cloud Aktif' : 'Terkunci Sandi Angka';
+        subLock.textContent = isUnlocked ? 'Terbuka • Konfigurasi Cloud Aktif' : 'Terkunci Sandi Angka Permanen';
         subLock.className = isUnlocked ? 'text-[10px] font-bold text-emerald-600' : 'text-[10px] font-bold text-slate-400';
       }
 
-      const hasCustom = hasCustomCloudNumericPassword();
       if (statusHint) {
-        statusHint.textContent = hasCustom
-          ? `Sandi angka khusus aktif (${cloudConfig.cloudNumericPass.length} digit)`
-          : 'Menggunakan PIN angka default (atau buat sandi angka baru)';
+        statusHint.innerHTML = `<i class="ph-bold ph-lock-key text-brand-600"></i> Sandi pengamanan cloud permanen aktif`;
       }
-      if (setupBtnLbl) {
-        setupBtnLbl.textContent = hasCustom ? 'Ubah Sandi Angka' : 'Buat Sandi Angka';
-      }
-
 
       setAuthCloudMode(cloudConfig.mode || 'saver', false);
       updateCloudBatchIndicators();
@@ -1491,6 +1579,10 @@
     }
 
     function openSetupCloudNumericPassModal() {
+      if (!isCurrentUserAdmin()) {
+        showToast('Hanya Admin yang dapat mengubah sandi pengamanan cloud!', 'error');
+        return;
+      }
       const hasCustom = hasCustomCloudNumericPassword();
       openGlobalModal(hasCustom ? 'Ubah Kata Sandi Angka Firebase' : 'Buat Kata Sandi Angka Firebase', `
         <form onsubmit="saveCloudNumericPassword(event)" class="space-y-3 text-xs">
@@ -1522,12 +1614,13 @@
       `);
     }
 
-    function saveCloudNumericPassword(e) {
+    async function saveCloudNumericPassword(e) {
       e.preventDefault();
+      const currentPass = getEffectiveCloudNumericPassword();
       const hasCustom = hasCustomCloudNumericPassword();
       if (hasCustom) {
         const oldVal = (document.getElementById('oldCloudNumPass')?.value || '').trim();
-        if (oldVal !== cloudConfig.cloudNumericPass) {
+        if (oldVal !== currentPass) {
           showToast('Kata sandi angka lama tidak cocok!', 'error');
           return;
         }
@@ -1546,12 +1639,15 @@
       }
 
       cloudConfig.cloudNumericPass = newVal;
+      appState.settings.cloudNumericPass = newVal;
       authCloudUnlockedInSession = true;
       cloudConfig.panelCollapsed = false;
       saveCloudConfigToStorage();
+      saveDatabase('settings');
+      await syncDisplayPrefsDirectlyToCloud();
       closeGlobalModal();
       syncAuthCloudFormFromState();
-      showToast('Kata sandi angka berhasil disimpan & panel dibuka.', 'success');
+      showToast('Sandi cloud permanen diperbarui & tersinkron ke semua perangkat.', 'success');
     }
 
     /* --- FITUR 2: SAKLAR TARIK DATA FIREBASE UPDATE + PENGINGAT OTOMATIS --- */
@@ -1818,8 +1914,9 @@
     function copyShareConfigLink() {
       const url = (document.getElementById('authFirebaseUrl')?.value || cloudConfig.url || '').trim();
       const ns = (document.getElementById('authAppNamespace')?.value || cloudConfig.namespace || 'project_002_gudang_utama').trim();
+      const cpass = getEffectiveCloudNumericPassword();
       const base = window.location.origin + window.location.pathname;
-      const shareUrl = url ? `${base}?rtdb=${encodeURIComponent(url)}&appId=${encodeURIComponent(ns)}` : base;
+      const shareUrl = url ? `${base}?rtdb=${encodeURIComponent(url)}&appId=${encodeURIComponent(ns)}&cpass=${encodeURIComponent(cpass)}` : base;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).catch(() => {});
@@ -6911,6 +7008,7 @@
       appState.settings.colorTheme = themeId;
       applyBrandPalette(themeId);
       saveDatabase('settings');
+      syncDisplayPrefsDirectlyToCloud();
       renderCurrentTab();
     }
 
@@ -6918,21 +7016,23 @@
       appState.settings.fontFamily = fontName;
       applyCustomFont(fontName);
       saveDatabase('settings');
+      syncDisplayPrefsDirectlyToCloud();
       renderCurrentTab();
     }
 
-    function saveAppSettings(e) {
+    async function saveAppSettings(e) {
       e.preventDefault();
       if (currentUser.role !== 'Admin') { showToast('Hanya Admin!', 'error'); return; }
-      appState.settings.companyName = document.getElementById('setCompName').value.trim() || 'Project 002';
+      appState.settings.companyName = document.getElementById('setCompName').value.trim() || 'GreenMist_Inventory';
       appState.settings.tagline = document.getElementById('setTagline').value.trim();
       appState.settings.phone = document.getElementById('setPhone').value.trim();
       appState.settings.adminPin = document.getElementById('setAdminPin').value.trim() || '123456';
       appState.settings.logoUrl = document.getElementById('setLogoUrl').value.trim();
       appState.settings.address = document.getElementById('setAddress').value.trim();
       saveDatabase('settings');
+      await syncDisplayPrefsDirectlyToCloud();
       applyBrandingToUI();
-      showToast('Pengaturan disimpan.', 'success');
+      showToast('Pengaturan & tampilan disimpan permanen.', 'success');
     }
 
     /* =========================================================================
@@ -7029,8 +7129,9 @@
     }
 
     function openQrModal() {
+      const cpass = getEffectiveCloudNumericPassword();
       const shareUrl = cloudConfig.url
-        ? `${window.location.origin}${window.location.pathname}?rtdb=${encodeURIComponent(cloudConfig.url)}&appId=${encodeURIComponent(cloudConfig.namespace)}`
+        ? `${window.location.origin}${window.location.pathname}?rtdb=${encodeURIComponent(cloudConfig.url)}&appId=${encodeURIComponent(cloudConfig.namespace)}&cpass=${encodeURIComponent(cpass)}`
         : window.location.href;
       openGlobalModal('QR Link HP', `
         <div class="flex flex-col items-center text-center space-y-3 text-xs">
@@ -7088,6 +7189,11 @@
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('p002_dark_mode', isDark ? '1' : '0');
       document.querySelectorAll('.dark-mode-icon').forEach(ic => { ic.className = isDark ? 'ph-bold ph-sun text-base dark-mode-icon' : 'ph-bold ph-moon text-base dark-mode-icon'; });
+      if (typeof appState !== 'undefined' && appState.settings) {
+        appState.settings.lastDarkMode = isDark;
+        saveDatabase('settings');
+        syncDisplayPrefsDirectlyToCloud();
+      }
     }
 
     function formatRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
