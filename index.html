@@ -95,6 +95,21 @@
       position: relative;
       overflow-x: hidden;
     }
+    #mainWorkspace {
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)) !important;
+      transition: padding-bottom 0.25s ease;
+    }
+    body.dock-minimized #mainWorkspace {
+      padding-bottom: calc(2.25rem + env(safe-area-inset-bottom)) !important;
+    }
+    body.dock-minimized #bottom-dock-nav {
+      transform: translate(-50%, calc(100% + 24px)) !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #bottom-dock-nav {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
     @media (min-width: 640px) {
       body.view-mode-mobile #appShell {
         margin-top: 12px;
@@ -710,8 +725,18 @@
       <div id="tabContentArea"></div>
     </main>
 
+    <!-- TOMBOL FLOATING MUNCULKAN NAVIGASI SAAT DISEMBUNYIKAN -->
+    <button type="button" id="btnRestoreDockNav" onclick="toggleBottomDockVisibility(false)" title="Tampilkan Menu Navigasi" class="hidden fixed bottom-3 right-3 z-40 px-3.5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white shadow-xl border border-white/20 text-xs font-extrabold items-center gap-1.5 transition active:scale-95">
+      <i class="ph-bold ph-compass text-base"></i>
+      <span>Menu</span>
+    </button>
+
     <!-- BOTTOM DOCK NAVIGATION BAR -->
     <nav id="bottom-dock-nav" aria-label="Navigasi Utama Bawah" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[97%] max-w-4xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-700/80 shadow-2xl rounded-2xl px-1.5 py-1.5">
+      <button type="button" onclick="toggleBottomDockVisibility(true)" title="Sembunyikan Navigasi agar tidak menutupi konten" class="absolute -top-3.5 right-3 px-2.5 py-0.5 rounded-full bg-slate-800 dark:bg-slate-700 hover:bg-brand-600 text-white text-[10px] font-extrabold shadow-md border border-white/15 flex items-center gap-1 transition">
+        <i class="ph-bold ph-caret-down text-[10px]"></i>
+        <span>Sembunyikan</span>
+      </button>
       <div class="dock-grid-track grid grid-cols-8 gap-0.5 sm:gap-1 items-center">
         <button type="button" onclick="navigateTab('dashboard')" data-dock="dashboard" class="dock-nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl text-[10px] sm:text-[11px] font-bold transition">
           <i class="ph-bold ph-house text-lg sm:text-xl"></i>
@@ -1198,6 +1223,33 @@
 
       // Normalisasi semua item agar tidak pernah menghasilkan NaN pada stok, konversi, atau harga
       appState.items = (appState.items || []).map((itm, idx) => sanitizeItemRecord(itm, idx));
+
+      // Otomatis isi kerugian barang rusak/retur jika belum terisi (null/undefined atau 0 tanpa override manual)
+      appState.rejects = (appState.rejects || []).map(r => {
+        if (!r || typeof r !== 'object') return r;
+        const meta = findItemMetaByIdOrName(r.itemId, r.itemName);
+        const qtyPerPack = Math.max(1, safeNum(meta ? meta.qtyPerPack : r.qtyPerPack, 1));
+        const totalEquivPack = safeNum(r.qtyPack, 0) > 0
+          ? safeNum(r.qtyPack, 0)
+          : (safeNum(r.qtyPcs, 0) / qtyPerPack);
+        const totalPcs = r.qtyPcs !== undefined && r.qtyPcs !== null
+          ? safeNum(r.qtyPcs, 0)
+          : Math.round(totalEquivPack * qtyPerPack);
+        const act = r.actionType || 'POTONG_STOK';
+        const needsAutoLoss = r.lossValue === undefined || r.lossValue === null || Number.isNaN(Number(r.lossValue)) || (safeNum(r.lossValue, 0) === 0 && act !== 'MASUK_STOK_LAYAK' && !r.manualLossOverride && totalEquivPack > 0);
+        const computedLoss = needsAutoLoss
+          ? computeAutoRejectLoss(meta, totalEquivPack, act).lossMoney
+          : Math.max(0, safeNum(r.lossValue, 0));
+
+        return {
+          ...r,
+          qtyPerPack,
+          qtyPack: totalEquivPack,
+          qtyPcs: totalPcs,
+          actionType: act,
+          lossValue: computedLoss
+        };
+      });
     }
 
     function loadDatabase() {
@@ -4206,7 +4258,7 @@
                         <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(i.name)}</div>
                         <div class="text-[11px] text-slate-500">${escapeHtml(i.sku)} • Min ${safeNum(i.minStockPack, 5)} ${escapeHtml(i.packUnit)}</div>
                       </div>
-                      <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-mono font-extrabold">${safeNum(i.stockPack, 0)} ${escapeHtml(i.packUnit)}</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-mono font-extrabold">${formatStockPackWithPcs(i.stockPack, i)}</span>
                     </div>
                   `).join('')}
                 </div>
@@ -4315,26 +4367,33 @@
                     ${renderSortableTh('tblInventory', 2, 'Nama Barang & Varian', 'text', 'p-3')}
                     ${renderSortableTh('tblInventory', 3, 'Kategori', 'text', 'p-3')}
                     ${renderSortableTh('tblInventory', 4, 'Konversi', 'number', 'p-3')}
-                    ${renderSortableTh('tblInventory', 5, 'Stok Kemasan', 'number', 'p-3 text-right')}
-                    ${renderSortableTh('tblInventory', 6, 'Stok Eceran', 'number', 'p-3 text-right')}
-                    ${renderSortableTh('tblInventory', 7, 'Harga Beli', 'number', 'p-3 text-right')}
-                    ${renderSortableTh('tblInventory', 8, 'Harga Jual & Promo', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblInventory', 5, 'Stok (Kemasan & Sisa Pcs)', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblInventory', 6, 'Total Eceran (Pcs)', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblInventory', 7, 'Harga Beli / Kemasan', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblInventory', 8, 'Harga Jual / Kemasan', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblInventory', 9, 'Harga Jual / Satuan', 'number', 'p-3 text-right')}
                     <th class="p-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${filtered.length === 0 ? `<tr><td colspan="10" class="p-8 text-center text-slate-400">Tidak ada data barang</td></tr>` : filtered.map((item, rowIdx) => {
+                  ${filtered.length === 0 ? `<tr><td colspan="11" class="p-8 text-center text-slate-400">Tidak ada data barang</td></tr>` : filtered.map((item, rowIdx) => {
                     const cleanItem = sanitizeItemRecord(item, rowIdx);
                     const stockPack = safeNum(cleanItem.stockPack, 0);
                     const minStockPack = safeNum(cleanItem.minStockPack, 5);
                     const qtyPerPack = Math.max(1, safeNum(cleanItem.qtyPerPack, 1));
                     const buyPricePack = safeNum(cleanItem.buyPricePack, 0);
                     const sellPricePack = safeNum(cleanItem.sellPricePack, 0);
+                    const sellPriceInner = safeNum(cleanItem.sellPriceInner, 0);
+                    const buyPriceInner = qtyPerPack > 0 ? Math.round(buyPricePack / qtyPerPack) : 0;
                     const packUnit = escapeHtml(cleanItem.packUnit || 'Dus');
                     const innerUnit = escapeHtml(cleanItem.innerUnit || 'Pcs');
 
                     const isLow = stockPack <= minStockPack;
-                    const totalInner = stockPack * qtyPerPack;
+                    const stockBrk = getPackAndRemPcsBreakdown(stockPack, cleanItem);
+                    const totalInner = stockBrk.totalPcs;
+                    const stokKemasanSisaText = qtyPerPack > 1
+                      ? `${stockBrk.wholePacks.toLocaleString('id-ID')} ${packUnit} • Sisa ${stockBrk.remPcs.toLocaleString('id-ID')} ${innerUnit}`
+                      : `${stockBrk.wholePacks.toLocaleString('id-ID')} ${packUnit}`;
                     const itemCats = getItemCategoriesList(cleanItem);
                     const catJoinText = itemCats.join(', ');
                     const activePromo = getActivePromoForItem(cleanItem.id, false);
@@ -4360,12 +4419,18 @@
                           </div>
                         </td>
                         <td data-sort-val="${qtyPerPack}" class="p-3 whitespace-nowrap font-mono text-[11px]">1 ${packUnit} = ${qtyPerPack} ${innerUnit}</td>
-                        <td data-sort-val="${stockPack}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${isLow ? 'text-rose-600' : 'text-emerald-600'}">${stockPack.toLocaleString('id-ID')} ${packUnit}</td>
+                        <td data-sort-val="${totalInner}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${isLow ? 'text-rose-600' : 'text-emerald-600'}">${stokKemasanSisaText}</td>
                         <td data-sort-val="${totalInner}" class="p-3 text-right font-mono whitespace-nowrap">${totalInner.toLocaleString('id-ID')} ${innerUnit}</td>
-                        <td data-sort-val="${buyPricePack}" class="p-3 text-right font-mono whitespace-nowrap">${formatRp(buyPricePack)}</td>
+                        <td data-sort-val="${buyPricePack}" class="p-3 text-right font-mono whitespace-nowrap">
+                          <div class="font-semibold">${formatRp(buyPricePack)} <span class="text-[10px] font-sans text-slate-400">/ ${packUnit}</span></div>
+                          ${qtyPerPack > 1 ? `<div class="text-[10px] text-slate-500">${formatRp(buyPriceInner)} / ${innerUnit}</div>` : ''}
+                        </td>
                         <td data-sort-val="${sellPricePack}" class="p-3 text-right font-mono font-bold whitespace-nowrap">
-                          <div>${formatRp(sellPricePack)}</div>
+                          <div>${formatRp(sellPricePack)} <span class="text-[10px] font-sans font-normal text-slate-400">/ ${packUnit}</span></div>
                           ${promoBadgeHtml}
+                        </td>
+                        <td data-sort-val="${sellPriceInner}" class="p-3 text-right font-mono font-bold text-brand-700 dark:text-brand-400 whitespace-nowrap">
+                          <div>${formatRp(sellPriceInner)} <span class="text-[10px] font-sans font-normal text-slate-400">/ ${innerUnit}</span></div>
                         </td>
                         <td class="p-3 text-center whitespace-nowrap">
                           <button type="button" onclick="openPromoFormModal(null, '${cleanItem.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold mr-1">Promo</button>
@@ -4484,9 +4549,10 @@
             <div><label class="block font-bold mb-1">Jual / Kemasan</label><input type="number" id="itmSellPack" min="0" required value="${ex ? safeNum(ex.sellPricePack, 0) : 0}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div>
             <div><label class="block font-bold mb-1">Jual / Eceran</label><input type="number" id="itmSellInner" min="0" required value="${ex ? safeNum(ex.sellPriceInner, 0) : 0}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="block font-bold mb-1">Stok Awal (Kemasan)</label><input type="number" id="itmStock" step="any" min="0" required value="${ex ? safeNum(ex.stockPack, 0) : 0}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
-            <div><label class="block font-bold mb-1">Min. Stok (Kemasan)</label><input type="number" id="itmMin" min="0" required value="${ex ? safeNum(ex.minStockPack, 5) : 5}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block font-bold mb-1">Stok Kemasan Utuh</label><input type="number" id="itmStockWhole" step="1" min="0" required value="${ex ? getPackAndRemPcsBreakdown(ex.stockPack, ex).wholePacks : 0}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+            <div><label class="block font-bold mb-1">Sisa Eceran (Pcs)</label><input type="number" id="itmStockRemPcs" step="1" min="0" required value="${ex ? getPackAndRemPcsBreakdown(ex.stockPack, ex).remPcs : 0}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-amber-500/40 font-mono font-bold text-amber-700 dark:text-amber-300" /></div>
+            <div><label class="block font-bold mb-1">Min. Stok (Kemasan)</label><input type="number" id="itmMin" step="1" min="0" required value="${ex ? Math.round(safeNum(ex.minStockPack, 5)) : 5}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
@@ -4698,8 +4764,13 @@
         buyPricePack: Math.max(0, safeNum(document.getElementById('itmBuy').value, 0)),
         sellPricePack: Math.max(0, safeNum(document.getElementById('itmSellPack').value, 0)),
         sellPriceInner: Math.max(0, safeNum(document.getElementById('itmSellInner').value, 0)),
-        stockPack: safeNum(document.getElementById('itmStock').value, 0),
-        minStockPack: Math.max(0, safeNum(document.getElementById('itmMin').value, 5)),
+        stockPack: (() => {
+          const qPerPack = Math.max(1, safeNum(document.getElementById('itmQtyPerPack').value, 1));
+          const wholeP = Math.max(0, Math.round(safeNum(document.getElementById('itmStockWhole').value, 0)));
+          const remP = Math.max(0, Math.round(safeNum(document.getElementById('itmStockRemPcs').value, 0)));
+          return wholeP + (remP / qPerPack);
+        })(),
+        minStockPack: Math.max(0, Math.round(safeNum(document.getElementById('itmMin').value, 5))),
         updatedAt: new Date().toISOString()
       });
 
@@ -4746,10 +4817,14 @@
           Kemasan: c.packUnit,
           Isi_Per_Kemasan: c.qtyPerPack,
           Satuan_Eceran: c.innerUnit,
-          Stok_Kemasan: c.stockPack,
-          Total_Eceran: c.stockPack * c.qtyPerPack,
-          Harga_Beli: c.buyPricePack,
-          Harga_Jual: c.sellPricePack
+          Stok_Kemasan_Utuh: getPackAndRemPcsBreakdown(c.stockPack, c).wholePacks,
+          Sisa_Eceran_Pcs: getPackAndRemPcsBreakdown(c.stockPack, c).remPcs,
+          Ringkasan_Stok: c.qtyPerPack > 1 ? `${getPackAndRemPcsBreakdown(c.stockPack, c).wholePacks} ${c.packUnit} + ${getPackAndRemPcsBreakdown(c.stockPack, c).remPcs} ${c.innerUnit}` : `${getPackAndRemPcsBreakdown(c.stockPack, c).wholePacks} ${c.packUnit}`,
+          Total_Eceran: getPackAndRemPcsBreakdown(c.stockPack, c).totalPcs,
+          Harga_Beli_Per_Kemasan: c.buyPricePack,
+          Harga_Beli_Per_Satuan: c.qtyPerPack > 0 ? Math.round(c.buyPricePack / c.qtyPerPack) : 0,
+          Harga_Jual_Per_Kemasan: c.sellPricePack,
+          Harga_Jual_Per_Satuan: c.sellPriceInner
         };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
@@ -4790,7 +4865,7 @@
                 <label class="block font-bold mb-1">Pilih Barang *</label>
                 <input type="hidden" id="trxItemId" value="${defItem ? defItem.id : ''}" />
                 <button type="button" onclick="pickTrxItemPortal(this, '${trxType}')" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                  <span id="lblTrxItem" class="truncate">${defItem ? `${escapeHtml(defItem.name)} (Stok: ${safeNum(defItem.stockPack, 0)} ${escapeHtml(defItem.packUnit)})` : 'Kosong'}</span>
+                  <span id="lblTrxItem" class="truncate">${defItem ? `${escapeHtml(defItem.name)} (Stok: ${formatStockPackWithPcs(defItem.stockPack, defItem)})` : 'Kosong'}</span>
                   <i class="ph-bold ph-caret-down shrink-0"></i>
                 </button>
               </div>
@@ -4826,27 +4901,35 @@
                     ${renderNumberTh()}
                     ${renderSortableTh('tblTrx', 1, 'Tanggal', 'text', 'p-3')}
                     ${renderSortableTh('tblTrx', 2, 'Barang', 'text', 'p-3')}
-                    ${renderSortableTh('tblTrx', 3, 'Jumlah', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblTrx', 3, 'Jumlah (Kemasan & Pcs)', 'number', 'p-3 text-right')}
                     ${renderSortableTh('tblTrx', 4, 'Nilai Total', 'number', 'p-3 text-right')}
                     ${renderSortableTh('tblTrx', 5, 'Keterangan & Promo', 'text', 'p-3')}
                     ${renderSortableTh('tblTrx', 6, 'Petugas', 'text', 'p-3')}
+                    <th class="p-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${list.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada transaksi.</td></tr>` : list.map((t, rowIdx) => `
+                  ${list.length === 0 ? `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada transaksi.</td></tr>` : list.map((t, rowIdx) => {
+                    const meta = findItemMetaByIdOrName(t.itemId, t.itemName) || { packUnit: t.packUnit || 'Dus', innerUnit: 'Pcs', qtyPerPack: 1 };
+                    const qtyFormatted = formatStockPackWithPcs(t.qtyPack, meta);
+                    return `
                     <tr data-row-key="${escapeHtml(t.id)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
                       <td data-sort-val="${escapeHtml(t.date)} ${escapeHtml(t.time || '')}" class="p-3 font-mono whitespace-nowrap">${escapeHtml(t.date)} ${escapeHtml(t.time || '')}</td>
                       <td data-sort-val="${escapeHtml(t.itemName)}" class="p-3 font-bold">${escapeHtml(t.itemName)}</td>
-                      <td data-sort-val="${safeNum(t.qtyPack, 0)}" class="p-3 text-right font-mono font-extrabold ${isMasuk ? 'text-emerald-600' : 'text-amber-600'}">${isMasuk ? '+' : '-'}${safeNum(t.qtyPack, 0)} ${escapeHtml(t.packUnit)}</td>
-                      <td data-sort-val="${safeNum(t.totalAmount, 0)}" class="p-3 text-right font-mono">${safeNum(t.totalAmount, 0) === 0 ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">Rp 0</span>' : formatRp(safeNum(t.totalAmount, 0))}</td>
+                      <td data-sort-val="${safeNum(t.qtyPack, 0)}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-amber-600'}">${isMasuk ? '+' : '-'}${qtyFormatted}</td>
+                      <td data-sort-val="${safeNum(t.totalAmount, 0)}" class="p-3 text-right font-mono whitespace-nowrap">${safeNum(t.totalAmount, 0) === 0 ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-extrabold">Rp 0</span>' : formatRp(safeNum(t.totalAmount, 0))}</td>
                       <td class="p-3 text-slate-500">
                         <div>${escapeHtml(t.note || '-')}</div>
                         ${t.promoSummary ? `<div class="mt-0.5 inline-block px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold">${escapeHtml(t.promoSummary)}</div>` : ''}
                       </td>
-                      <td class="p-3">${escapeHtml(t.pic)}</td>
+                      <td class="p-3 whitespace-nowrap">${escapeHtml(t.pic)}</td>
+                      <td class="p-3 text-center whitespace-nowrap">
+                        <button type="button" onclick="openEditTransactionModal('${t.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+                        <button type="button" onclick="deleteTransactionRecord('${t.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+                      </td>
                     </tr>
-                  `).join('')}
+                  `;}).join('')}
                 </tbody>
               </table>
             </div>
@@ -4861,7 +4944,7 @@
         return {
           value: i.id,
           label: `${i.name}${prm ? ' [PROMO]' : ''}`,
-          sub: `Stok: ${safeNum(i.stockPack, 0)} ${i.packUnit} • Harga: ${formatRp(i.sellPricePack)}`
+          sub: `Stok: ${formatStockPackWithPcs(i.stockPack, i)} • Harga: ${formatRp(i.sellPricePack)}`
         };
       }), (c) => {
         document.getElementById('trxItemId').value = c.value;
@@ -5012,6 +5095,104 @@
       showToast('Barang keluar dicatat.', 'success');
     }
 
+    function openEditTransactionModal(trxId) {
+      const trx = (appState.transactions || []).find(t => t.id === trxId);
+      if (!trx) return;
+      const meta = findItemMetaByIdOrName(trx.itemId, trx.itemName) || { packUnit: trx.packUnit || 'Dus', innerUnit: 'Pcs', qtyPerPack: 1 };
+      openGlobalModal(`Edit Transaksi ${trx.type === 'MASUK' ? 'Barang Masuk' : 'Barang Keluar'}`, `
+        <form onsubmit="saveEditedTransaction(event, '${trx.id}')" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(trx.itemName)}</div>
+              <div class="text-[11px] text-slate-500">Kode: ${escapeHtml(trx.sku || '-')} • Konversi: 1 ${escapeHtml(meta.packUnit)} = ${meta.qtyPerPack} ${escapeHtml(meta.innerUnit)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${trx.type === 'MASUK' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'}">${trx.type}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Tanggal *</label>
+              <input type="date" id="edTrxDate" required value="${escapeHtml(trx.date)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Jumlah (${escapeHtml(trx.packUnit)}) *</label>
+              <input type="number" id="edTrxQty" step="any" min="0.01" required value="${safeNum(trx.qtyPack, 0)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Harga / ${escapeHtml(trx.packUnit)} (Rp)</label>
+              <input type="number" id="edTrxPrice" min="0" required value="${safeNum(trx.pricePerPack, 0)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Keterangan</label>
+            <input type="text" id="edTrxNote" value="${escapeHtml(trx.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <label class="inline-flex items-center gap-2 font-bold text-brand-700 dark:text-brand-400 cursor-pointer">
+            <input type="checkbox" id="edTrxSyncStock" checked class="rounded text-brand-600" />
+            <span>Sesuaikan stok master barang secara otomatis sesuai selisih jumlah</span>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-extrabold">Simpan Perubahan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedTransaction(e, trxId) {
+      e.preventDefault();
+      const trx = (appState.transactions || []).find(t => t.id === trxId);
+      if (!trx) return;
+      const oldQty = safeNum(trx.qtyPack, 0);
+      const newQty = Math.max(0.01, safeNum(document.getElementById('edTrxQty').value, oldQty));
+      const newPrice = Math.max(0, safeNum(document.getElementById('edTrxPrice').value, 0));
+      const syncStock = document.getElementById('edTrxSyncStock')?.checked !== false;
+
+      if (syncStock && newQty !== oldQty) {
+        const itm = appState.items.find(i => i.id === trx.itemId);
+        if (itm) {
+          const diffQty = newQty - oldQty;
+          if (trx.type === 'MASUK') {
+            itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) + diffQty);
+          } else {
+            itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) - diffQty);
+          }
+          itm.updatedAt = new Date().toISOString();
+          saveDatabase('items');
+        }
+      }
+
+      trx.date = document.getElementById('edTrxDate').value;
+      trx.qtyPack = newQty;
+      trx.pricePerPack = newPrice;
+      trx.totalAmount = Math.round(newQty * newPrice);
+      trx.note = document.getElementById('edTrxNote').value.trim();
+
+      saveDatabase('transactions');
+      closeGlobalModal();
+      renderCurrentTab();
+      showToast('Transaksi diperbarui.', 'success');
+    }
+
+    function deleteTransactionRecord(trxId) {
+      const trx = (appState.transactions || []).find(t => t.id === trxId);
+      if (!trx) return;
+      const itm = appState.items.find(i => i.id === trx.itemId);
+      if (itm) {
+        const q = safeNum(trx.qtyPack, 0);
+        if (trx.type === 'MASUK') {
+          itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) - q);
+        } else {
+          itm.stockPack = safeNum(itm.stockPack, 0) + q;
+        }
+        itm.updatedAt = new Date().toISOString();
+        saveDatabase('items');
+      }
+      appState.transactions = appState.transactions.filter(t => t.id !== trxId);
+      saveDatabase('transactions');
+      renderCurrentTab();
+      showToast('Transaksi dihapus & stok dikembalikan.', 'info');
+    }
+
     /* =========================================================================
        P. VIEW CHECKER HARIAN + OTOMATIS BARANG KELUAR (STOK AWAL - STOK AKHIR)
        ========================================================================= */
@@ -5107,9 +5288,12 @@
                         <td data-sort-val="${escapeHtml(cleanItem.sku)}" class="p-3 font-mono font-bold text-brand-700 dark:text-brand-500 whitespace-nowrap">${escapeHtml(cleanItem.sku)}</td>
                         <td data-sort-val="${escapeHtml(cleanItem.name)}" class="p-3 font-bold min-w-[160px]">${escapeHtml(cleanItem.name)}</td>
                         <td data-sort-val="${escapeHtml(catJoin)}" class="p-3 whitespace-nowrap">${escapeHtml(catJoin)}</td>
-                        <td data-sort-val="${initStock}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${initStock} ${escapeHtml(cleanItem.packUnit)}</td>
-                        <td data-sort-val="${safeNum(draftVal, 0)}" class="p-2 text-center"><input type="number" step="any" min="0" value="${draftVal}" oninput="onCheckerRowInput('${cleanItem.id}', ${initStock}, this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-brand-500/40 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500" /></td>
-                        <td id="chkDiff_${cleanItem.id}" data-sort-val="${outQty}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${outQty === 0 ? 'text-slate-400' : (outQty > 0 ? 'text-amber-600' : 'text-emerald-600')}">${outQty > 0 ? `${outQty}` : (outQty < 0 ? `+${Math.abs(outQty)} (Lebih)` : '0')}</td>
+                        <td data-sort-val="${initStock}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${formatStockPackWithPcs(initStock, cleanItem)}</td>
+                        <td data-sort-val="${safeNum(draftVal, 0)}" class="p-2 text-center">
+                          <input type="number" step="any" min="0" value="${draftVal}" oninput="onCheckerRowInput('${cleanItem.id}', ${initStock}, this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-brand-500/40 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                          <div id="chkFinalPcsHint_${cleanItem.id}" class="text-[10px] font-mono text-slate-500 mt-0.5">${formatStockPackWithPcs(draftVal, cleanItem)}</div>
+                        </td>
+                        <td id="chkDiff_${cleanItem.id}" data-sort-val="${outQty}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${outQty === 0 ? 'text-slate-400' : (outQty > 0 ? 'text-amber-600' : 'text-emerald-600')}">${outQty > 0 ? formatStockPackWithPcs(outQty, cleanItem) : (outQty < 0 ? `+${formatStockPackWithPcs(Math.abs(outQty), cleanItem)} (Lebih)` : '0')}</td>
                         <td class="p-2"><input type="text" value="${escapeHtml(checkerDraftNotes[cleanItem.id] || '')}" oninput="checkerDraftNotes['${cleanItem.id}']=this.value" placeholder="Catatan" class="w-36 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" /></td>
                       </tr>
                     `;
@@ -5191,12 +5375,15 @@
     function onCheckerRowInput(itemId, initStock, valStr) {
       const num = safeNum(valStr, 0);
       checkerDraftValues[itemId] = num;
+      const meta = findItemMetaByIdOrName(itemId);
+      const hintEl = document.getElementById(`chkFinalPcsHint_${itemId}`);
+      if (hintEl) hintEl.textContent = formatStockPackWithPcs(num, meta);
       // Operasi: Stok Awal dikurang Stok Akhir = Jumlah Barang Keluar
       const outQty = safeNum(initStock, 0) - num;
       const cell = document.getElementById(`chkDiff_${itemId}`);
       if (cell) {
         cell.setAttribute('data-sort-val', String(outQty));
-        cell.textContent = outQty > 0 ? `${outQty}` : (outQty < 0 ? `+${Math.abs(outQty)} (Lebih)` : '0');
+        cell.textContent = outQty > 0 ? formatStockPackWithPcs(outQty, meta) : (outQty < 0 ? `+${formatStockPackWithPcs(Math.abs(outQty), meta)} (Lebih)` : '0');
         cell.className = `p-3 text-right font-mono font-extrabold whitespace-nowrap ${outQty === 0 ? 'text-slate-400' : (outQty > 0 ? 'text-amber-600' : 'text-emerald-600')}`;
       }
       const valCell = cell?.previousElementSibling;
@@ -5367,9 +5554,9 @@
                         <td class="p-2.5 text-center font-mono font-bold text-slate-500 row-num-cell">${rIdx + 1}</td>
                         <td data-sort-val="${escapeHtml(r.sku)}" class="p-2.5 font-mono">${escapeHtml(r.sku)}</td>
                         <td data-sort-val="${escapeHtml(r.itemName)}" class="p-2.5 font-bold">${escapeHtml(r.itemName)}</td>
-                        <td data-sort-val="${safeNum(r.initialStockPack, 0)}" class="p-2.5 text-right font-mono">${safeNum(r.initialStockPack, 0)}</td>
-                        <td data-sort-val="${safeNum(r.finalStockPack, 0)}" class="p-2.5 text-right font-mono font-bold">${safeNum(r.finalStockPack, 0)}</td>
-                        <td data-sort-val="${outQty}" class="p-2.5 text-right font-mono font-bold ${outQty === 0 ? 'text-slate-400' : (outQty > 0 ? 'text-amber-600' : 'text-emerald-600')}">${outQty > 0 ? outQty : (outQty < 0 ? `+${Math.abs(outQty)}` : '0')}</td>
+                        <td data-sort-val="${safeNum(r.initialStockPack, 0)}" class="p-2.5 text-right font-mono">${formatStockPackWithPcs(r.initialStockPack, findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit, innerUnit: 'Pcs', qtyPerPack: 1 })}</td>
+                        <td data-sort-val="${safeNum(r.finalStockPack, 0)}" class="p-2.5 text-right font-mono font-bold">${formatStockPackWithPcs(r.finalStockPack, findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit, innerUnit: 'Pcs', qtyPerPack: 1 })}</td>
+                        <td data-sort-val="${outQty}" class="p-2.5 text-right font-mono font-bold ${outQty === 0 ? 'text-slate-400' : (outQty > 0 ? 'text-amber-600' : 'text-emerald-600')}">${outQty > 0 ? formatStockPackWithPcs(outQty, findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit, innerUnit: 'Pcs', qtyPerPack: 1 }) : (outQty < 0 ? `+${formatStockPackWithPcs(Math.abs(outQty), findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit, innerUnit: 'Pcs', qtyPerPack: 1 })}` : '0')}</td>
                         <td class="p-2.5 text-slate-500">${escapeHtml(r.note || '-')}</td>
                       </tr>
                     `;
@@ -5703,17 +5890,115 @@
     }
 
     /* =========================================================================
-       R. BARANG RUSAK & RETUR
+       R. BARANG RUSAK & RETUR (LENGKAP: KEMASAN + PCS, KERUGIAN UANG & FULL CRUD)
        ========================================================================= */
+    let rejLossManualEdited = false;
+    let edRejLossManualEdited = false;
+
+    function computeAutoRejectLoss(itm, totalEquivPack, actionType = 'POTONG_STOK') {
+      if (!itm || totalEquivPack <= 0) {
+        return { lossMoney: 0, unitCostPack: 0, basisLabel: 'Belum ada item' };
+      }
+      if (actionType === 'MASUK_STOK_LAYAK') {
+        return { lossMoney: 0, unitCostPack: 0, basisLabel: 'Masuk Stok Layak (Rp 0)' };
+      }
+      const qtyPerPack = Math.max(1, safeNum(itm.qtyPerPack, 1));
+      const buyPack = safeNum(itm.buyPricePack, 0);
+      const sellPack = safeNum(itm.sellPricePack, 0);
+      const sellInner = safeNum(itm.sellPriceInner, 0);
+
+      let unitCostPack = 0;
+      let basisLabel = 'Harga Modal';
+      if (buyPack > 0) {
+        unitCostPack = buyPack;
+        basisLabel = 'Harga Modal';
+      } else if (sellPack > 0) {
+        unitCostPack = sellPack;
+        basisLabel = 'Harga Jual Kemasan';
+      } else if (sellInner > 0) {
+        unitCostPack = sellInner * qtyPerPack;
+        basisLabel = 'Harga Jual Eceran';
+      } else {
+        basisLabel = 'Harga Rp 0';
+      }
+
+      const lossMoney = Math.round(totalEquivPack * unitCostPack);
+      return { lossMoney, unitCostPack, basisLabel };
+    }
+
     function renderRejectView() {
-      const defItem = appState.items[0];
+      const defItem = appState.items[0] ? sanitizeItemRecord(appState.items[0]) : null;
       const defCat = appState.reject_categories[0] || 'Kemasan Rusak / Penyok';
+      rejLossManualEdited = false;
+
+      // Pastikan catatan lama yang belum terisi kerugiannya otomatis terhitung
+      let hasBackfilled = false;
+      (appState.rejects || []).forEach(r => {
+        const meta = findItemMetaByIdOrName(r.itemId, r.itemName);
+        const qtyPerPack = Math.max(1, safeNum(meta ? meta.qtyPerPack : r.qtyPerPack, 1));
+        const totalEquivPack = safeNum(r.qtyPack, 0) > 0 ? safeNum(r.qtyPack, 0) : (safeNum(r.qtyPcs, 0) / qtyPerPack);
+        const act = r.actionType || 'POTONG_STOK';
+        if ((r.lossValue === undefined || r.lossValue === null || (safeNum(r.lossValue, 0) === 0 && act !== 'MASUK_STOK_LAYAK' && !r.manualLossOverride)) && meta && totalEquivPack > 0) {
+          const autoCalc = computeAutoRejectLoss(meta, totalEquivPack, act);
+          if (autoCalc.lossMoney > 0) {
+            r.lossValue = autoCalc.lossMoney;
+            hasBackfilled = true;
+          }
+        }
+      });
+      if (hasBackfilled) {
+        saveDatabase('rejects', true);
+      }
+
+      const initCalc = defItem ? computeAutoRejectLoss(defItem, 1, 'POTONG_STOK') : { lossMoney: 0, basisLabel: '-' };
+      const initPcs = defItem ? Math.max(1, safeNum(defItem.qtyPerPack, 1)) : 0;
+
+      let totalRejectWholePacks = 0;
+      let totalRejectRemPcs = 0;
+      let totalRejectPcs = 0;
+      (appState.rejects || []).forEach(r => {
+        const meta = findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit || 'Dus', innerUnit: r.innerUnit || 'Pcs', qtyPerPack: safeNum(r.qtyPerPack, 1) };
+        const equivPack = safeNum(r.qtyPack, 0) > 0 ? safeNum(r.qtyPack, 0) : (safeNum(r.qtyPcs, 0) / Math.max(1, safeNum(meta.qtyPerPack, 1)));
+        const brk = getPackAndRemPcsBreakdown(equivPack, meta);
+        totalRejectWholePacks += brk.wholePacks;
+        totalRejectRemPcs += brk.remPcs;
+        totalRejectPcs += brk.totalPcs;
+      });
+      const totalLossMoney = (appState.rejects || []).reduce((s, r) => s + safeNum(r.lossValue, 0), 0);
+
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div><h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Barang Rusak & Retur</h2></div>
-            <button type="button" onclick="navigateTab('categories')" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold">Kategori</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="recalculateAllRejectLosses()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5">
+                <i class="ph-bold ph-calculator"></i>
+                <span>Hitung Ulang Kerugian Otomatis</span>
+              </button>
+              <button type="button" onclick="navigateTab('categories')" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold">Kategori</button>
+            </div>
           </div>
+
+          <!-- RINGKASAN REJECT: KASUS, JUMLAH KEMASAN, TOTAL PCS & TOTAL KERUGIAN UANG -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mobile-force-grid-1">
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kasus Reject</span>
+              <div class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white font-mono">${(appState.rejects || []).length} <span class="text-xs font-semibold text-slate-400">Catatan</span></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Jumlah Kemasan Reject</span>
+              <div class="mt-1 text-2xl font-extrabold text-sky-600 font-mono">${totalRejectWholePacks.toLocaleString('id-ID')} <span class="text-xs font-semibold text-slate-400">Kemasan</span>${totalRejectRemPcs > 0 ? ` <span class="text-xs font-bold text-amber-600">+ ${totalRejectRemPcs.toLocaleString('id-ID')} Pcs</span>` : ''}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Barang Rusak (Pcs)</span>
+              <div class="mt-1 text-2xl font-extrabold text-amber-600 font-mono">${Math.round(totalRejectPcs).toLocaleString('id-ID')} <span class="text-xs font-semibold text-slate-400">Pcs</span></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">Total Kerugian Uang</span>
+              <div class="mt-1 text-2xl font-extrabold text-rose-600 font-mono">${formatRp(totalLossMoney)}</div>
+            </div>
+          </div>
+
           <form onsubmit="submitRejectRecord(event)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div><label class="block font-bold mb-1">Tanggal</label><input type="date" id="rejDate" required value="${getTodayIso()}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
@@ -5721,7 +6006,7 @@
                 <label class="block font-bold mb-1">Barang *</label>
                 <input type="hidden" id="rejItemId" value="${defItem ? defItem.id : ''}" />
                 <button type="button" onclick="pickRejectItemPortal(this)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                  <span id="lblRejItem" class="truncate">${defItem ? escapeHtml(defItem.name) : 'Kosong'}</span><i class="ph-bold ph-caret-down"></i>
+                  <span id="lblRejItem" class="truncate">${defItem ? `${escapeHtml(defItem.name)} (${formatStockPackWithPcs(defItem.stockPack, defItem)})` : 'Kosong'}</span><i class="ph-bold ph-caret-down shrink-0"></i>
                 </button>
               </div>
               <div>
@@ -5739,12 +6024,34 @@
                 </button>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <div><label class="block font-bold mb-1">Jumlah (Kemasan) *</label><input type="number" id="rejQty" step="any" min="0.01" required value="1" oninput="updateRejectCalcPreview()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
-              <div><label class="block font-bold mb-1">Catatan</label><input type="text" id="rejNote" placeholder="Catatan" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
-              <div class="flex items-center justify-between gap-2">
-                <div id="rejLossPreview" class="text-[11px] font-mono font-extrabold text-rose-600">Rp 0</div>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold">Simpan</button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block font-bold mb-1">Jumlah Kemasan (<span id="lblRejPackUnit">${defItem ? escapeHtml(defItem.packUnit) : 'Dus'}</span>)</label>
+                <input type="number" id="rejQtyPack" step="1" min="0" value="1" oninput="onRejectQtyInput('pack')" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Jumlah Eceran (<span id="lblRejInnerUnit">${defItem ? escapeHtml(defItem.innerUnit) : 'Pcs'}</span>)</label>
+                <input type="number" id="rejQtyPcs" step="1" min="0" value="0" oninput="onRejectQtyInput('pcs')" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-amber-500/40 font-mono font-extrabold text-amber-700 dark:text-amber-300" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="font-bold text-rose-700 dark:text-rose-300">Kerugian Uang (Rp) *</label>
+                  <button type="button" onclick="resetRejectLossAuto()" title="Isi ulang otomatis dari harga barang" class="text-[10px] font-extrabold text-brand-600 dark:text-brand-400 hover:underline">Auto</button>
+                </div>
+                <input type="number" id="rejLossInput" min="0" step="1" value="${initCalc.lossMoney}" oninput="onRejectLossManualInput()" class="w-full px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/40 font-mono font-extrabold text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Catatan</label>
+                <input type="text" id="rejNote" placeholder="Catatan kerusakan / retur..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                <div class="min-w-0">
+                  <div id="rejTotalPcsPreview" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 truncate">Total: ${initPcs.toLocaleString('id-ID')} ${defItem ? escapeHtml(defItem.innerUnit || 'Pcs') : 'Pcs'}</div>
+                  <div id="rejLossPreview" class="text-xs font-mono font-extrabold text-rose-600 truncate">Rugi: ${formatRp(initCalc.lossMoney)}</div>
+                  <div id="rejLossBasisInfo" class="text-[9px] text-slate-500 truncate">Otomatis • ${escapeHtml(initCalc.basisLabel)}</div>
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shrink-0">Simpan</button>
               </div>
             </div>
           </form>
@@ -5759,25 +6066,38 @@
                     ${renderSortableTh('tblReject', 1, 'Tanggal', 'text', 'p-3')}
                     ${renderSortableTh('tblReject', 2, 'Kategori', 'text', 'p-3')}
                     ${renderSortableTh('tblReject', 3, 'Barang', 'text', 'p-3')}
-                    ${renderSortableTh('tblReject', 4, 'Jumlah', 'number', 'p-3 text-right')}
-                    ${renderSortableTh('tblReject', 5, 'Estimasi Rugi', 'number', 'p-3 text-right')}
-                    ${renderSortableTh('tblReject', 6, 'Tindakan', 'text', 'p-3')}
+                    ${renderSortableTh('tblReject', 4, 'Jumlah Kemasan', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblReject', 5, 'Jumlah Pcs', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblReject', 6, 'Uang Kerugian', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblReject', 7, 'Tindakan', 'text', 'p-3')}
                     <th class="p-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${appState.rejects.length === 0 ? `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada data.</td></tr>` : appState.rejects.map((r, rowIdx) => `
+                  ${appState.rejects.length === 0 ? `<tr><td colspan="9" class="p-8 text-center text-slate-400">Belum ada data.</td></tr>` : appState.rejects.map((r, rowIdx) => {
+                    const meta = findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit || 'Dus', innerUnit: r.innerUnit || 'Pcs', qtyPerPack: safeNum(r.qtyPerPack, 1) };
+                    const equivPackRow = safeNum(r.qtyPack, 0) > 0 ? safeNum(r.qtyPack, 0) : (safeNum(r.qtyPcs, 0) / Math.max(1, safeNum(meta.qtyPerPack, 1)));
+                    const brkRow = getPackAndRemPcsBreakdown(equivPackRow, meta);
+                    const totalPcsRow = r.qtyPcs !== undefined ? Math.round(safeNum(r.qtyPcs, 0)) : brkRow.totalPcs;
+                    const kemasanDisplay = meta.qtyPerPack > 1
+                      ? `${brkRow.wholePacks.toLocaleString('id-ID')} ${escapeHtml(meta.packUnit)}${brkRow.remPcs > 0 ? ` + ${brkRow.remPcs.toLocaleString('id-ID')} ${escapeHtml(meta.innerUnit)}` : ''}`
+                      : `${brkRow.wholePacks.toLocaleString('id-ID')} ${escapeHtml(meta.packUnit)}`;
+                    return `
                     <tr data-row-key="${escapeHtml(r.id)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
-                      <td data-sort-val="${escapeHtml(r.date)}" class="p-3 font-mono">${escapeHtml(r.date)}</td>
+                      <td data-sort-val="${escapeHtml(r.date)}" class="p-3 font-mono whitespace-nowrap">${escapeHtml(r.date)}</td>
                       <td data-sort-val="${escapeHtml(r.category)}" class="p-3 font-bold text-rose-600">${escapeHtml(r.category)}</td>
-                      <td data-sort-val="${escapeHtml(r.itemName)}" class="p-3 font-bold">${escapeHtml(r.itemName)}</td>
-                      <td data-sort-val="${safeNum(r.qtyPack, 0)}" class="p-3 text-right font-mono font-bold">${safeNum(r.qtyPack, 0)} ${escapeHtml(r.packUnit)}</td>
-                      <td data-sort-val="${safeNum(r.lossValue, 0)}" class="p-3 text-right font-mono">${formatRp(safeNum(r.lossValue, 0))}</td>
-                      <td class="p-3 text-[11px]">${escapeHtml(r.actionLabel)}</td>
-                      <td class="p-3 text-center"><button type="button" onclick="deleteRejectRecord('${r.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 font-bold">Hapus</button></td>
+                      <td data-sort-val="${escapeHtml(r.itemName)}" class="p-3 font-bold">${escapeHtml(r.itemName)}${r.note ? `<div class="text-[10px] font-normal text-slate-400">${escapeHtml(r.note)}</div>` : ''}</td>
+                      <td data-sort-val="${brkRow.wholePacks}" class="p-3 text-right font-mono font-bold text-sky-700 dark:text-sky-400 whitespace-nowrap">${kemasanDisplay}</td>
+                      <td data-sort-val="${totalPcsRow}" class="p-3 text-right font-mono font-extrabold text-amber-600 whitespace-nowrap">${totalPcsRow.toLocaleString('id-ID')} ${escapeHtml(meta.innerUnit)}</td>
+                      <td data-sort-val="${safeNum(r.lossValue, 0)}" class="p-3 text-right font-mono font-extrabold text-rose-600 whitespace-nowrap">${formatRp(safeNum(r.lossValue, 0))}</td>
+                      <td class="p-3 text-[11px] whitespace-nowrap">${escapeHtml(r.actionLabel)}</td>
+                      <td class="p-3 text-center whitespace-nowrap">
+                        <button type="button" onclick="openEditRejectModal('${r.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+                        <button type="button" onclick="deleteRejectRecord('${r.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+                      </td>
                     </tr>
-                  `).join('')}
+                  `;}).join('')}
                 </tbody>
               </table>
             </div>
@@ -5787,9 +6107,26 @@
     }
 
     function pickRejectItemPortal(anchor) {
-      openPortalDropdown(anchor, appState.items.map(i => ({ value: i.id, label: i.name, sub: `Stok: ${safeNum(i.stockPack, 0)} ${i.packUnit}` })), (c) => {
+      openPortalDropdown(anchor, appState.items.map(i => {
+        const clean = sanitizeItemRecord(i);
+        const unitCost = clean.buyPricePack > 0 ? clean.buyPricePack : clean.sellPricePack;
+        const costTag = clean.buyPricePack > 0 ? 'Modal' : 'Jual';
+        return {
+          value: clean.id,
+          label: `${clean.name} (${formatStockPackWithPcs(clean.stockPack, clean)})`,
+          sub: `1 ${clean.packUnit} = ${clean.qtyPerPack} ${clean.innerUnit} • ${costTag}: ${formatRp(unitCost)}`
+        };
+      }), (c) => {
         document.getElementById('rejItemId').value = c.value;
         document.getElementById('lblRejItem').textContent = c.label;
+        const found = appState.items.find(i => i.id === c.value);
+        if (found) {
+          const pUnit = document.getElementById('lblRejPackUnit');
+          const iUnit = document.getElementById('lblRejInnerUnit');
+          if (pUnit) pUnit.textContent = found.packUnit || 'Dus';
+          if (iUnit) iUnit.textContent = found.innerUnit || 'Pcs';
+        }
+        rejLossManualEdited = false;
         updateRejectCalcPreview();
       });
     }
@@ -5807,24 +6144,82 @@
       ], (c) => {
         document.getElementById('rejActionVal').value = c.value;
         document.getElementById('lblRejAction').textContent = c.label;
+        rejLossManualEdited = false;
+        updateRejectCalcPreview();
       }, false);
     }
+    function onRejectQtyInput(source) {
+      updateRejectCalcPreview();
+    }
+    function onRejectLossManualInput() {
+      rejLossManualEdited = true;
+      const val = Math.max(0, safeNum(document.getElementById('rejLossInput')?.value, 0));
+      const lossEl = document.getElementById('rejLossPreview');
+      const basisEl = document.getElementById('rejLossBasisInfo');
+      if (lossEl) lossEl.textContent = `Rugi: ${formatRp(val)}`;
+      if (basisEl) basisEl.textContent = 'Input Manual (Klik Auto utk reset)';
+    }
+    function resetRejectLossAuto() {
+      rejLossManualEdited = false;
+      updateRejectCalcPreview();
+      showToast('Kerugian dihitung ulang otomatis.', 'info');
+    }
     function updateRejectCalcPreview() {
-      const itm = appState.items.find(i => i.id === document.getElementById('rejItemId')?.value);
-      const qty = safeNum(document.getElementById('rejQty')?.value, 0);
-      const el = document.getElementById('rejLossPreview');
-      if (el && itm) el.textContent = formatRp(qty * safeNum(itm.buyPricePack, 0));
+      const itmId = document.getElementById('rejItemId')?.value;
+      const rawItm = itmId ? appState.items.find(i => i.id === itmId) : appState.items[0];
+      const itm = rawItm ? sanitizeItemRecord(rawItm) : null;
+      const packQty = Math.max(0, safeNum(document.getElementById('rejQtyPack')?.value, 0));
+      const pcsExtra = Math.max(0, safeNum(document.getElementById('rejQtyPcs')?.value, 0));
+      const act = document.getElementById('rejActionVal')?.value || 'POTONG_STOK';
+      const lossEl = document.getElementById('rejLossPreview');
+      const pcsEl = document.getElementById('rejTotalPcsPreview');
+      const basisEl = document.getElementById('rejLossBasisInfo');
+      const lossInp = document.getElementById('rejLossInput');
+
+      if (itm) {
+        const qtyPerPack = Math.max(1, safeNum(itm.qtyPerPack, 1));
+        const totalEquivPack = packQty + (pcsExtra / qtyPerPack);
+        const totalPcs = Math.round(totalEquivPack * qtyPerPack);
+        const autoCalc = computeAutoRejectLoss(itm, totalEquivPack, act);
+
+        if (lossInp && !rejLossManualEdited) {
+          lossInp.value = String(autoCalc.lossMoney);
+        }
+        const activeLoss = lossInp ? Math.max(0, safeNum(lossInp.value, autoCalc.lossMoney)) : autoCalc.lossMoney;
+
+        if (pcsEl) pcsEl.textContent = `Total: ${totalPcs.toLocaleString('id-ID')} ${itm.innerUnit || 'Pcs'}`;
+        if (lossEl) lossEl.textContent = `Rugi: ${formatRp(activeLoss)}`;
+        if (basisEl) {
+          basisEl.textContent = rejLossManualEdited
+            ? 'Input Manual (Klik Auto utk reset)'
+            : `Otomatis • ${autoCalc.basisLabel}`;
+        }
+      }
     }
     function submitRejectRecord(e) {
       e.preventDefault();
-      const itm = appState.items.find(i => i.id === document.getElementById('rejItemId').value);
-      const qty = safeNum(document.getElementById('rejQty').value, 0);
+      const rawItm = appState.items.find(i => i.id === document.getElementById('rejItemId').value);
+      const itm = rawItm ? sanitizeItemRecord(rawItm) : null;
+      const packQty = Math.max(0, safeNum(document.getElementById('rejQtyPack').value, 0));
+      const pcsExtra = Math.max(0, safeNum(document.getElementById('rejQtyPcs').value, 0));
       const act = document.getElementById('rejActionVal').value;
-      if (!itm || qty <= 0) return;
+      if (!itm || (packQty <= 0 && pcsExtra <= 0)) {
+        showToast('Masukkan jumlah kemasan atau pcs!', 'error');
+        return;
+      }
 
-      if (act === 'MASUK_STOK_LAYAK') itm.stockPack = safeNum(itm.stockPack, 0) + qty;
-      else itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) - qty);
-      itm.updatedAt = new Date().toISOString();
+      const qtyPerPack = Math.max(1, safeNum(itm.qtyPerPack, 1));
+      const totalEquivPack = packQty + (pcsExtra / qtyPerPack);
+      const totalPcs = Math.round(totalEquivPack * qtyPerPack);
+      const autoCalc = computeAutoRejectLoss(itm, totalEquivPack, act);
+      const lossInp = document.getElementById('rejLossInput');
+      const lossValue = lossInp
+        ? Math.max(0, safeNum(lossInp.value, autoCalc.lossMoney))
+        : autoCalc.lossMoney;
+
+      if (act === 'MASUK_STOK_LAYAK') rawItm.stockPack = safeNum(rawItm.stockPack, 0) + totalEquivPack;
+      else rawItm.stockPack = Math.max(0, safeNum(rawItm.stockPack, 0) - totalEquivPack);
+      rawItm.updatedAt = new Date().toISOString();
 
       appState.rejects.unshift({
         id: `REJ-${Date.now().toString().slice(-5)}`,
@@ -5833,20 +6228,174 @@
         itemId: itm.id,
         itemName: itm.name,
         packUnit: itm.packUnit,
-        qtyPack: qty,
-        lossValue: act === 'MASUK_STOK_LAYAK' ? 0 : qty * safeNum(itm.buyPricePack, 0),
+        innerUnit: itm.innerUnit || 'Pcs',
+        qtyPerPack,
+        qtyPack: totalEquivPack,
+        qtyPcs: totalPcs,
+        lossValue,
+        manualLossOverride: Boolean(rejLossManualEdited && lossValue !== autoCalc.lossMoney),
+        actionType: act,
         actionLabel: act === 'MASUK_STOK_LAYAK' ? 'Retur Pelanggan (+Stok)' : (act === 'RETUR_SUPPLIER' ? 'Retur Supplier (-Stok)' : 'Potong Stok (-Stok)'),
         note: document.getElementById('rejNote').value.trim()
       });
+      rejLossManualEdited = false;
       saveDatabase('items');
       saveDatabase('rejects');
       renderCurrentTab();
-      showToast('Data rusak/retur dicatat.', 'success');
+      showToast('Data rusak/retur & kerugian dicatat otomatis.', 'success');
     }
+
+    function recalculateAllRejectLosses() {
+      let updatedCount = 0;
+      (appState.rejects || []).forEach(r => {
+        const meta = findItemMetaByIdOrName(r.itemId, r.itemName);
+        if (!meta) return;
+        const qtyPerPack = Math.max(1, safeNum(meta.qtyPerPack, 1));
+        const totalEquivPack = safeNum(r.qtyPack, 0) > 0
+          ? safeNum(r.qtyPack, 0)
+          : (safeNum(r.qtyPcs, 0) / qtyPerPack);
+        const autoCalc = computeAutoRejectLoss(meta, totalEquivPack, r.actionType || 'POTONG_STOK');
+        if (safeNum(r.lossValue, 0) !== autoCalc.lossMoney) {
+          r.lossValue = autoCalc.lossMoney;
+          r.manualLossOverride = false;
+          updatedCount++;
+        }
+      });
+      saveDatabase('rejects');
+      renderCurrentTab();
+      showToast(updatedCount > 0 ? `${updatedCount} catatan kerugian diperbarui otomatis.` : 'Semua kerugian sudah sesuai harga otomatis.', 'success');
+    }
+
+    function openEditRejectModal(rejId) {
+      const r = (appState.rejects || []).find(x => x.id === rejId);
+      if (!r) return;
+      edRejLossManualEdited = false;
+      const meta = findItemMetaByIdOrName(r.itemId, r.itemName) || { packUnit: r.packUnit || 'Dus', innerUnit: r.innerUnit || 'Pcs', qtyPerPack: safeNum(r.qtyPerPack, 1), buyPricePack: 0, sellPricePack: 0 };
+      const qtyPerPack = Math.max(1, safeNum(meta.qtyPerPack, 1));
+      const totalPcs = r.qtyPcs !== undefined ? safeNum(r.qtyPcs, 0) : getTotalPcsFromPack(r.qtyPack, meta);
+      const wholePacks = Math.floor(totalPcs / qtyPerPack);
+      const remPcs = totalPcs % qtyPerPack;
+      const actType = r.actionType || 'POTONG_STOK';
+      const initialLoss = safeNum(r.lossValue, 0) > 0
+        ? safeNum(r.lossValue, 0)
+        : computeAutoRejectLoss(meta, wholePacks + (remPcs / qtyPerPack), actType).lossMoney;
+
+      openGlobalModal('Edit Barang Rusak / Retur', `
+        <form onsubmit="saveEditedRejectRecord(event, '${r.id}')" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(r.itemName)}</div>
+              <div class="text-[11px] text-slate-500">1 ${escapeHtml(meta.packUnit)} = ${qtyPerPack} ${escapeHtml(meta.innerUnit)} • Modal: ${formatRp(meta.buyPricePack)}</div>
+            </div>
+            <button type="button" onclick="recalcEditRejectLoss(true)" class="px-2.5 py-1 rounded-lg bg-brand-600/15 text-brand-700 dark:text-brand-400 text-[11px] font-extrabold hover:bg-brand-600/25">Hitung Otomatis</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block font-bold mb-1">Tanggal *</label><input type="date" id="edRejDate" required value="${escapeHtml(r.date)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+            <div><label class="block font-bold mb-1">Kategori *</label><input type="text" id="edRejCat" required value="${escapeHtml(r.category)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" /></div>
+            <div>
+              <label class="block font-bold mb-1">Tindakan *</label>
+              <select id="edRejAction" onchange="edRejLossManualEdited=false; recalcEditRejectLoss(true);" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
+                <option value="POTONG_STOK" ${actType === 'POTONG_STOK' ? 'selected' : ''}>Potong Stok (-Stok)</option>
+                <option value="RETUR_SUPPLIER" ${actType === 'RETUR_SUPPLIER' ? 'selected' : ''}>Retur Supplier (-Stok)</option>
+                <option value="MASUK_STOK_LAYAK" ${actType === 'MASUK_STOK_LAYAK' ? 'selected' : ''}>Retur Pelanggan (+Stok)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block font-bold mb-1">Kemasan (${escapeHtml(meta.packUnit)})</label><input type="number" id="edRejPack" min="0" step="1" value="${wholePacks}" oninput="recalcEditRejectLoss(false)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+            <div><label class="block font-bold mb-1">Eceran (${escapeHtml(meta.innerUnit)})</label><input type="number" id="edRejPcs" min="0" step="1" value="${remPcs}" oninput="recalcEditRejectLoss(false)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+            <div><label class="block font-bold mb-1">Kerugian Uang (Rp)</label><input type="number" id="edRejLoss" min="0" step="1" value="${initialLoss}" oninput="edRejLossManualEdited=true" class="w-full px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/40 font-mono font-extrabold text-rose-600" /></div>
+          </div>
+          <input type="hidden" id="edRejItemId" value="${escapeHtml(r.itemId || '')}" />
+          <input type="hidden" id="edRejItemName" value="${escapeHtml(r.itemName || '')}" />
+          <div><label class="block font-bold mb-1">Catatan</label><input type="text" id="edRejNote" value="${escapeHtml(r.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-extrabold">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function recalcEditRejectLoss(forceAuto = false) {
+      if (edRejLossManualEdited && !forceAuto) return;
+      if (forceAuto) edRejLossManualEdited = false;
+      const itemId = document.getElementById('edRejItemId')?.value;
+      const itemName = document.getElementById('edRejItemName')?.value;
+      const meta = findItemMetaByIdOrName(itemId, itemName);
+      if (!meta) return;
+      const qtyPerPack = Math.max(1, safeNum(meta.qtyPerPack, 1));
+      const pWhole = Math.max(0, safeNum(document.getElementById('edRejPack')?.value, 0));
+      const pExtra = Math.max(0, safeNum(document.getElementById('edRejPcs')?.value, 0));
+      const actType = document.getElementById('edRejAction')?.value || 'POTONG_STOK';
+      const equivPack = pWhole + (pExtra / qtyPerPack);
+      const autoCalc = computeAutoRejectLoss(meta, equivPack, actType);
+      const lossInp = document.getElementById('edRejLoss');
+      if (lossInp) lossInp.value = String(autoCalc.lossMoney);
+    }
+
+    function saveEditedRejectRecord(e, rejId) {
+      e.preventDefault();
+      const r = (appState.rejects || []).find(x => x.id === rejId);
+      if (!r) return;
+      const meta = findItemMetaByIdOrName(r.itemId, r.itemName) || { qtyPerPack: safeNum(r.qtyPerPack, 1) };
+      const qtyPerPack = Math.max(1, safeNum(meta.qtyPerPack, 1));
+      const oldPack = safeNum(r.qtyPack, 0);
+      const oldAct = r.actionType || 'POTONG_STOK';
+
+      const newPackWhole = Math.max(0, safeNum(document.getElementById('edRejPack').value, 0));
+      const newPcsExtra = Math.max(0, safeNum(document.getElementById('edRejPcs').value, 0));
+      const newAct = document.getElementById('edRejAction')?.value || oldAct;
+      const newEquivPack = newPackWhole + (newPcsExtra / qtyPerPack);
+      const newTotalPcs = Math.round(newEquivPack * qtyPerPack);
+
+      const itm = appState.items.find(i => i.id === r.itemId);
+      if (itm && (newEquivPack !== oldPack || newAct !== oldAct)) {
+        // Kembalikan efek stok lama terlebih dahulu
+        if (oldAct === 'MASUK_STOK_LAYAK') itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) - oldPack);
+        else itm.stockPack = safeNum(itm.stockPack, 0) + oldPack;
+        // Terapkan efek stok baru
+        if (newAct === 'MASUK_STOK_LAYAK') itm.stockPack = safeNum(itm.stockPack, 0) + newEquivPack;
+        else itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) - newEquivPack);
+        itm.updatedAt = new Date().toISOString();
+        saveDatabase('items');
+      }
+
+      const autoCalc = computeAutoRejectLoss(meta, newEquivPack, newAct);
+      const finalLoss = Math.max(0, safeNum(document.getElementById('edRejLoss').value, autoCalc.lossMoney));
+
+      r.date = document.getElementById('edRejDate').value;
+      r.category = document.getElementById('edRejCat').value.trim();
+      r.actionType = newAct;
+      r.actionLabel = newAct === 'MASUK_STOK_LAYAK' ? 'Retur Pelanggan (+Stok)' : (newAct === 'RETUR_SUPPLIER' ? 'Retur Supplier (-Stok)' : 'Potong Stok (-Stok)');
+      r.qtyPack = newEquivPack;
+      r.qtyPcs = newTotalPcs;
+      r.lossValue = finalLoss;
+      r.manualLossOverride = Boolean(edRejLossManualEdited && finalLoss !== autoCalc.lossMoney);
+      r.note = document.getElementById('edRejNote').value.trim();
+
+      saveDatabase('rejects');
+      closeGlobalModal();
+      renderCurrentTab();
+      showToast('Data rusak/retur diperbarui.', 'success');
+    }
+
     function deleteRejectRecord(id) {
+      const r = (appState.rejects || []).find(x => x.id === id);
+      if (r) {
+        const itm = appState.items.find(i => i.id === r.itemId);
+        if (itm) {
+          const q = safeNum(r.qtyPack, 0);
+          if (r.actionType === 'MASUK_STOK_LAYAK') itm.stockPack = Math.max(0, safeNum(itm.stockPack, 0) - q);
+          else itm.stockPack = safeNum(itm.stockPack, 0) + q;
+          itm.updatedAt = new Date().toISOString();
+          saveDatabase('items');
+        }
+      }
       appState.rejects = appState.rejects.filter(r => r.id !== id);
       saveDatabase('rejects');
       renderCurrentTab();
+      showToast('Data dihapus & stok dikembalikan.', 'info');
     }
 
     /* =========================================================================
@@ -6005,9 +6554,12 @@
                         <td data-sort-val="${escapeHtml(c.sku)}" class="p-3 font-mono font-bold text-brand-700 dark:text-brand-500 whitespace-nowrap">${escapeHtml(c.sku)}</td>
                         <td data-sort-val="${escapeHtml(c.name)}" class="p-3 font-bold min-w-[160px]">${escapeHtml(c.name)}</td>
                         <td data-sort-val="${escapeHtml(catJoin)}" class="p-3 whitespace-nowrap">${escapeHtml(catJoin)}</td>
-                        <td data-sort-val="${sysStock}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${sysStock} ${escapeHtml(c.packUnit)}</td>
-                        <td data-sort-val="${safeNum(physStock, 0)}" class="p-2 text-center"><input type="number" step="any" min="0" value="${physStock}" oninput="onOpnameRowInput('${c.id}', ${sysStock}, this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-brand-500/40 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500" /></td>
-                        <td id="opnDiff_${c.id}" data-sort-val="${diff}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${diff === 0 ? 'text-slate-400' : (diff > 0 ? 'text-emerald-600' : 'text-rose-600')}">${diff > 0 ? `+${diff}` : diff}</td>
+                        <td data-sort-val="${sysStock}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${formatStockPackWithPcs(sysStock, c)}</td>
+                        <td data-sort-val="${safeNum(physStock, 0)}" class="p-2 text-center">
+                          <input type="number" step="any" min="0" value="${physStock}" oninput="onOpnameRowInput('${c.id}', ${sysStock}, this.value)" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-brand-500/40 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500" />
+                          <div id="opnPhysPcsHint_${c.id}" class="text-[10px] font-mono text-slate-500 mt-0.5">${formatStockPackWithPcs(physStock, c)}</div>
+                        </td>
+                        <td id="opnDiff_${c.id}" data-sort-val="${diff}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${diff === 0 ? 'text-slate-400' : (diff > 0 ? 'text-emerald-600' : 'text-rose-600')}">${diff > 0 ? `+${formatStockPackWithPcs(diff, c)}` : (diff < 0 ? formatStockPackWithPcs(diff, c) : '0')}</td>
                         <td class="p-2"><input type="text" value="${escapeHtml(opnameNoteMap[c.id] || '')}" oninput="opnameNoteMap['${c.id}']=this.value" placeholder="Catatan" class="w-36 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" /></td>
                       </tr>
                     `;
@@ -6030,20 +6582,28 @@
                     ${renderSortableTh('tblOpname', 4, 'Fisik', 'number', 'p-3 text-right')}
                     ${renderSortableTh('tblOpname', 5, 'Selisih', 'number', 'p-3 text-right')}
                     ${renderSortableTh('tblOpname', 6, 'Catatan', 'text', 'p-3')}
+                    <th class="p-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${appState.opnames.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada riwayat.</td></tr>` : appState.opnames.map((o, rowIdx) => `
+                  ${appState.opnames.length === 0 ? `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada riwayat.</td></tr>` : appState.opnames.map((o, rowIdx) => {
+                    const meta = findItemMetaByIdOrName(o.itemId, o.itemName);
+                    const diffVal = safeNum(o.diffPack, 0);
+                    return `
                     <tr data-row-key="${escapeHtml(o.id)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
-                      <td data-sort-val="${escapeHtml(o.date)}" class="p-3 font-mono">${escapeHtml(o.date)}</td>
+                      <td data-sort-val="${escapeHtml(o.date)}" class="p-3 font-mono whitespace-nowrap">${escapeHtml(o.date)}</td>
                       <td data-sort-val="${escapeHtml(o.itemName)}" class="p-3 font-bold">${escapeHtml(o.itemName)}</td>
-                      <td data-sort-val="${safeNum(o.systemPack, 0)}" class="p-3 text-right font-mono">${safeNum(o.systemPack, 0)}</td>
-                      <td data-sort-val="${safeNum(o.physicalPack, 0)}" class="p-3 text-right font-mono font-bold">${safeNum(o.physicalPack, 0)}</td>
-                      <td data-sort-val="${safeNum(o.diffPack, 0)}" class="p-3 text-right font-mono font-extrabold ${safeNum(o.diffPack, 0) === 0 ? 'text-slate-400' : (safeNum(o.diffPack, 0) > 0 ? 'text-emerald-600' : 'text-rose-600')}">${safeNum(o.diffPack, 0) > 0 ? `+${safeNum(o.diffPack, 0)}` : safeNum(o.diffPack, 0)}</td>
+                      <td data-sort-val="${safeNum(o.systemPack, 0)}" class="p-3 text-right font-mono whitespace-nowrap">${formatStockPackWithPcs(o.systemPack, meta)}</td>
+                      <td data-sort-val="${safeNum(o.physicalPack, 0)}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${formatStockPackWithPcs(o.physicalPack, meta)}</td>
+                      <td data-sort-val="${diffVal}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${diffVal === 0 ? 'text-slate-400' : (diffVal > 0 ? 'text-emerald-600' : 'text-rose-600')}">${diffVal > 0 ? `+${formatStockPackWithPcs(diffVal, meta)}` : (diffVal < 0 ? formatStockPackWithPcs(diffVal, meta) : '0')}</td>
                       <td class="p-3 text-slate-500">${escapeHtml(o.note || '-')}</td>
+                      <td class="p-3 text-center whitespace-nowrap">
+                        <button type="button" onclick="openEditOpnameModal('${o.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+                        <button type="button" onclick="deleteOpnameRecord('${o.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+                      </td>
                     </tr>
-                  `).join('')}
+                  `;}).join('')}
                 </tbody>
               </table>
             </div>
@@ -6055,15 +6615,66 @@
     function onOpnameRowInput(itemId, sysStock, valStr) {
       const num = safeNum(valStr, 0);
       opnameDraftMap[itemId] = num;
+      const meta = findItemMetaByIdOrName(itemId);
+      const hintEl = document.getElementById(`opnPhysPcsHint_${itemId}`);
+      if (hintEl) hintEl.textContent = formatStockPackWithPcs(num, meta);
       const diff = num - safeNum(sysStock, 0);
       const cell = document.getElementById(`opnDiff_${itemId}`);
       if (cell) {
         cell.setAttribute('data-sort-val', String(diff));
-        cell.textContent = diff > 0 ? `+${diff}` : String(diff);
+        cell.textContent = diff > 0 ? `+${formatStockPackWithPcs(diff, meta)}` : (diff < 0 ? formatStockPackWithPcs(diff, meta) : '0');
         cell.className = `p-3 text-right font-mono font-extrabold whitespace-nowrap ${diff === 0 ? 'text-slate-400' : (diff > 0 ? 'text-emerald-600' : 'text-rose-600')}`;
       }
       const valCell = cell?.previousElementSibling;
       if (valCell) valCell.setAttribute('data-sort-val', String(num));
+    }
+
+    function openEditOpnameModal(opnId) {
+      const o = (appState.opnames || []).find(x => x.id === opnId);
+      if (!o) return;
+      openGlobalModal('Edit Riwayat Stok Opname', `
+        <form onsubmit="saveEditedOpnameRecord(event, '${o.id}')" class="space-y-3 text-xs">
+          <div class="font-extrabold text-sm text-slate-900 dark:text-white">${escapeHtml(o.itemName)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-bold mb-1">Tanggal</label><input type="date" id="edOpnDate" value="${escapeHtml(o.date)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+            <div><label class="block font-bold mb-1">Stok Fisik (Kemasan)</label><input type="number" step="any" min="0" id="edOpnPhys" value="${safeNum(o.physicalPack, 0)}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" /></div>
+          </div>
+          <div><label class="block font-bold mb-1">Catatan</label><input type="text" id="edOpnNote" value="${escapeHtml(o.note || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeGlobalModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-extrabold">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedOpnameRecord(e, opnId) {
+      e.preventDefault();
+      const o = (appState.opnames || []).find(x => x.id === opnId);
+      if (!o) return;
+      const newPhys = safeNum(document.getElementById('edOpnPhys').value, 0);
+      o.date = document.getElementById('edOpnDate').value;
+      o.physicalPack = newPhys;
+      o.diffPack = newPhys - safeNum(o.systemPack, 0);
+      o.note = document.getElementById('edOpnNote').value.trim();
+
+      const itm = appState.items.find(i => i.id === o.itemId);
+      if (itm) {
+        itm.stockPack = newPhys;
+        itm.updatedAt = new Date().toISOString();
+        saveDatabase('items');
+      }
+      saveDatabase('opnames');
+      closeGlobalModal();
+      renderCurrentTab();
+      showToast('Riwayat opname diperbarui.', 'success');
+    }
+
+    function deleteOpnameRecord(opnId) {
+      appState.opnames = appState.opnames.filter(o => o.id !== opnId);
+      saveDatabase('opnames');
+      renderCurrentTab();
+      showToast('Riwayat opname dihapus.', 'info');
     }
 
     function saveBulkStockOpname() {
@@ -6101,7 +6712,13 @@
     function renderMutationsHistoryView() {
       return `
         <div class="space-y-4">
-          <div><h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Riwayat Mutasi</h2></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Riwayat Mutasi</h2></div>
+            <div class="flex gap-2">
+              <button type="button" onclick="navigateTab('stockin')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ Barang Masuk</button>
+              <button type="button" onclick="navigateTab('stockout')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">+ Barang Keluar</button>
+            </div>
+          </div>
           <div id="wrap_tblMutationsAll" class="table-workspace">
             ${renderTableToolbar('tblMutationsAll', `Semua Mutasi (${appState.transactions.length})`)}
             <div class="table-scroll-area">
@@ -6112,25 +6729,33 @@
                     ${renderSortableTh('tblMutationsAll', 1, 'Tanggal', 'text', 'p-3')}
                     ${renderSortableTh('tblMutationsAll', 2, 'Tipe', 'text', 'p-3')}
                     ${renderSortableTh('tblMutationsAll', 3, 'Barang', 'text', 'p-3')}
-                    ${renderSortableTh('tblMutationsAll', 4, 'Jumlah', 'number', 'p-3 text-right')}
+                    ${renderSortableTh('tblMutationsAll', 4, 'Jumlah (Kemasan & Pcs)', 'number', 'p-3 text-right')}
                     ${renderSortableTh('tblMutationsAll', 5, 'Nilai Total', 'number', 'p-3 text-right')}
                     ${renderSortableTh('tblMutationsAll', 6, 'Keterangan', 'text', 'p-3')}
                     ${renderSortableTh('tblMutationsAll', 7, 'Petugas', 'text', 'p-3')}
+                    <th class="p-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${appState.transactions.length === 0 ? `<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada mutasi.</td></tr>` : appState.transactions.map((t, rowIdx) => `
+                  ${appState.transactions.length === 0 ? `<tr><td colspan="9" class="p-8 text-center text-slate-400">Belum ada mutasi.</td></tr>` : appState.transactions.map((t, rowIdx) => {
+                    const meta = findItemMetaByIdOrName(t.itemId, t.itemName) || { packUnit: t.packUnit || 'Dus', innerUnit: 'Pcs', qtyPerPack: 1 };
+                    const qtyFormatted = formatStockPackWithPcs(t.qtyPack, meta);
+                    return `
                     <tr data-row-key="${escapeHtml(t.id)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
-                      <td data-sort-val="${escapeHtml(t.date)} ${escapeHtml(t.time || '')}" class="p-3 font-mono">${escapeHtml(t.date)} ${escapeHtml(t.time || '')}</td>
+                      <td data-sort-val="${escapeHtml(t.date)} ${escapeHtml(t.time || '')}" class="p-3 font-mono whitespace-nowrap">${escapeHtml(t.date)} ${escapeHtml(t.time || '')}</td>
                       <td data-sort-val="${t.type}" class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${t.type==='MASUK'?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300':'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">${t.type}</span></td>
                       <td data-sort-val="${escapeHtml(t.itemName)}" class="p-3 font-bold">${escapeHtml(t.itemName)}</td>
-                      <td data-sort-val="${safeNum(t.qtyPack, 0)}" class="p-3 text-right font-mono font-bold">${t.type==='MASUK'?'+':'-'}${safeNum(t.qtyPack, 0)} ${escapeHtml(t.packUnit)}</td>
-                      <td data-sort-val="${safeNum(t.totalAmount, 0)}" class="p-3 text-right font-mono">${formatRp(safeNum(t.totalAmount, 0))}</td>
+                      <td data-sort-val="${safeNum(t.qtyPack, 0)}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${t.type==='MASUK'?'+':'-'}${qtyFormatted}</td>
+                      <td data-sort-val="${safeNum(t.totalAmount, 0)}" class="p-3 text-right font-mono whitespace-nowrap">${formatRp(safeNum(t.totalAmount, 0))}</td>
                       <td class="p-3 text-slate-500">${escapeHtml(t.note || '-')} ${t.promoSummary ? `<span class="text-rose-600 font-bold">(${escapeHtml(t.promoSummary)})</span>` : ''}</td>
-                      <td class="p-3">${escapeHtml(t.pic)}</td>
+                      <td class="p-3 whitespace-nowrap">${escapeHtml(t.pic)}</td>
+                      <td class="p-3 text-center whitespace-nowrap">
+                        <button type="button" onclick="openEditTransactionModal('${t.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
+                        <button type="button" onclick="deleteTransactionRecord('${t.id}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>
+                      </td>
                     </tr>
-                  `).join('')}
+                  `;}).join('')}
                 </tbody>
               </table>
             </div>
@@ -6394,6 +7019,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   ${a.status === 'PENDING' && isAdmin ? `<button type="button" onclick="resolveApproval('${a.id}','APPROVED')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Setujui</button><button type="button" onclick="resolveApproval('${a.id}','REJECTED')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">Tolak</button>` : `<span class="px-2.5 py-1 rounded-full font-extrabold text-[11px] bg-slate-100 dark:bg-slate-800">${a.status}</span>`}
+                  ${isAdmin ? `<button type="button" onclick="deleteApprovalRecord('${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold">Hapus</button>` : ''}
                 </div>
               </div>
             `).join('')}
@@ -6447,6 +7073,14 @@
 
       renderCurrentTab();
       showToast(st === 'APPROVED' ? 'Disetujui.' : 'Ditolak.', 'success');
+    }
+
+    function deleteApprovalRecord(id) {
+      appState.approvals = (appState.approvals || []).filter(x => x.id !== id);
+      saveDatabase('approvals');
+      applyBrandingToUI();
+      renderCurrentTab();
+      showToast('Catatan persetujuan dihapus.', 'info');
     }
 
     function renderUsersView() {
@@ -6767,6 +7401,108 @@
       });
     }
 
+    function toggleBottomDockVisibility(minimize = null) {
+      const nextMin = typeof minimize === 'boolean' ? minimize : !document.body.classList.contains('dock-minimized');
+      document.body.classList.toggle('dock-minimized', nextMin);
+      localStorage.setItem('p002_dock_minimized', nextMin ? '1' : '0');
+      const restoreBtn = document.getElementById('btnRestoreDockNav');
+      if (restoreBtn) {
+        restoreBtn.classList.toggle('hidden', !nextMin);
+        restoreBtn.classList.toggle('flex', nextMin);
+      }
+    }
+
+    function initBottomDockVisibility() {
+      const savedMin = localStorage.getItem('p002_dock_minimized') === '1';
+      toggleBottomDockVisibility(savedMin);
+    }
+
+    /**
+     * Mengubah bilangan desimal kemasan menjadi format "X Kemasan + Y Satuan Eceran (Pcs)"
+     * Contoh: 2.5 Dus dengan isi 12 Pcs -> "2 Dus + 6 Pcs" (atau "6 Pcs" jika 0 Dus)
+     */
+    function formatStockPackWithPcs(stockPackVal, itemOrMeta = null, showZeroPack = false) {
+      const qtyPack = safeNum(stockPackVal, 0);
+      const isNegative = qtyPack < -0.00001;
+      const absPack = Math.abs(qtyPack);
+
+      const packUnit = (itemOrMeta && itemOrMeta.packUnit) ? String(itemOrMeta.packUnit) : 'Dus';
+      const innerUnit = (itemOrMeta && itemOrMeta.innerUnit) ? String(itemOrMeta.innerUnit) : 'Pcs';
+      const qtyPerPack = Math.max(1, safeNum(itemOrMeta && itemOrMeta.qtyPerPack, 1));
+
+      if (qtyPerPack <= 1) {
+        const rounded = Math.round(absPack);
+        const prefix = isNegative && rounded > 0 ? '-' : '';
+        return `${prefix}${rounded.toLocaleString('id-ID')} ${escapeHtml(packUnit)}`;
+      }
+
+      let wholePacks = Math.floor(absPack + 1e-9);
+      let remFraction = Math.max(0, absPack - wholePacks);
+      let remPcs = Math.round(remFraction * qtyPerPack);
+
+      if (remPcs >= qtyPerPack) {
+        wholePacks += Math.floor(remPcs / qtyPerPack);
+        remPcs = remPcs % qtyPerPack;
+      }
+
+      const sign = (isNegative && (wholePacks > 0 || remPcs > 0)) ? '-' : '';
+      if (wholePacks > 0 && remPcs > 0) {
+        return `${sign}${wholePacks.toLocaleString('id-ID')} ${escapeHtml(packUnit)} + ${remPcs.toLocaleString('id-ID')} ${escapeHtml(innerUnit)}`;
+      }
+      if (wholePacks > 0) {
+        return `${sign}${wholePacks.toLocaleString('id-ID')} ${escapeHtml(packUnit)}`;
+      }
+      if (remPcs > 0) {
+        return `${sign}${remPcs.toLocaleString('id-ID')} ${escapeHtml(innerUnit)}`;
+      }
+      return showZeroPack ? `0 ${escapeHtml(packUnit)} (0 ${escapeHtml(innerUnit)})` : `0 ${escapeHtml(packUnit)}`;
+    }
+
+    function getPackAndRemPcsBreakdown(stockPackVal, itemOrMeta = null) {
+      const qtyPack = safeNum(stockPackVal, 0);
+      const isNegative = qtyPack < -0.00001;
+      const absPack = Math.abs(qtyPack);
+      const packUnit = (itemOrMeta && itemOrMeta.packUnit) ? String(itemOrMeta.packUnit) : 'Dus';
+      const innerUnit = (itemOrMeta && itemOrMeta.innerUnit) ? String(itemOrMeta.innerUnit) : 'Pcs';
+      const qtyPerPack = Math.max(1, safeNum(itemOrMeta && itemOrMeta.qtyPerPack, 1));
+
+      if (qtyPerPack <= 1) {
+        const rounded = Math.round(absPack) * (isNegative ? -1 : 1);
+        return { wholePacks: rounded, remPcs: 0, totalPcs: rounded, packUnit, innerUnit, qtyPerPack };
+      }
+
+      let wholePacks = Math.floor(absPack + 1e-9);
+      let remFraction = Math.max(0, absPack - wholePacks);
+      let remPcs = Math.round(remFraction * qtyPerPack);
+
+      if (remPcs >= qtyPerPack) {
+        wholePacks += Math.floor(remPcs / qtyPerPack);
+        remPcs = remPcs % qtyPerPack;
+      }
+
+      const sign = isNegative ? -1 : 1;
+      const signedPacks = wholePacks * sign;
+      const signedRem = remPcs * sign;
+      const totalPcs = signedPacks * qtyPerPack + signedRem;
+      return { wholePacks: signedPacks, remPcs: signedRem, totalPcs, packUnit, innerUnit, qtyPerPack };
+    }
+
+    function getTotalPcsFromPack(stockPackVal, itemOrMeta = null) {
+      return getPackAndRemPcsBreakdown(stockPackVal, itemOrMeta).totalPcs;
+    }
+
+    function findItemMetaByIdOrName(itemId, itemName = '') {
+      if (itemId) {
+        const byId = (appState.items || []).find(i => i.id === itemId);
+        if (byId) return sanitizeItemRecord(byId);
+      }
+      if (itemName) {
+        const byName = (appState.items || []).find(i => i.name === itemName);
+        if (byName) return sanitizeItemRecord(byName);
+      }
+      return null;
+    }
+
     function getTodayIso() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -6778,6 +7514,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       initDarkMode();
       initViewportMode();
+      initBottomDockVisibility();
       loadDatabase();
       applyAuthTheme();
       updateAuthTimers();
