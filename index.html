@@ -306,6 +306,91 @@
       }
       @page { margin: 10mm; }
     }
+
+    /* === MODERN EXECUTIVE WAREHOUSE & INVENTORY UI OVERHAUL === */
+    body {
+      background-color: #f3f5f8;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.06), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.05), transparent 36%);
+    }
+    html.dark body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(99, 102, 241, 0.08), transparent 40%);
+    }
+
+    /* Desktop Left Sidebar Navigation (hidden in mobile viewport mode) */
+    #desktopSidebar {
+      width: 248px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+    }
+    body.sidebar-collapsed #desktopSidebar {
+      width: 78px;
+    }
+    body.sidebar-collapsed #desktopSidebar .sidebar-label,
+    body.sidebar-collapsed #desktopSidebar .sidebar-group-title,
+    body.sidebar-collapsed #desktopSidebar .sidebar-brand-text,
+    body.sidebar-collapsed #desktopSidebar .sidebar-promo-badge {
+      display: none !important;
+    }
+    body.sidebar-collapsed #desktopSidebar .sidebar-nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    body.view-mode-mobile #desktopSidebar {
+      display: none !important;
+    }
+
+    /* Hide bottom dock on wide desktop unless mobile mode is toggled */
+    @media (min-width: 1024px) {
+      body:not(.view-mode-mobile) #bottom-dock-nav {
+        display: none !important;
+      }
+      body:not(.view-mode-mobile) #btnRestoreDockNav {
+        display: none !important;
+      }
+      body:not(.view-mode-mobile) #mainWorkspace {
+        padding-bottom: 2.5rem !important;
+      }
+    }
+
+    /* Executive Card & KPI Polish */
+    .exec-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    html.dark .exec-card {
+      border-color: rgba(30, 41, 59, 0.9);
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.35);
+    }
+    .exec-card:hover {
+      box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Dark Executive Hero Card (Total Saldo / Valuasi) */
+    .exec-hero-dark {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 135%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.28);
+    }
+    html.dark .exec-hero-dark {
+      background: linear-gradient(135deg, #0b1120 0%, #132238 55%, #0f766e 130%);
+      border-color: rgba(45, 212, 191, 0.18);
+    }
+
+    /* Table Workspace Upgrade */
+    .table-workspace {
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04);
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-brand-500 selection:text-white">
@@ -661,76 +746,121 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 2. SHELL APLIKASI UTAMA (HEADER RINGKAS + BOTTOM DOCK NAVIGATION BAR)   -->
+  <!-- 2. SHELL APLIKASI UTAMA (EXECUTIVE SIDEBAR + TOPBAR + BOTTOM DOCK)    -->
   <!-- ===================================================================== -->
-  <div id="appShell" class="hidden min-h-dvh flex flex-col">
-    <header id="topHeaderBar" class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-5 py-2">
-      <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
-        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
-          <button type="button" onclick="toggleMobileDrawer()" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0">
-            <i class="ph-bold ph-squares-four text-base sm:text-lg"></i>
-          </button>
+  <div id="appShell" class="hidden min-h-dvh flex flex-row">
+    <!-- PERSISTENT DESKTOP SIDEBAR -->
+    <aside id="desktopSidebar" class="hidden lg:flex flex-col shrink-0 sticky top-0 h-dvh bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200/85 dark:border-slate-800 z-30 select-none">
+      <div class="p-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="sidebarCompanyLogo" src="https://placehold.co/80x80/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/80x80/0f766e/ffffff?text=P02'" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs" />
+          <div class="sidebar-brand-text min-w-0">
+            <div id="sidebarCompanyName" class="font-extrabold text-sm text-slate-900 dark:text-white truncate">GreenMist_Inventory</div>
+            <div class="text-[10px] font-bold text-brand-600 dark:text-brand-400 truncate">Warehouse & POS Pro</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleDesktopSidebarCollapse()" title="Ciutkan / Lebarkan Sidebar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+          <i id="sidebarCollapseIcon" class="ph-bold ph-sidebar-simple text-base"></i>
+        </button>
+      </div>
 
-          <img id="topCompanyLogo" src="https://placehold.co/80x80/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/80x80/0f766e/ffffff?text=P02'" alt="Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+      <!-- Quick Spotlight Trigger inside Sidebar -->
+      <div class="px-3 pt-3 pb-1 sidebar-brand-text">
+        <button type="button" onclick="openGlobalSpotlightSearch()" class="w-full px-3 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 hover:bg-brand-500/10 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-500 flex items-center justify-between transition">
+          <span class="flex items-center gap-2"><i class="ph-bold ph-magnifying-glass text-brand-600"></i><span>Cari / SKU...</span></span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[9px] font-mono">⌘K</kbd>
+        </button>
+      </div>
 
+      <div id="desktopSidebarNavList" class="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5"></div>
+
+      <div class="p-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+        <div class="sidebar-brand-text p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0" id="sidebarUserAvatar">AD</div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
-              <h1 id="topCompanyName" class="font-extrabold text-xs sm:text-base text-slate-900 dark:text-white truncate">GreenMist_Inventory</h1>
-              <button type="button" id="topSyncBadge" onclick="openQuickCloudPopover(this)" class="hidden xs:inline-flex top-hide-on-mobile px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0 items-center gap-1">
-                <span id="topSyncText">Hemat Cloud</span>
-                <i class="ph-bold ph-caret-down text-[9px]"></i>
+            <div id="sidebarUserName" class="text-xs font-extrabold text-slate-900 dark:text-white truncate">Administrator</div>
+            <div id="sidebarUserRole" class="text-[10px] text-slate-500 truncate">Admin Utama</div>
+          </div>
+        </div>
+        <button type="button" onclick="handleLogout()" class="sidebar-nav-item w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-2 transition">
+          <i class="ph-bold ph-sign-out text-base shrink-0"></i>
+          <span class="sidebar-label">Keluar Sesi</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE COLUMN -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header id="topHeaderBar" class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 py-2.5">
+        <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <button type="button" onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0">
+              <i class="ph-bold ph-list text-lg"></i>
+            </button>
+
+            <img id="topCompanyLogo" src="https://placehold.co/80x80/0f766e/ffffff?text=P02" onerror="this.src='https://placehold.co/80x80/0f766e/ffffff?text=P02'" alt="Logo" class="lg:hidden w-8 h-8 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <h1 id="topCompanyName" class="lg:hidden font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white truncate">GreenMist_Inventory</h1>
+                <span id="topActiveModuleTitle" class="hidden lg:inline-block font-extrabold text-base text-slate-900 dark:text-white tracking-tight">Dashboard Ringkasan</span>
+                <button type="button" id="topSyncBadge" onclick="openQuickCloudPopover(this)" class="hidden xs:inline-flex top-hide-on-mobile px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0 items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span id="topSyncText">Hemat Cloud</span>
+                  <i class="ph-bold ph-caret-down text-[9px]"></i>
+                </button>
+                <button type="button" id="btnFlashSyncTop" onclick="flushCloudBatchNow(false)" class="px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0 flex items-center gap-1 transition">
+                  <i class="ph-fill ph-lightning text-xs"></i>
+                  <span id="topBatchCountBadge">0</span>
+                  <span id="topPushRoleHint" class="hidden sm:inline">Push</span>
+                </button>
+              </div>
+              <p id="topUserSubtitle" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">Gudang & Kas Toko</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openGlobalSpotlightSearch()" title="Pencarian Cepat & Scan SKU (Ctrl+K)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-500/15 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+              <i class="ph-bold ph-magnifying-glass text-sm text-brand-600"></i>
+              <span class="hidden md:inline text-[11px] text-slate-500">Cari Barang / SKU</span>
+              <kbd class="hidden xl:inline px-1.5 py-0.2 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[9px] font-mono text-slate-400">Ctrl+K</kbd>
+            </button>
+
+            <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+              <button type="button" id="btnModeDesktop" onclick="setViewportMode('desktop')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
+                <i class="ph-bold ph-desktop text-sm"></i>
+                <span class="hidden md:inline desktop-only-label">Desktop</span>
               </button>
-              <button type="button" id="btnFlashSyncTop" onclick="flushCloudBatchNow(false)" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold shrink-0 flex items-center gap-0.5 transition">
-                <i class="ph-fill ph-lightning text-xs"></i>
-                <span id="topBatchCountBadge">0</span>
-                <span id="topPushRoleHint" class="hidden sm:inline ml-0.5">Push</span>
+              <button type="button" id="btnModeMobile" onclick="setViewportMode('mobile')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
+                <i class="ph-bold ph-device-mobile text-sm"></i>
+                <span class="hidden md:inline desktop-only-label">Mobile</span>
               </button>
             </div>
-            <p id="topUserSubtitle" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">Gudang & Kas Toko</p>
-          </div>
-        </div>
 
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <button type="button" onclick="openGlobalSpotlightSearch()" title="Pencarian Cepat & Scan SKU (Ctrl+K)" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-500/15 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-            <i class="ph-bold ph-magnifying-glass text-sm text-brand-600"></i>
-            <span class="hidden lg:inline text-[11px] text-slate-500">Cari / SKU</span>
-            <kbd class="hidden xl:inline px-1.5 py-0.2 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[9px] font-mono text-slate-400">Ctrl+K</kbd>
-          </button>
-          <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <button type="button" id="btnModeDesktop" onclick="setViewportMode('desktop')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
-              <i class="ph-bold ph-desktop text-sm"></i>
-              <span class="hidden md:inline desktop-only-label">Desktop</span>
+            <button type="button" onclick="navigateTab('approval')" class="relative p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <i class="ph-bold ph-bell text-base"></i>
+              <span id="pendingApprovalBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
             </button>
-            <button type="button" id="btnModeMobile" onclick="setViewportMode('mobile')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition">
-              <i class="ph-bold ph-device-mobile text-sm"></i>
-              <span class="hidden md:inline desktop-only-label">Mobile</span>
+
+            <button type="button" onclick="openQrModal()" class="hidden sm:inline-flex top-hide-on-mobile p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <i class="ph-bold ph-qr-code text-base"></i>
+            </button>
+
+            <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <i id="topDarkIcon" class="ph-bold ph-moon text-base dark-mode-icon"></i>
+            </button>
+
+            <button type="button" onclick="handleLogout()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition flex items-center gap-1">
+              <i class="ph-bold ph-sign-out text-sm"></i>
             </button>
           </div>
-
-          <button type="button" onclick="navigateTab('approval')" class="relative p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-            <i class="ph-bold ph-bell text-sm sm:text-base"></i>
-            <span id="pendingApprovalBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
-          </button>
-
-          <button type="button" onclick="openQrModal()" class="hidden sm:inline-flex top-hide-on-mobile p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-            <i class="ph-bold ph-qr-code text-base"></i>
-          </button>
-
-          <button type="button" onclick="toggleDarkMode()" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
-            <i id="topDarkIcon" class="ph-bold ph-moon text-sm sm:text-base dark-mode-icon"></i>
-          </button>
-
-          <button type="button" onclick="handleLogout()" class="px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] sm:text-xs font-bold transition flex items-center gap-1">
-            <i class="ph-bold ph-sign-out text-sm sm:hidden"></i>
-            <span class="hidden sm:inline desktop-only-label">Keluar</span>
-          </button>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <main id="mainWorkspace" class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-28">
-      <div id="tabContentArea"></div>
-    </main>
+      <main id="mainWorkspace" class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-28">
+        <div id="tabContentArea"></div>
+      </main>
+    </div>
 
     <!-- TOMBOL FLOATING MUNCULKAN NAVIGASI SAAT DISEMBUNYIKAN -->
     <button type="button" id="btnRestoreDockNav" onclick="toggleBottomDockVisibility(false)" title="Tampilkan Menu Navigasi" class="hidden fixed bottom-3 right-3 z-40 px-3.5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white shadow-xl border border-white/20 text-xs font-extrabold items-center gap-1.5 transition active:scale-95">
@@ -2406,19 +2536,25 @@
       const fallback = `https://placehold.co/120x120/0f766e/ffffff?text=${encodeURIComponent((s.companyName || 'P02').slice(0, 3).toUpperCase())}`;
       const src = s.logoUrl || fallback;
 
-      ['authCompanyLogo', 'topCompanyLogo'].forEach(id => {
+      ['authCompanyLogo', 'topCompanyLogo', 'sidebarCompanyLogo'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.src = src; el.onerror = () => { el.src = fallback; }; }
       });
 
-      const elMap = { authHeaderTitle: s.companyName, authCompanyName: s.companyName, authCompanyTagline: s.tagline, topCompanyName: s.companyName };
+      const elMap = { authHeaderTitle: s.companyName, authCompanyName: s.companyName, authCompanyTagline: s.tagline, topCompanyName: s.companyName, sidebarCompanyName: s.companyName };
       Object.entries(elMap).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = val; });
 
       if (currentUser) {
         const topSub = document.getElementById('topUserSubtitle');
         const drRole = document.getElementById('drawerUserRole');
+        const sbName = document.getElementById('sidebarUserName');
+        const sbRole = document.getElementById('sidebarUserRole');
+        const sbAv = document.getElementById('sidebarUserAvatar');
         if (topSub) topSub.textContent = `${currentUser.fullName} • ${currentUser.role}`;
         if (drRole) drRole.textContent = `${currentUser.fullName} (${currentUser.role})`;
+        if (sbName) sbName.textContent = currentUser.fullName;
+        if (sbRole) sbRole.textContent = currentUser.role;
+        if (sbAv) sbAv.textContent = (currentUser.fullName || 'AD').slice(0, 2).toUpperCase();
       }
 
       const pending = (appState.approvals || []).filter(a => a.status === 'PENDING').length;
@@ -2451,12 +2587,25 @@
       { id: 'settings', label: 'Pengaturan', icon: 'ph-palette', group: 'Sistem' }
     ];
 
+    function toggleDesktopSidebarCollapse() {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+
     function renderNavMenus() {
       const drawerList = document.getElementById('drawerNavList');
+      const desktopList = document.getElementById('desktopSidebarNavList');
       const globalPromoOn = isGlobalPromoEnabled();
+      const activePromoCnt = getActivePromosList().length;
+      const pendingApprCnt = (appState.approvals || []).filter(a => a.status === 'PENDING').length;
+
+      const activeMod = ALL_MODULES.find(m => m.id === activeTab);
+      const topModTitle = document.getElementById('topActiveModuleTitle');
+      if (topModTitle && activeMod) {
+        topModTitle.textContent = activeMod.label;
+      }
+
       if (drawerList) {
         let lastGroup = '';
-        const activePromoCnt = getActivePromosList().length;
         drawerList.innerHTML = ALL_MODULES.map(item => {
           const isAct = activeTab === item.id;
           const groupHeader = item.group !== lastGroup
@@ -2465,12 +2614,34 @@
           lastGroup = item.group;
           const badgeHtml = item.id === 'promo'
             ? `<span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isAct ? 'bg-white/20 text-white' : (globalPromoOn ? 'bg-rose-500/15 text-rose-600' : 'bg-slate-200 dark:bg-slate-800 text-slate-500')}">${globalPromoOn ? `${activePromoCnt}` : 'OFF'}</span>`
-            : '';
+            : (item.id === 'approval' && pendingApprCnt > 0 ? `<span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">${pendingApprCnt}</span>` : '');
           return `
             ${groupHeader}
             <button type="button" onclick="navigateTab('${item.id}'); toggleMobileDrawer(false);" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition ${isAct ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}">
               <i class="ph-bold ${item.icon} text-base"></i>
               <span>${item.label}</span>
+              ${badgeHtml}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (desktopList) {
+        let lastGroup = '';
+        desktopList.innerHTML = ALL_MODULES.map(item => {
+          const isAct = activeTab === item.id;
+          const groupHeader = item.group !== lastGroup
+            ? `<div class="sidebar-group-title pt-3 pb-1 px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${item.group}</div>`
+            : '';
+          lastGroup = item.group;
+          const badgeHtml = item.id === 'promo'
+            ? `<span class="sidebar-promo-badge ml-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isAct ? 'bg-white/20 text-white' : (globalPromoOn ? 'bg-rose-500/15 text-rose-600' : 'bg-slate-200 dark:bg-slate-800 text-slate-500')}">${globalPromoOn ? `${activePromoCnt}` : 'OFF'}</span>`
+            : (item.id === 'approval' && pendingApprCnt > 0 ? `<span class="sidebar-promo-badge ml-auto px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white">${pendingApprCnt}</span>` : '');
+          return `
+            ${groupHeader}
+            <button type="button" onclick="navigateTab('${item.id}')" title="${item.label}" class="sidebar-nav-item w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition ${isAct ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'}">
+              <i class="ph-bold ${item.icon} text-base shrink-0"></i>
+              <span class="sidebar-label truncate">${item.label}</span>
               ${badgeHtml}
             </button>
           `;
@@ -4235,128 +4406,214 @@
       const kasMasukHariIni = appState.cashLogs.filter(c => c.date === today && c.type === 'MASUK').reduce((s, c) => s + safeNum(c.amount, 0), 0);
       const kasKeluarHariIni = appState.cashLogs.filter(c => c.date === today && c.type === 'KELUAR').reduce((s, c) => s + safeNum(c.amount, 0), 0);
       const totalSaldoKas = appState.cashLogs.reduce((s, c) => s + (c.type === 'MASUK' ? safeNum(c.amount, 0) : -safeNum(c.amount, 0)), 0);
+      const potensiLaba = Math.max(0, jualVal - modalVal);
+      const marginPct = modalVal > 0 ? ((potensiLaba / modalVal) * 100).toFixed(1) : '0.0';
 
       const globalPromoOn = isGlobalPromoEnabled();
       const activePromos = getActivePromosList();
+      const pendingPoCount = (appState.purchaseOrders || []).filter(p => p.status === 'PENDING').length;
 
       return `
         <div class="space-y-5">
+          <!-- EXECUTIVE HEADER BAR -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Dashboard</h2>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Ringkasan Operasional</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-400 text-[11px] font-extrabold">${today}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pantau valuasi gudang, arus kas toko, stok menipis, dan transaksi harian secara real-time.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="navigateTab('pos')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1"><i class="ph-bold ph-receipt"></i><span>Kasir / Nota</span></button>
-              <button type="button" onclick="openItemFormModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs">+ Barang</button>
-              <button type="button" onclick="navigateTab('suppliers')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs">PO Supplier</button>
-              <button type="button" onclick="navigateTab('promo')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs">Promo (${globalPromoOn ? activePromos.length : 'OFF'})</button>
-              <button type="button" onclick="navigateTab('checker')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:opacity-90 text-white text-xs font-bold">Checker</button>
+              <button type="button" onclick="navigateTab('pos')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition"><i class="ph-bold ph-receipt text-sm"></i><span>Kasir / Nota</span></button>
+              <button type="button" onclick="openItemFormModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition"><i class="ph-bold ph-plus-circle text-sm"></i><span>Tambah Barang</span></button>
+              <button type="button" onclick="navigateTab('suppliers')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition"><i class="ph-bold ph-truck text-sm text-sky-600"></i><span>PO Supplier</span></button>
+              <button type="button" onclick="navigateTab('promo')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 text-xs font-extrabold shadow-2xs flex items-center gap-1.5 transition"><i class="ph-bold ph-percent text-sm"></i><span>Promo (${globalPromoOn ? activePromos.length : 'OFF'})</span></button>
+              <button type="button" onclick="navigateTab('checker')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:opacity-90 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition"><i class="ph-bold ph-clipboard-text text-sm"></i><span>Checker</span></button>
             </div>
           </div>
 
           ${renderGlobalPromoSwitchBar(true)}
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mobile-force-grid-1">
-            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total SKU & Stok</span>
-              <div class="mt-1.5 text-2xl font-extrabold text-slate-900 dark:text-white">${totalSku} <span class="text-xs font-semibold text-slate-500">SKU</span></div>
-              <p class="mt-1 text-xs font-mono text-brand-600 dark:text-brand-500 font-bold">${totalPack.toLocaleString('id-ID')} Kms • ${totalPcs.toLocaleString('id-ID')} Pcs</p>
+          <!-- 4 KARTU METRIK UTAMA GAYA EXECUTIVE DASHBOARD -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mobile-force-grid-1">
+            <!-- KARTU 1 (DARK HERO CARD): SALDO KAS TOKO -->
+            <div onclick="navigateTab('cash')" class="cursor-pointer exec-hero-dark rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-white/75">Saldo Kas Toko</span>
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-teal-300">
+                  <i class="ph-bold ph-wallet text-lg"></i>
+                </div>
+              </div>
+              <div class="my-2.5">
+                <div class="text-2xl font-extrabold font-mono tracking-tight text-white">${formatRp(totalSaldoKas)}</div>
+                <div class="mt-1.5 flex items-center gap-2 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold">+${formatRp(kasMasukHariIni)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-400/20 text-rose-200 font-bold">-${formatRp(kasKeluarHariIni)}</span>
+                </div>
+              </div>
+              <div class="text-[10px] text-white/65 flex items-center justify-between pt-2 border-t border-white/10">
+                <span>Arus kas hari ini</span>
+                <span class="font-bold text-teal-300">Buka Kas →</span>
+              </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Valuasi Modal</span>
-              <div class="mt-1.5 text-xl font-extrabold font-mono text-slate-900 dark:text-white">${formatRp(modalVal)}</div>
-              <p class="mt-1 text-xs text-emerald-600 font-bold">Jual: ${formatRp(jualVal)}</p>
+            <!-- KARTU 2: TOTAL SKU & FISIK STOK -->
+            <div onclick="navigateTab('inventory')" class="cursor-pointer exec-card p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total SKU & Stok</span>
+                <div class="w-9 h-9 rounded-xl bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                  <i class="ph-bold ph-package text-lg"></i>
+                </div>
+              </div>
+              <div class="my-2.5">
+                <div class="text-2xl font-extrabold text-slate-900 dark:text-white">${totalSku} <span class="text-xs font-semibold text-slate-400">Item SKU</span></div>
+                <div class="mt-1.5 flex items-center gap-1.5 text-xs font-mono font-bold text-brand-600 dark:text-brand-400">
+                  <span>${totalPack.toLocaleString('id-ID')} Kemasan</span>
+                  <span class="text-slate-300">•</span>
+                  <span>${totalPcs.toLocaleString('id-ID')} Pcs</span>
+                </div>
+              </div>
+              <div class="text-[10px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                <span>${(appState.categories || []).length} Kategori aktif</span>
+                <span class="font-bold text-brand-600 dark:text-brand-400">Kelola Stok →</span>
+              </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo Kas Toko</span>
-              <div class="mt-1.5 text-xl font-extrabold font-mono text-brand-700 dark:text-brand-500">${formatRp(totalSaldoKas)}</div>
-              <p class="mt-1 text-[11px] text-slate-500">+${formatRp(kasMasukHariIni)} / -${formatRp(kasKeluarHariIni)}</p>
+            <!-- KARTU 3: VALUASI ASET GUDANG -->
+            <div onclick="navigateTab('bulkprice')" class="cursor-pointer exec-card p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Valuasi Modal Stok</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <i class="ph-bold ph-coins text-lg"></i>
+                </div>
+              </div>
+              <div class="my-2.5">
+                <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900 dark:text-white truncate">${formatRp(modalVal)}</div>
+                <div class="mt-1.5 flex items-center gap-1.5 text-xs">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">+${marginPct}%</span>
+                  <span class="text-slate-500 font-semibold truncate">Jual: ${formatRp(jualVal)}</span>
+                </div>
+              </div>
+              <div class="text-[10px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                <span>Potensi Laba: <b class="text-emerald-600">${formatRp(potensiLaba)}</b></span>
+                <span class="font-bold text-emerald-600">Harga →</span>
+              </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Stok Menipis</span>
-              <div class="mt-1.5 text-2xl font-extrabold ${lowItems.length > 0 ? 'text-rose-600' : 'text-emerald-600'}">${lowItems.length} <span class="text-xs font-semibold text-slate-500">Item</span></div>
-              <p class="mt-1 text-xs text-slate-500">${lowItems.length > 0 ? 'Restok' : 'Aman'}</p>
+            <!-- KARTU 4: PERINGATAN STOK MENIPIS -->
+            <div onclick="navigateTab('stockin')" class="cursor-pointer exec-card p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Stok Menipis</span>
+                <div class="w-9 h-9 rounded-xl ${lowItems.length > 0 ? 'bg-rose-500/15 text-rose-600' : 'bg-sky-500/15 text-sky-600'} flex items-center justify-center">
+                  <i class="ph-bold ${lowItems.length > 0 ? 'ph-warning-circle' : 'ph-check-circle'} text-lg"></i>
+                </div>
+              </div>
+              <div class="my-2.5">
+                <div class="text-2xl font-extrabold ${lowItems.length > 0 ? 'text-rose-600' : 'text-emerald-600'}">${lowItems.length} <span class="text-xs font-semibold text-slate-400">SKU Kritis</span></div>
+                <div class="mt-1.5 text-xs text-slate-500 font-semibold">
+                  ${lowItems.length > 0 ? 'Perlu segera restok dari supplier' : 'Seluruh stok di atas batas minimum'}
+                </div>
+              </div>
+              <div class="text-[10px] text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                <span>PO Pending: <b>${pendingPoCount}</b></span>
+                <span class="font-bold text-rose-600 dark:text-rose-400">Restok →</span>
+              </div>
             </div>
           </div>
 
-          <!-- RINGKASAN LABA & GRAFIK TREN 7 HARI -->
+          <!-- ROW 2: GRAFIK ARUS BARANG & KAS (8 KOLOM) + RINGKASAN AKUN & AKTIVITAS (4 KOLOM) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mobile-force-grid-1">
-            <div class="lg:col-span-8 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div class="flex items-center justify-between mb-2">
+            <div class="lg:col-span-8 exec-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
-                  <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Grafik Arus Barang & Kas (7 Hari Terakhir)</h3>
-                  <p class="text-[11px] text-slate-500">Perbandingan transaksi keluar, kas masuk, dan kas keluar harian</p>
+                  <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">Statistik Arus Barang & Kas (7 Hari)</h3>
+                  <p class="text-[11px] text-slate-500">Perbandingan omzet barang keluar, kas masuk, dan kas keluar harian</p>
                 </div>
-                <button type="button" onclick="navigateTab('analytics')" class="text-xs font-bold text-brand-600 hover:underline">Analitik Lengkap</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="navigateTab('mutations')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition">Log Mutasi</button>
+                  <button type="button" onclick="navigateTab('analytics')" class="px-3 py-1.5 rounded-xl bg-brand-500/15 text-brand-700 dark:text-brand-400 text-xs font-extrabold hover:bg-brand-500/25 transition">Analitik Lengkap</button>
+                </div>
               </div>
-              <div class="h-56 w-full relative">
+              <div class="h-60 w-full relative">
                 <canvas id="dashTrendChart"></canvas>
               </div>
             </div>
-            <div class="lg:col-span-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
+
+            <div class="lg:col-span-4 exec-card p-5 flex flex-col justify-between space-y-4">
               <div>
-                <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Estimasi Laba & Status PO</h3>
-                <p class="text-[11px] text-slate-500">Ringkasan margin kotor stok & order supplier</p>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">Ringkasan Gudang & Kasir</h3>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">AKTIF</span>
+                </div>
+                <p class="text-[11px] text-slate-500">Rekap cepat performa inventori & nota</p>
               </div>
-              <div class="space-y-2 text-xs">
-                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between">
-                  <span class="font-bold text-slate-700 dark:text-slate-200">Potensi Margin Stok</span>
-                  <b class="font-mono text-emerald-700 dark:text-emerald-300">${formatRp(Math.max(0, jualVal - modalVal))}</b>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                  <span class="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2"><i class="ph-bold ph-trend-up text-emerald-600"></i>Potensi Margin</span>
+                  <b class="font-mono text-emerald-700 dark:text-emerald-300">${formatRp(potensiLaba)}</b>
                 </div>
-                <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-between">
-                  <span class="font-bold text-slate-700 dark:text-slate-200">PO Supplier Aktif</span>
-                  <b class="font-mono text-sky-700 dark:text-sky-300">${(appState.purchaseOrders || []).filter(p => p.status === 'PENDING').length} PO</b>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                  <span class="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2"><i class="ph-bold ph-truck text-sky-600"></i>PO Supplier Pending</span>
+                  <b class="font-mono text-sky-700 dark:text-sky-300">${pendingPoCount} Order</b>
                 </div>
-                <div class="p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-between">
-                  <span class="font-bold text-slate-700 dark:text-slate-200">Total Nota Kasir</span>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                  <span class="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2"><i class="ph-bold ph-receipt text-brand-600"></i>Nota Penjualan</span>
                   <b class="font-mono text-brand-700 dark:text-brand-400">${(appState.invoices || []).length} Nota</b>
                 </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+                  <span class="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2"><i class="ph-bold ph-warning-octagon text-amber-600"></i>Barang Rusak/Retur</span>
+                  <b class="font-mono text-amber-700 dark:text-amber-300">${(appState.rejects || []).length} Catatan</b>
+                </div>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="navigateTab('pos')" class="py-2 px-3 rounded-xl bg-brand-600 text-white text-xs font-extrabold">+ Buat Nota</button>
-                <button type="button" onclick="navigateTab('suppliers')" class="py-2 px-3 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-extrabold">+ Buat PO</button>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="navigateTab('pos')" class="py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-xs transition">+ Buat Nota</button>
+                <button type="button" onclick="navigateTab('suppliers')" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white text-xs font-extrabold transition">+ Buat PO</button>
               </div>
             </div>
           </div>
 
+          <!-- ROW 3: PERINGATAN STOK MINIMUM & RIWAYAT MUTASI TERBARU -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mobile-force-grid-1">
-            <div class="lg:col-span-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="lg:col-span-6 exec-card p-5">
               <div class="flex items-center justify-between mb-3">
-                <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Peringatan Stok Minimum</h3>
-                <button type="button" onclick="navigateTab('stockin')" class="text-xs font-bold text-brand-600 dark:text-brand-500 hover:underline">+ Masuk</button>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${lowItems.length > 0 ? 'bg-rose-500 animate-ping' : 'bg-emerald-500'}"></span>
+                  <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Peringatan Stok Minimum</h3>
+                </div>
+                <button type="button" onclick="navigateTab('stockin')" class="text-xs font-extrabold text-brand-600 dark:text-brand-400 hover:underline">+ Restok Barang</button>
               </div>
-              ${lowItems.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">Semua stok aman.</p>` : `
-                <div class="space-y-2 max-h-64 overflow-y-auto">
+              ${lowItems.length === 0 ? `<p class="text-xs text-slate-400 py-8 text-center">Semua stok berada di atas batas minimum.</p>` : `
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
                   ${lowItems.slice(0, 8).map(i => `
-                    <div class="p-2.5 rounded-xl bg-rose-500/5 border border-rose-500/20 flex items-center justify-between gap-2 text-xs">
-                      <div>
-                        <span class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(i.name)}</span>
-                        <span class="block text-[11px] text-slate-500">${escapeHtml(i.sku)} • Min: ${safeNum(i.minStockPack, 5)} ${escapeHtml(i.packUnit)}</span>
+                    <div class="p-3 rounded-xl bg-rose-500/5 border border-rose-500/20 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <span class="font-extrabold text-slate-900 dark:text-white block truncate">${escapeHtml(i.name)}</span>
+                        <span class="block text-[11px] text-slate-500">${escapeHtml(i.sku)} • Batas Min: ${safeNum(i.minStockPack, 5)} ${escapeHtml(i.packUnit)}</span>
                       </div>
-                      <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-mono font-extrabold">${safeNum(i.stockPack, 0)} ${escapeHtml(i.packUnit)}</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-mono font-extrabold shrink-0">${safeNum(i.stockPack, 0)} ${escapeHtml(i.packUnit)}</span>
                     </div>
                   `).join('')}
                 </div>
               `}
             </div>
 
-            <div class="lg:col-span-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="lg:col-span-6 exec-card p-5">
               <div class="flex items-center justify-between mb-3">
                 <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Riwayat Mutasi Terbaru</h3>
-                <button type="button" onclick="navigateTab('mutations')" class="text-xs font-bold text-brand-600 dark:text-brand-500 hover:underline">Semua</button>
+                <button type="button" onclick="navigateTab('mutations')" class="text-xs font-extrabold text-brand-600 dark:text-brand-400 hover:underline">Lihat Semua →</button>
               </div>
-              ${appState.transactions.length === 0 ? `<p class="text-xs text-slate-400 py-6 text-center">Belum ada transaksi.</p>` : `
-                <div class="space-y-2 max-h-64 overflow-y-auto">
+              ${appState.transactions.length === 0 ? `<p class="text-xs text-slate-400 py-8 text-center">Belum ada transaksi mutasi barang.</p>` : `
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
                   ${appState.transactions.slice(0, 8).map(t => `
-                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 text-xs">
                       <div class="min-w-0">
-                        <span class="font-bold text-slate-900 dark:text-white truncate block">${escapeHtml(t.itemName)}</span>
-                        <span class="text-[11px] text-slate-500">${t.date} • ${escapeHtml(t.note || '-')}</span>
+                        <span class="font-extrabold text-slate-900 dark:text-white truncate block">${escapeHtml(t.itemName)}</span>
+                        <span class="text-[11px] text-slate-500">${t.date} ${t.time || ''} • ${escapeHtml(t.note || '-')}</span>
                       </div>
-                      <span class="px-2 py-1 rounded-lg font-mono font-extrabold shrink-0 ${t.type === 'MASUK' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">
+                      <span class="px-2.5 py-1 rounded-lg font-mono font-extrabold shrink-0 ${t.type === 'MASUK' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">
                         ${t.type === 'MASUK' ? '+' : '-'}${safeNum(t.qtyPack, 0)} ${escapeHtml(t.packUnit)}
                       </span>
                     </div>
@@ -4509,7 +4766,8 @@
                   ${filtered.length === 0 ? `<tr><td colspan="12" class="p-8 text-center text-slate-400">Tidak ada barang.</td></tr>` : filtered.map((item, rowIdx) => {
                     const qPerPack = Math.max(1, safeNum(item.qtyPerPack, 1));
                     const stPack = safeNum(item.stockPack, 0);
-                    const totalIsi = stPack * qPerPack;
+                    const totalIsi = Math.round(stPack * qPerPack);
+                    const stokFormatted = formatPackAndPcs(stPack, qPerPack, item.packUnit, item.innerUnit);
                     const isLow = stPack <= safeNum(item.minStockPack, 5);
                     const catsArr = getItemCategoriesArray(item);
                     const varsArr = getItemVariantsArray(item);
@@ -4550,7 +4808,7 @@
                           <div class="font-bold text-brand-700 dark:text-brand-400">${formatRp(item.sellPriceInner)}</div>
                           <div class="text-[10px] text-slate-400">/${escapeHtml(item.innerUnit)}</div>
                         </td>
-                        <td data-sort-val="${stPack}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${isLow ? 'text-rose-600' : ''}">${stPack.toLocaleString('id-ID')} ${escapeHtml(item.packUnit)}</td>
+                        <td data-sort-val="${stPack}" class="p-3 text-right font-mono font-extrabold whitespace-nowrap ${isLow ? 'text-rose-600' : ''}">${escapeHtml(stokFormatted)}</td>
                         <td data-sort-val="${totalIsi}" class="p-3 text-right font-mono font-bold text-brand-700 dark:text-brand-500 whitespace-nowrap">${totalIsi.toLocaleString('id-ID')} ${escapeHtml(item.innerUnit)}</td>
                         <td class="p-3 text-center whitespace-nowrap">
                           <button type="button" onclick="openItemFormModal('${item.id}')" class="px-2 py-1 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold mr-1">Edit</button>
@@ -4582,6 +4840,7 @@
 
       const defPack = ex ? ex.packUnit : ((appState.units && appState.units[0]) || 'Dus');
       const defInner = ex ? ex.innerUnit : ((appState.units && appState.units[5]) || 'Pcs');
+      const initStockSplit = ex ? splitDecimalToPackAndPcs(ex.stockPack, ex.qtyPerPack) : { packs: 0, pcs: 0 };
 
       openGlobalModal(ex ? 'Edit Barang' : 'Tambah Barang', `
         <form onsubmit="saveInventoryItem(event, '${editId || ''}')" class="space-y-3 text-xs">
@@ -4707,10 +4966,14 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-bold mb-1">Stok Awal (Kemasan)</label>
-              <input type="number" id="itmStockPack" step="any" required value="${ex ? safeNum(ex.stockPack, 0) : 0}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              <input type="number" id="itmStockPack" min="0" step="1" required value="${initStockSplit.packs}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Stok Awal (Sisa Pcs/Isi)</label>
+              <input type="number" id="itmStockInner" min="0" step="1" required value="${initStockSplit.pcs}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-brand-700 dark:text-brand-400" />
             </div>
             <div>
               <label class="block font-bold mb-1">Batas Stok Minimum (Kemasan)</label>
@@ -4990,7 +5253,11 @@
         buyPriceInner: rawBuyInner > 0 ? rawBuyInner : Math.round(buyPricePack / qtyPerPack),
         sellPricePack,
         sellPriceInner: rawSellInner > 0 ? rawSellInner : Math.round(sellPricePack / qtyPerPack),
-        stockPack: safeNum(document.getElementById('itmStockPack').value, 0),
+        stockPack: combinePackAndPcsToDecimal(
+          Math.max(0, safeNum(document.getElementById('itmStockPack').value, 0)),
+          Math.max(0, safeNum(document.getElementById('itmStockInner')?.value, 0)),
+          qtyPerPack
+        ),
         minStockPack: Math.max(0, safeNum(document.getElementById('itmMinPack').value, 5)),
         updatedAt: new Date().toISOString()
       });
@@ -5246,17 +5513,21 @@
 
           <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             <form onsubmit="submitStockTransaction(event, '${dir}')" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end text-xs">
-              <div class="sm:col-span-4">
+              <div class="sm:col-span-3">
                 <label class="block font-bold mb-1">Pilih Barang *</label>
                 <input type="hidden" id="trxItemId" value="${firstItem ? firstItem.id : ''}" />
                 <button type="button" onclick="pickTrxItemPortal(this, '${dir}')" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-left flex justify-between">
-                  <span id="lblTrxItem" class="truncate">${firstItem ? `${escapeHtml(firstItem.name)} (Stok: ${safeNum(firstItem.stockPack, 0)} ${escapeHtml(firstItem.packUnit)})` : 'Pilih barang'}</span>
+                  <span id="lblTrxItem" class="truncate">${firstItem ? `${escapeHtml(firstItem.name)} (Stok: ${formatPackAndPcs(firstItem.stockPack, firstItem.qtyPerPack, firstItem.packUnit, firstItem.innerUnit)})` : 'Pilih barang'}</span>
                   <i class="ph-bold ph-caret-down shrink-0"></i>
                 </button>
               </div>
               <div class="sm:col-span-2">
-                <label class="block font-bold mb-1">Jumlah Kemasan *</label>
-                <input type="number" id="trxQtyPack" min="0.1" step="any" required value="1" oninput="updateTrxOutPromoPreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+                <label class="block font-bold mb-1">Jml Kemasan</label>
+                <input type="number" id="trxQtyPack" min="0" step="1" value="1" oninput="updateTrxOutPromoPreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold mb-1">Jml Pcs / Isi</label>
+                <input type="number" id="trxQtyInner" min="0" step="1" value="0" oninput="updateTrxOutPromoPreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-brand-700 dark:text-brand-400" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block font-bold mb-1">Tanggal</label>
@@ -5266,8 +5537,8 @@
                 <label class="block font-bold mb-1">Keterangan</label>
                 <input type="text" id="trxNote" placeholder="Keterangan" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
               </div>
-              <div class="sm:col-span-2">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-xl ${isIn ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'} text-white font-extrabold shadow-xs">Simpan</button>
+              <div class="sm:col-span-1">
+                <button type="submit" class="w-full py-2.5 px-3 rounded-xl ${isIn ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'} text-white font-extrabold shadow-xs">Simpan</button>
               </div>
             </form>
             ${!isIn ? `<div id="trxOutPromoLiveBox" class="mt-3"></div>` : ''}
@@ -5289,17 +5560,22 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${list.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Kosong.</td></tr>` : list.map((t, rowIdx) => `
+                  ${list.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Kosong.</td></tr>` : list.map((t, rowIdx) => {
+                    const trItem = appState.items.find(x => x.id === t.itemId);
+                    const qPerPackTrx = trItem ? Math.max(1, safeNum(trItem.qtyPerPack, 1)) : Math.max(1, safeNum(t.qtyPerPack, 1));
+                    const innerUnitTrx = trItem ? trItem.innerUnit : (t.innerUnit || 'Pcs');
+                    const qtyFormatted = formatPackAndPcs(t.qtyPack, qPerPackTrx, t.packUnit, innerUnitTrx);
+                    return `
                     <tr data-row-key="${escapeHtml(t.id)}">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
                       <td data-sort-val="${escapeHtml(t.date)} ${escapeHtml(t.time || '')}" class="p-3 font-mono whitespace-nowrap">${t.date} ${t.time || ''}</td>
                       <td data-sort-val="${escapeHtml(t.itemName)}" class="p-3 font-bold">${escapeHtml(t.itemName)}</td>
-                      <td data-sort-val="${safeNum(t.qtyPack, 0)}" class="p-3 text-right font-mono font-extrabold ${isIn ? 'text-emerald-600' : 'text-amber-600'} whitespace-nowrap">${isIn ? '+' : '-'}${safeNum(t.qtyPack, 0)} ${escapeHtml(t.packUnit)}</td>
+                      <td data-sort-val="${safeNum(t.qtyPack, 0)}" class="p-3 text-right font-mono font-extrabold ${isIn ? 'text-emerald-600' : 'text-amber-600'} whitespace-nowrap">${isIn ? '+' : '-'}${escapeHtml(qtyFormatted)}</td>
                       <td data-sort-val="${safeNum(t.totalAmount, 0)}" class="p-3 text-right font-mono whitespace-nowrap">${formatRp(t.totalAmount)}</td>
                       <td data-sort-val="${escapeHtml(t.note || '-')}" class="p-3">${escapeHtml(t.note || '-')}</td>
                       <td data-sort-val="${escapeHtml(t.pic || '-')}" class="p-3">${escapeHtml(t.pic || '-')}</td>
                     </tr>
-                  `).join('')}
+                  `;}).join('')}
                 </tbody>
               </table>
             </div>
@@ -5312,17 +5588,20 @@
       const box = document.getElementById('trxOutPromoLiveBox');
       if (!box) return;
       const itemId = document.getElementById('trxItemId')?.value;
-      const qty = safeNum(document.getElementById('trxQtyPack')?.value, 0);
+      const qPack = Math.max(0, safeNum(document.getElementById('trxQtyPack')?.value, 0));
+      const qInner = Math.max(0, safeNum(document.getElementById('trxQtyInner')?.value, 0));
       const item = appState.items.find(i => i.id === itemId);
+      const qty = item ? combinePackAndPcsToDecimal(qPack, qInner, item.qtyPerPack) : 0;
       if (!item || qty <= 0) {
         box.innerHTML = '';
         return;
       }
 
+      const qtyDisplay = formatPackAndPcs(qty, item.qtyPerPack, item.packUnit, item.innerUnit);
       const promo = getActivePromoForItem(item.id);
       if (!promo) {
         box.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] font-mono text-slate-600 dark:text-slate-300 flex justify-between">
-          <span>Normal: ${qty} ${escapeHtml(item.packUnit)} &times; ${formatRp(item.sellPricePack)}</span>
+          <span>Normal: ${escapeHtml(qtyDisplay)} &times; ${formatRp(item.sellPricePack)}/${escapeHtml(item.packUnit)}</span>
           <b class="text-slate-900 dark:text-white">Total: ${formatRp(qty * safeNum(item.sellPricePack, 0))}</b>
         </div>`;
         return;
@@ -5356,10 +5635,11 @@
     function pickTrxItemPortal(anchor, dir = 'KELUAR') {
       openPortalDropdown(anchor, appState.items.map(i => {
         const prm = dir === 'KELUAR' ? getActivePromoForItem(i.id) : null;
+        const stokFmt = formatPackAndPcs(i.stockPack, i.qtyPerPack, i.packUnit, i.innerUnit);
         return {
           value: i.id,
-          label: `${i.name} (Stok: ${safeNum(i.stockPack, 0)} ${i.packUnit})${prm ? ' [PROMO]' : ''}`,
-          sub: prm ? `${prm.title} • ${formatRp(prm.promoPricePack || i.sellPricePack)}` : `${i.sku} • ${formatRp(i.sellPricePack)}`
+          label: `${i.name} (Stok: ${stokFmt})${prm ? ' [PROMO]' : ''}`,
+          sub: prm ? `${prm.title} • ${formatRp(prm.promoPricePack || i.sellPricePack)}` : `${i.sku} • 1 ${i.packUnit} = ${Math.max(1, safeNum(i.qtyPerPack, 1))} ${i.innerUnit} • ${formatRp(i.sellPricePack)}`
         };
       }), (c) => {
         document.getElementById('trxItemId').value = c.value;
@@ -5371,12 +5651,18 @@
     function submitStockTransaction(e, dir) {
       e.preventDefault();
       const itemId = document.getElementById('trxItemId').value;
-      const qty = safeNum(document.getElementById('trxQtyPack').value, 0);
+      const qPack = Math.max(0, safeNum(document.getElementById('trxQtyPack')?.value, 0));
+      const qInner = Math.max(0, safeNum(document.getElementById('trxQtyInner')?.value, 0));
       const date = document.getElementById('trxDate').value;
       const note = document.getElementById('trxNote').value.trim();
       const item = appState.items.find(i => i.id === itemId);
-      if (!item || qty <= 0) { showToast('Data tidak valid.', 'error'); return; }
-      if (dir === 'KELUAR' && safeNum(item.stockPack, 0) < qty) { showToast(`Stok tidak mencukupi (${safeNum(item.stockPack, 0)} ${item.packUnit}).`, 'error'); return; }
+      if (!item) { showToast('Barang tidak ditemukan.', 'error'); return; }
+      const qty = combinePackAndPcsToDecimal(qPack, qInner, item.qtyPerPack);
+      if (qty <= 0) { showToast('Isi jumlah kemasan atau pcs minimal 1.', 'error'); return; }
+      if (dir === 'KELUAR' && safeNum(item.stockPack, 0) + 0.00001 < qty) {
+        showToast(`Stok tidak mencukupi (${formatPackAndPcs(item.stockPack, item.qtyPerPack, item.packUnit, item.innerUnit)}).`, 'error');
+        return;
+      }
 
       const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       const picName = currentUser ? currentUser.fullName : 'Admin';
@@ -5516,6 +5802,9 @@
                   ${itemsFiltered.length === 0 ? `<tr><td colspan="8" class="p-8 text-center text-slate-400">Kosong.</td></tr>` : itemsFiltered.map((i, rowIdx) => {
                     const promo = getActivePromoForItem(i.id);
                     const stPack = safeNum(i.stockPack, 0);
+                    const qPerPack = Math.max(1, safeNum(i.qtyPerPack, 1));
+                    const splitInit = splitDecimalToPackAndPcs(stPack, qPerPack);
+                    const awalFmt = formatPackAndPcs(stPack, qPerPack, i.packUnit, i.innerUnit);
                     return `
                     <tr data-row-key="${escapeHtml(i.id)}">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
@@ -5524,9 +5813,19 @@
                         <div class="font-extrabold">${escapeHtml(i.name)}</div>
                         ${promo ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">${escapeHtml(promo.title)}</span>` : ''}
                       </td>
-                      <td data-sort-val="${stPack}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${stPack} ${escapeHtml(i.packUnit)}</td>
-                      <td data-sort-val="${stPack}" class="p-2.5 text-center">
-                        <input type="number" step="any" min="0" data-chk-id="${i.id}" data-awal="${stPack}" data-buy="${safeNum(i.buyPricePack, 0)}" data-sell="${safeNum(i.sellPricePack, 0)}" data-unit="${escapeHtml(i.packUnit)}" data-name="${escapeHtml(i.name)}" value="${stPack}" oninput="recalcCheckerRow(this)" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500" />
+                      <td data-sort-val="${stPack}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${escapeHtml(awalFmt)}</td>
+                      <td data-sort-val="${stPack}" class="p-2.5 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                          <div class="flex flex-col items-center">
+                            <input type="number" step="1" min="0" id="chkPack_${i.id}" data-chk-id="${i.id}" data-awal="${stPack}" data-qperpack="${qPerPack}" data-buy="${safeNum(i.buyPricePack, 0)}" data-sell="${safeNum(i.sellPricePack, 0)}" data-unit="${escapeHtml(i.packUnit)}" data-inner-unit="${escapeHtml(i.innerUnit)}" data-name="${escapeHtml(i.name)}" value="${splitInit.packs}" oninput="recalcCheckerRow(this)" class="w-16 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500" />
+                            <span class="text-[9px] font-bold text-slate-400 mt-0.5">${escapeHtml(i.packUnit)}</span>
+                          </div>
+                          <span class="font-extrabold text-slate-400">+</span>
+                          <div class="flex flex-col items-center">
+                            <input type="number" step="1" min="0" id="chkPcs_${i.id}" data-chk-pcs-for="${i.id}" value="${splitInit.pcs}" oninput="recalcCheckerRow(document.getElementById('chkPack_${i.id}'))" class="w-16 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold text-sky-700 dark:text-sky-400" />
+                            <span class="text-[9px] font-bold text-slate-400 mt-0.5">${escapeHtml(i.innerUnit)}</span>
+                          </div>
+                        </div>
                       </td>
                       <td data-sort-val="0" id="chkSold_${i.id}" class="p-3 text-right font-mono font-extrabold text-slate-400 whitespace-nowrap">0 ${escapeHtml(i.packUnit)}</td>
                       <td id="chkPromo_${i.id}" class="p-3 text-[11px] text-slate-400">-</td>
@@ -5868,29 +6167,38 @@
       });
     }
 
+    function getCheckerRowCombinedAkhir(packEl) {
+      const id = packEl.getAttribute('data-chk-id');
+      const qPerPack = Math.max(1, safeNum(packEl.getAttribute('data-qperpack'), 1));
+      let pVal = safeNum(packEl.value, 0);
+      if (pVal < 0) { pVal = 0; packEl.value = 0; }
+      const pcsEl = document.getElementById(`chkPcs_${id}`);
+      let cVal = pcsEl ? safeNum(pcsEl.value, 0) : 0;
+      if (cVal < 0 && pcsEl) { cVal = 0; pcsEl.value = 0; }
+      return combinePackAndPcsToDecimal(pVal, cVal, qPerPack);
+    }
+
     function recalcCheckerRow(inp) {
+      if (!inp) return;
       const id = inp.getAttribute('data-chk-id');
       const awal = safeNum(inp.getAttribute('data-awal'), 0);
       const unit = inp.getAttribute('data-unit');
-      let akhir = safeNum(inp.value, 0);
-      if (akhir < 0) {
-        akhir = 0;
-        inp.value = 0;
-      }
+      const innerUnit = inp.getAttribute('data-inner-unit') || 'Pcs';
+      const qPerPack = Math.max(1, safeNum(inp.getAttribute('data-qperpack'), 1));
+      const akhir = getCheckerRowCombinedAkhir(inp);
 
       const soldCell = document.getElementById(`chkSold_${id}`);
       const promoCell = document.getElementById(`chkPromo_${id}`);
       const omzetCell = document.getElementById(`chkOmzet_${id}`);
       const item = appState.items.find(x => x.id === id);
 
-      if (akhir > awal) {
-        // Sisa akhir checker lebih besar dari stok awal -> otomatis jadi Barang Masuk
-        const masukQty = akhir - awal;
+      if (akhir > awal + 0.00001) {
+        const masukQty = Number((akhir - awal).toFixed(6));
         const buyPrice = item ? safeNum(item.buyPricePack, 0) : safeNum(inp.getAttribute('data-buy'), 0);
         const masukNominal = masukQty * buyPrice;
 
         if (soldCell) {
-          soldCell.textContent = `+${masukQty} ${unit}`;
+          soldCell.textContent = formatPackAndPcs(masukQty, qPerPack, unit, innerUnit, true);
           soldCell.className = 'p-3 text-right font-mono font-extrabold text-emerald-600 whitespace-nowrap';
           soldCell.setAttribute('data-sort-val', String(masukQty));
         }
@@ -5903,22 +6211,22 @@
           omzetCell.setAttribute('data-sort-val', String(masukNominal));
         }
       } else {
-        const sold = Math.max(0, awal - akhir);
+        const sold = Math.max(0, Number((awal - akhir).toFixed(6)));
         const outcome = item ? calculatePromoOutcome(item, sold) : { hasPromo: false, totalAmount: sold * safeNum(inp.getAttribute('data-sell'), 0), summaryNote: '' };
 
         if (soldCell) {
-          soldCell.textContent = sold > 0 ? `-${sold} ${unit}` : `0 ${unit}`;
-          soldCell.className = `p-3 text-right font-mono font-extrabold ${sold > 0 ? 'text-amber-600' : 'text-slate-400'} whitespace-nowrap`;
+          soldCell.textContent = sold > 0.00001 ? formatPackAndPcs(-sold, qPerPack, unit, innerUnit, true) : `0 ${unit}`;
+          soldCell.className = `p-3 text-right font-mono font-extrabold ${sold > 0.00001 ? 'text-amber-600' : 'text-slate-400'} whitespace-nowrap`;
           soldCell.setAttribute('data-sort-val', String(-sold));
         }
         if (promoCell) {
           promoCell.innerHTML = outcome.hasPromo
             ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold block">${escapeHtml(outcome.summaryNote)}</span>`
-            : (sold > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">Barang Keluar</span>` : `-`);
+            : (sold > 0.00001 ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold">Barang Keluar</span>` : `-`);
         }
         if (omzetCell) {
           omzetCell.textContent = formatRp(outcome.totalAmount);
-          omzetCell.className = `p-3 text-right font-mono font-bold ${sold > 0 ? 'text-emerald-600' : 'text-slate-500'} whitespace-nowrap`;
+          omzetCell.className = `p-3 text-right font-mono font-bold ${sold > 0.00001 ? 'text-emerald-600' : 'text-slate-500'} whitespace-nowrap`;
           omzetCell.setAttribute('data-sort-val', String(outcome.totalAmount));
         }
       }
@@ -5928,13 +6236,13 @@
       document.querySelectorAll('[data-chk-id]').forEach(el => {
         const eid = el.getAttribute('data-chk-id');
         const eAwal = safeNum(el.getAttribute('data-awal'), 0);
-        const eAkhir = Math.max(0, safeNum(el.value, 0));
+        const eAkhir = getCheckerRowCombinedAkhir(el);
         const eItem = appState.items.find(x => x.id === eid);
-        if (eAkhir > eAwal) {
+        if (eAkhir > eAwal + 0.00001) {
           const eMasuk = eAkhir - eAwal;
           const eBuy = eItem ? safeNum(eItem.buyPricePack, 0) : safeNum(el.getAttribute('data-buy'), 0);
           grandMasuk += eMasuk * eBuy;
-        } else if (eAkhir < eAwal) {
+        } else if (eAkhir + 0.00001 < eAwal) {
           const eSold = eAwal - eAkhir;
           const eOut = eItem ? calculatePromoOutcome(eItem, eSold) : { totalAmount: eSold * safeNum(el.getAttribute('data-sell'), 0) };
           grandKeluar += eOut.totalAmount;
@@ -5993,9 +6301,9 @@
         const item = appState.items.find(x => x.id === id);
         if (!item) return;
         const awal = safeNum(item.stockPack, 0);
-        const akhir = Math.max(0, safeNum(inp.value, 0));
+        const akhir = getCheckerRowCombinedAkhir(inp);
 
-        if (akhir < awal) {
+        if (akhir + 0.00001 < awal) {
           // Stok fisik lebih kecil dari stok awal -> Otomatis Barang Keluar
           const sold = awal - akhir;
           const outcome = calculatePromoOutcome(item, sold);
@@ -6039,7 +6347,7 @@
             promoAppliedCount++;
             applyPromoDeductionsOnStockOut(outcome, dateStr, nowTime, officer, `Checker #${chkId}`);
           }
-        } else if (akhir > awal) {
+        } else if (akhir > awal + 0.00001) {
           // Stok awal lebih kecil dari checker harian (akhir > awal) -> Lebihnya otomatis menjadi Barang Masuk
           const masukQty = akhir - awal;
           const unitBuyPrice = safeNum(item.buyPricePack, 0);
@@ -7039,15 +7347,28 @@
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                   ${opnameItems.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Kosong.</td></tr>` : opnameItems.map((i, rowIdx) => {
                     const stPack = safeNum(i.stockPack, 0);
+                    const qPerPack = Math.max(1, safeNum(i.qtyPerPack, 1));
+                    const splitInit = splitDecimalToPackAndPcs(stPack, qPerPack);
+                    const sysFmt = formatPackAndPcs(stPack, qPerPack, i.packUnit, i.innerUnit);
                     return `
                     <tr data-row-key="${escapeHtml(i.id)}">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
                       <td data-sort-val="${escapeHtml(i.sku)}" class="p-3 font-mono font-bold whitespace-nowrap">${escapeHtml(i.sku)}</td>
                       <td data-sort-val="${escapeHtml(i.name)}" class="p-3 font-extrabold min-w-[160px]">${escapeHtml(i.name)}</td>
                       <td data-sort-val="${escapeHtml(getItemCategoriesArray(i).join(', '))}" class="p-3 whitespace-nowrap">${escapeHtml(getItemCategoriesArray(i).join(', '))}</td>
-                      <td data-sort-val="${stPack}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${stPack} ${escapeHtml(i.packUnit)}</td>
-                      <td data-sort-val="${stPack}" class="p-2.5 text-center">
-                        <input type="number" step="any" min="0" data-opn-id="${i.id}" data-sys="${stPack}" data-unit="${escapeHtml(i.packUnit)}" value="${stPack}" oninput="recalcOpnameRow(this)" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500" />
+                      <td data-sort-val="${stPack}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${escapeHtml(sysFmt)}</td>
+                      <td data-sort-val="${stPack}" class="p-2.5 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                          <div class="flex flex-col items-center">
+                            <input type="number" step="1" min="0" id="opnPack_${i.id}" data-opn-id="${i.id}" data-sys="${stPack}" data-qperpack="${qPerPack}" data-unit="${escapeHtml(i.packUnit)}" data-inner-unit="${escapeHtml(i.innerUnit)}" value="${splitInit.packs}" oninput="recalcOpnameRow(this)" class="w-16 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold text-brand-700 dark:text-brand-500" />
+                            <span class="text-[9px] font-bold text-slate-400 mt-0.5">${escapeHtml(i.packUnit)}</span>
+                          </div>
+                          <span class="font-extrabold text-slate-400">+</span>
+                          <div class="flex flex-col items-center">
+                            <input type="number" step="1" min="0" id="opnPcs_${i.id}" data-opn-pcs-for="${i.id}" value="${splitInit.pcs}" oninput="recalcOpnameRow(document.getElementById('opnPack_${i.id}'))" class="w-16 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold text-sky-700 dark:text-sky-400" />
+                            <span class="text-[9px] font-bold text-slate-400 mt-0.5">${escapeHtml(i.innerUnit)}</span>
+                          </div>
+                        </div>
                       </td>
                       <td data-sort-val="0" id="opnDiff_${i.id}" class="p-3 text-right font-mono font-extrabold text-slate-400 whitespace-nowrap">0 ${escapeHtml(i.packUnit)}</td>
                     </tr>
@@ -7073,17 +7394,22 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                  ${appState.opnames.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Kosong.</td></tr>` : appState.opnames.map((o, rowIdx) => `
+                  ${appState.opnames.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400">Kosong.</td></tr>` : appState.opnames.map((o, rowIdx) => {
+                    const opnItm = appState.items.find(x => x.name === o.itemName || x.id === o.itemId);
+                    const qPerPackOpn = opnItm ? Math.max(1, safeNum(opnItm.qtyPerPack, 1)) : Math.max(1, safeNum(o.qtyPerPack, 1));
+                    const innerUnitOpn = opnItm ? opnItm.innerUnit : (o.innerUnit || 'Pcs');
+                    const dVal = safeNum(o.diffPack, 0);
+                    return `
                     <tr data-row-key="${escapeHtml(o.id)}">
                       <td class="p-3 text-center font-mono font-bold text-slate-500 row-num-cell">${rowIdx + 1}</td>
                       <td data-sort-val="${escapeHtml(o.date)}" class="p-3 font-mono whitespace-nowrap">${o.date}</td>
                       <td data-sort-val="${escapeHtml(o.itemName)}" class="p-3 font-bold">${escapeHtml(o.itemName)}</td>
-                      <td data-sort-val="${safeNum(o.sysPack, 0)}" class="p-3 text-right font-mono whitespace-nowrap">${safeNum(o.sysPack, 0)} ${escapeHtml(o.packUnit)}</td>
-                      <td data-sort-val="${safeNum(o.physPack, 0)}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${safeNum(o.physPack, 0)} ${escapeHtml(o.packUnit)}</td>
-                      <td data-sort-val="${safeNum(o.diffPack, 0)}" class="p-3 text-right font-mono font-extrabold ${safeNum(o.diffPack, 0) < 0 ? 'text-rose-600' : 'text-emerald-600'} whitespace-nowrap">${safeNum(o.diffPack, 0) >= 0 ? '+' : ''}${safeNum(o.diffPack, 0)} ${escapeHtml(o.packUnit)}</td>
+                      <td data-sort-val="${safeNum(o.sysPack, 0)}" class="p-3 text-right font-mono whitespace-nowrap">${escapeHtml(formatPackAndPcs(o.sysPack, qPerPackOpn, o.packUnit, innerUnitOpn))}</td>
+                      <td data-sort-val="${safeNum(o.physPack, 0)}" class="p-3 text-right font-mono font-bold whitespace-nowrap">${escapeHtml(formatPackAndPcs(o.physPack, qPerPackOpn, o.packUnit, innerUnitOpn))}</td>
+                      <td data-sort-val="${dVal}" class="p-3 text-right font-mono font-extrabold ${dVal < 0 ? 'text-rose-600' : 'text-emerald-600'} whitespace-nowrap">${escapeHtml(formatPackAndPcs(dVal, qPerPackOpn, o.packUnit, innerUnitOpn, true))}</td>
                       <td data-sort-val="${escapeHtml(o.pic || '-')}" class="p-3">${escapeHtml(o.pic || '-')}</td>
                     </tr>
-                  `).join('')}
+                  `;}).join('')}
                 </tbody>
               </table>
             </div>
@@ -7092,17 +7418,33 @@
       `;
     }
 
+    function getOpnameRowCombinedPhys(packEl) {
+      const id = packEl.getAttribute('data-opn-id');
+      const qPerPack = Math.max(1, safeNum(packEl.getAttribute('data-qperpack'), 1));
+      let pVal = safeNum(packEl.value, 0);
+      if (pVal < 0) { pVal = 0; packEl.value = 0; }
+      const pcsEl = document.getElementById(`opnPcs_${id}`);
+      let cVal = pcsEl ? safeNum(pcsEl.value, 0) : 0;
+      if (cVal < 0 && pcsEl) { cVal = 0; pcsEl.value = 0; }
+      return combinePackAndPcsToDecimal(pVal, cVal, qPerPack);
+    }
+
     function recalcOpnameRow(inp) {
+      if (!inp) return;
       const id = inp.getAttribute('data-opn-id');
       const sys = safeNum(inp.getAttribute('data-sys'), 0);
-      const phys = safeNum(inp.value, 0);
+      const phys = getOpnameRowCombinedPhys(inp);
       const unit = inp.getAttribute('data-unit');
-      const diff = Number((phys - sys).toFixed(2));
+      const innerUnit = inp.getAttribute('data-inner-unit') || 'Pcs';
+      const qPerPack = Math.max(1, safeNum(inp.getAttribute('data-qperpack'), 1));
+      const diff = Number((phys - sys).toFixed(6));
       const cell = document.getElementById(`opnDiff_${id}`);
       if (cell) {
-        cell.textContent = `${diff > 0 ? '+' : ''}${diff} ${unit}`;
+        cell.textContent = Math.abs(diff) > 0.00001
+          ? formatPackAndPcs(diff, qPerPack, unit, innerUnit, true)
+          : `0 ${unit}`;
         cell.setAttribute('data-sort-val', String(diff));
-        cell.className = `p-3 text-right font-mono font-extrabold whitespace-nowrap ${diff < 0 ? 'text-rose-600' : (diff > 0 ? 'text-emerald-600' : 'text-slate-400')}`;
+        cell.className = `p-3 text-right font-mono font-extrabold whitespace-nowrap ${diff < -0.00001 ? 'text-rose-600' : (diff > 0.00001 ? 'text-emerald-600' : 'text-slate-400')}`;
       }
     }
 
@@ -7120,20 +7462,23 @@
         const item = appState.items.find(x => x.id === id);
         if (!item) return;
         const sys = safeNum(item.stockPack, 0);
-        const phys = Math.max(0, safeNum(inp.value, 0));
-        const diff = Number((phys - sys).toFixed(4));
-        if (diff !== 0) {
+        const phys = getOpnameRowCombinedPhys(inp);
+        const diff = Number((phys - sys).toFixed(6));
+        if (Math.abs(diff) > 0.00001) {
           changedCount++;
           item.stockPack = phys;
           item.updatedAt = new Date().toISOString();
           appState.opnames.unshift({
             id: `OPN-${Date.now().toString().slice(-4)}-${changedCount}`,
             date: dateStr,
+            itemId: item.id,
             itemName: item.name,
             sysPack: sys,
             physPack: phys,
             diffPack: diff,
             packUnit: item.packUnit,
+            innerUnit: item.innerUnit,
+            qtyPerPack: item.qtyPerPack,
             pic: `${officer} (${note})`
           });
         }
@@ -7156,6 +7501,10 @@
       const combined = [];
 
       (appState.transactions || []).forEach(t => {
+        const itm = appState.items.find(x => x.id === t.itemId || x.name === t.itemName);
+        const qPer = itm ? Math.max(1, safeNum(itm.qtyPerPack, 1)) : 1;
+        const inUnit = itm ? itm.innerUnit : 'Pcs';
+        const signedQty = t.type === 'MASUK' ? safeNum(t.qtyPack, 0) : -safeNum(t.qtyPack, 0);
         combined.push({
           id: t.id,
           date: t.date || '-',
@@ -7163,8 +7512,8 @@
           kind: t.type === 'MASUK' ? 'MASUK' : 'KELUAR',
           label: t.type === 'MASUK' ? 'Barang Masuk' : 'Barang Keluar',
           itemName: t.itemName,
-          qtyText: `${t.type === 'MASUK' ? '+' : '-'}${safeNum(t.qtyPack, 0)} ${t.packUnit || ''}`,
-          qtyNum: t.type === 'MASUK' ? safeNum(t.qtyPack, 0) : -safeNum(t.qtyPack, 0),
+          qtyText: formatPackAndPcs(signedQty, qPer, t.packUnit || 'Dus', inUnit, true),
+          qtyNum: signedQty,
           amount: safeNum(t.totalAmount, 0),
           note: t.note || '-',
           pic: t.pic || '-'
@@ -7173,6 +7522,10 @@
 
       (appState.rejects || []).forEach(r => {
         const act = r.actionType || 'POTONG_STOK';
+        const itm = appState.items.find(x => x.id === r.itemId || x.name === r.itemName);
+        const qPer = itm ? Math.max(1, safeNum(itm.qtyPerPack, 1)) : 1;
+        const inUnit = itm ? itm.innerUnit : 'Pcs';
+        const signedQty = act === 'MASUK_STOK_LAYAK' ? safeNum(r.qtyPack, 0) : -safeNum(r.qtyPack, 0);
         combined.push({
           id: r.id,
           date: r.date || '-',
@@ -7180,8 +7533,8 @@
           kind: 'RUSAK',
           label: act === 'MASUK_STOK_LAYAK' ? 'Retur Layak' : 'Barang Rusak',
           itemName: r.itemName,
-          qtyText: `${act === 'MASUK_STOK_LAYAK' ? '+' : '-'}${safeNum(r.qtyPack, 0).toFixed(2)} ${r.packUnit || ''}`,
-          qtyNum: act === 'MASUK_STOK_LAYAK' ? safeNum(r.qtyPack, 0) : -safeNum(r.qtyPack, 0),
+          qtyText: formatPackAndPcs(signedQty, qPer, r.packUnit || 'Dus', inUnit, true),
+          qtyNum: signedQty,
           amount: safeNum(r.lossValue, 0),
           note: `${r.rejectCategory || ''}: ${r.reason || '-'}`,
           pic: r.pic || '-'
@@ -7190,6 +7543,11 @@
 
       (appState.opnames || []).forEach(o => {
         const d = safeNum(o.diffPack, 0);
+        const itm = appState.items.find(x => x.id === o.itemId || x.name === o.itemName);
+        const qPer = itm ? Math.max(1, safeNum(itm.qtyPerPack, 1)) : Math.max(1, safeNum(o.qtyPerPack, 1));
+        const inUnit = itm ? itm.innerUnit : (o.innerUnit || 'Pcs');
+        const sysFmt = formatPackAndPcs(o.sysPack, qPer, o.packUnit || 'Dus', inUnit);
+        const physFmt = formatPackAndPcs(o.physPack, qPer, o.packUnit || 'Dus', inUnit);
         combined.push({
           id: o.id,
           date: o.date || '-',
@@ -7197,10 +7555,10 @@
           kind: 'OPNAME',
           label: 'Stok Opname',
           itemName: o.itemName,
-          qtyText: `${d >= 0 ? '+' : ''}${d} ${o.packUnit || ''}`,
+          qtyText: formatPackAndPcs(d, qPer, o.packUnit || 'Dus', inUnit, true),
           qtyNum: d,
           amount: 0,
-          note: `Sistem ${safeNum(o.sysPack, 0)} → Fisik ${safeNum(o.physPack, 0)}`,
+          note: `Sistem ${sysFmt} → Fisik ${physFmt}`,
           pic: o.pic || '-'
         });
       });
@@ -8503,6 +8861,40 @@
       return 'Rp ' + Math.round(val).toLocaleString('id-ID');
     }
 
+    function formatPackAndPcs(stockPack, qtyPerPack, packUnit = 'Dus', innerUnit = 'Pcs', showSign = false) {
+      const qPerPack = Math.max(1, Math.round(safeNum(qtyPerPack, 1)));
+      const rawPack = safeNum(stockPack, 0);
+      const sign = showSign ? (rawPack > 0 ? '+' : (rawPack < 0 ? '-' : '')) : (rawPack < 0 ? '-' : '');
+      const absPack = Math.abs(rawPack);
+      const totalInner = Math.round(absPack * qPerPack);
+      const fullPacks = Math.floor(totalInner / qPerPack);
+      const remPcs = totalInner % qPerPack;
+
+      if (totalInner === 0) {
+        return `0 ${packUnit}`;
+      }
+      if (remPcs > 0) {
+        return `${sign}${fullPacks.toLocaleString('id-ID')} ${packUnit} + ${remPcs.toLocaleString('id-ID')} ${innerUnit}`;
+      }
+      return `${sign}${fullPacks.toLocaleString('id-ID')} ${packUnit}`;
+    }
+
+    function combinePackAndPcsToDecimal(packVal, pcsVal, qtyPerPack) {
+      const qPerPack = Math.max(1, safeNum(qtyPerPack, 1));
+      const packs = safeNum(packVal, 0);
+      const pcs = safeNum(pcsVal, 0);
+      return Number((packs + (pcs / qPerPack)).toFixed(6));
+    }
+
+    function splitDecimalToPackAndPcs(stockPack, qtyPerPack) {
+      const qPerPack = Math.max(1, Math.round(safeNum(qtyPerPack, 1)));
+      const totalInner = Math.round(Math.max(0, safeNum(stockPack, 0)) * qPerPack);
+      return {
+        packs: Math.floor(totalInner / qPerPack),
+        pcs: totalInner % qPerPack
+      };
+    }
+
     function getTodayIso() {
       const now = new Date();
       const y = now.getFullYear();
@@ -9324,21 +9716,60 @@
         cashOutSeries.push((appState.cashLogs || []).filter(c => c.date === iso && c.type === 'KELUAR').reduce((s, c) => s + safeNum(c.amount, 0), 0));
       }
 
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
       activeDashChartInstance = new Chart(canvas.getContext('2d'), {
-        type: 'bar',
+        type: 'line',
         data: {
           labels,
           datasets: [
-            { label: 'Barang Keluar', data: salesSeries, backgroundColor: 'rgba(13, 148, 136, 0.78)', borderRadius: 6 },
-            { label: 'Kas Masuk', data: cashInSeries, backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 6 },
-            { label: 'Kas Keluar', data: cashOutSeries, backgroundColor: 'rgba(244, 63, 94, 0.72)', borderRadius: 6 }
+            {
+              label: 'Barang Keluar',
+              data: salesSeries,
+              borderColor: '#0d9488',
+              backgroundColor: 'rgba(13, 148, 136, 0.14)',
+              borderWidth: 2.5,
+              tension: 0.38,
+              fill: true,
+              pointRadius: 3.5,
+              pointHoverRadius: 5
+            },
+            {
+              label: 'Kas Masuk',
+              data: cashInSeries,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.08)',
+              borderWidth: 2,
+              tension: 0.38,
+              fill: false,
+              pointRadius: 3
+            },
+            {
+              label: 'Kas Keluar',
+              data: cashOutSeries,
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.08)',
+              borderWidth: 2,
+              borderDash: [4, 4],
+              tension: 0.38,
+              fill: false,
+              pointRadius: 3
+            }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
-          scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: tickColor, font: { size: 11, weight: '600' } } }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } }
+          }
         }
       });
     }
