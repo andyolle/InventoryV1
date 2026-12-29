@@ -174,6 +174,9 @@
             overflow: hidden;
             min-height: calc(100vh - 32px);
         }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
     </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen transition-colors duration-200">
@@ -312,62 +315,65 @@
             </div>
         </div>
 
-        <!-- 1. KPI Cards -->
-        <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between mb-2.5">
+        <!-- 1. KPI Cards (4 Kartu Simetris, Tinggi Seragam & Tabular Nums) -->
+        <section class="no-print grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between h-full">
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Produk</span>
-                    <div class="w-8 h-8 rounded-lg bg-brand-50 dark:bg-slate-800 flex items-center justify-center text-brand-600">
+                    <div class="w-8 h-8 rounded-xl bg-brand-50 dark:bg-slate-800 flex items-center justify-center text-brand-600 shrink-0">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white" id="kpiTotal">0</div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1" id="kpiCategories">0 Kategori aktif</p>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums" id="kpiTotal">0</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1" id="kpiCategories">0 Kategori aktif</p>
+                </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between mb-2.5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between h-full">
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Harga Naik</span>
-                    <div class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400">
+                    <div class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400" id="kpiUp">0</div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Perlu penyesuaian margin</p>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 tracking-tight tabular-nums" id="kpiUp">0</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Perlu penyesuaian margin</p>
+                </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between mb-2.5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between h-full">
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Harga Turun</span>
-                    <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="7" x2="17" y2="17"></line><polyline points="17 7 17 17 7 17"></polyline></svg>
                     </div>
                 </div>
-                <div class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400" id="kpiDown">0</div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Peluang promo lebih baik</p>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums" id="kpiDown">0</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Peluang promo lebih baik</p>
+                </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Update Terakhir</span>
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    </div>
-                </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between h-full">
                 <div>
-                    <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-snug" id="kpiLastUpdate">-</div>
-                    <div class="flex flex-wrap items-center gap-2 mt-1">
-                        <span id="kpiCloudStatus" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Offline / Lokal
-                        </span>
-                        <span id="kpiSheetStatus" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Sheets: Belum Terhubung
-                        </span>
-                        <button onclick="openResetModal()" class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-500 transition-colors">
-                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-                            Reset
-                        </button>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Stok Menipis</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        </div>
                     </div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 tracking-tight tabular-nums" id="kpiLowStock">0</div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1" id="kpiOutStock">0 stok habis</p>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
+                    <span id="kpiCloudStatus" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Offline / Lokal
+                    </span>
+                    <span id="kpiSheetStatus" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Sheets: Belum Terhubung
+                    </span>
                 </div>
             </div>
         </section>
@@ -407,6 +413,17 @@
                         </button>
                         <div id="dropdown-panel-status" class="dropdown-panel hidden absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-2 z-50">
                             <div id="statusOptionsList" class="max-h-56 overflow-y-auto custom-scroll space-y-0.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Dropdown: Status Stok -->
+                    <div class="relative flex-1 sm:flex-none sm:w-40" data-dropdown="stockStatus">
+                        <button type="button" onclick="toggleDropdown('stockStatus')" class="focus-brand w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <span id="label-stockStatus" class="truncate font-medium">Semua Stok</span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div id="dropdown-panel-stockStatus" class="dropdown-panel hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-2 z-50">
+                            <div id="stockStatusOptionsList" class="max-h-56 overflow-y-auto custom-scroll space-y-0.5"></div>
                         </div>
                     </div>
 
@@ -739,7 +756,7 @@
                     </div>
                     <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 text-amber-800 dark:text-amber-300 space-y-1">
                         <p class="font-bold">Tips Mengatasi Error CORS / Akses Ditolak</p>
-                        <p>Jika sinkronisasi gagal dengan error HTTP 403/404 atau CORS, pastikan file tidak berstatus <em>Restricted</em> dan gunakan tautan <strong>Publish to web (.csv)</strong>. Anda juga dapat mengunduh CSV dari Sheets lalu mengunggahnya di modal <strong>Update File / WA</strong>.</p>
+                        <p>Jika sinkronisasi gagal dengan error HTTP 403/404 atau CORS, pastikan file tidak berstatus <em>Restricted</em> dan gunakan tautan <strong>Publish to web (.tsv / .csv / .xlsx)</strong>. Anda juga dapat mengunduh file Excel/CSV dari Sheets lalu mengunggahnya di modal <strong>Update Harga</strong>.</p>
                     </div>
                 </div>
 
@@ -816,6 +833,16 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Harga Kemasan (Rp) *</label>
                         <input type="number" id="prodPrice" required min="0" oninput="updateLiveUnitPricePreview()" placeholder="75000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus-brand">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Stok Saat Ini *</label>
+                        <input type="number" id="prodStock" required min="0" step="1" value="0" placeholder="25" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus-brand">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Batas Stok Minimum *</label>
+                        <input type="number" id="prodMinStock" required min="0" step="1" value="5" placeholder="5" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus-brand">
                     </div>
                 </div>
                 <div class="p-3 rounded-xl bg-brand-50/70 dark:bg-slate-800/80 border border-brand-100 dark:border-slate-700 flex items-center justify-between text-xs">
@@ -1087,19 +1114,19 @@
         const FONT_KEY = 'hargaku_font_family';
         const SHEET_URL_KEY = 'hargaku_sheet_url_v1';
         const CLOUD_ROOM_KEY = 'hargaku_cloud_room_v1';
-        const TEMPLATE_CSV_HEADERS = 'Nama Produk,Kategori,Satuan Kemasan,Isi per Kemasan,Satuan Isi,Harga Lama,Harga Baru,Harga Satuan Isi,Terakhir Update';
+        const TEMPLATE_CSV_HEADERS = 'Nama Produk,Kategori,Satuan Kemasan,Isi per Kemasan,Satuan Isi,Harga Lama,Harga Baru,Harga Satuan Isi,Stok,Stok Min,Terakhir Update';
         const DEFAULT_CATEGORIES = ['Sembako', 'Minuman', 'Kebutuhan Rumah', 'Bumbu Dapur', 'Elektronik', 'Lainnya'];
         const BASE_UNIT_OPTIONS = ['pcs', 'kg', 'gr', 'liter', 'ml', 'bks', 'sachet', 'botol', 'pouch', 'kaleng', 'dus', 'pak', 'lembar', 'pasang'];
 
         const DEMO_PRODUCTS = [
-            { id: 'p1', code: 'SMB-001', name: 'Beras Premium Ramos 5kg', category: 'Sembako', unit: 'sak', packQty: 5, baseUnit: 'kg', price: 76000, prevPrice: 72000, updatedAt: Date.now() - 1000 * 60 * 35 },
-            { id: 'p2', code: 'SMB-002', name: 'Minyak Goreng Bimoli 2L', category: 'Sembako', unit: 'pouch', packQty: 2, baseUnit: 'liter', price: 34500, prevPrice: 36500, updatedAt: Date.now() - 1000 * 60 * 120 },
-            { id: 'p3', code: 'SMB-003', name: 'Gula Pasir Gulaku 1kg', category: 'Sembako', unit: 'bks', packQty: 1, baseUnit: 'kg', price: 17500, prevPrice: 17500, updatedAt: Date.now() - 1000 * 60 * 60 * 5 },
-            { id: 'p4', code: 'SMB-004', name: 'Telur Ayam Negeri', category: 'Sembako', unit: 'kg', packQty: 1, baseUnit: 'kg', price: 28500, prevPrice: 27000, updatedAt: Date.now() - 1000 * 60 * 48 },
-            { id: 'p5', code: 'SMB-005', name: 'Indomie Goreng Dus (Isi 40)', category: 'Sembako', unit: 'dus', packQty: 40, baseUnit: 'bks', price: 118000, prevPrice: 115000, updatedAt: Date.now() - 1000 * 60 * 90 },
-            { id: 'p6', code: 'MNM-001', name: 'Kopi Kapal Api Special Renteng', category: 'Minuman', unit: 'renteng', packQty: 10, baseUnit: 'sachet', price: 18500, prevPrice: 17000, updatedAt: Date.now() - 1000 * 60 * 180 },
-            { id: 'p7', code: 'RMH-001', name: 'Sunlight Jeruk Nipis 650ml', category: 'Kebutuhan Rumah', unit: 'pouch', packQty: 1, baseUnit: 'pouch', price: 12500, prevPrice: 13500, updatedAt: Date.now() - 1000 * 60 * 240 },
-            { id: 'p8', code: 'BMB-001', name: 'Kecap Manis Bango 520ml', category: 'Bumbu Dapur', unit: 'pouch', packQty: 1, baseUnit: 'pouch', price: 23000, prevPrice: null, updatedAt: Date.now() - 1000 * 60 * 15 }
+            { id: 'p1', code: 'SMB-001', name: 'Beras Premium Ramos 5kg', category: 'Sembako', unit: 'sak', packQty: 5, baseUnit: 'kg', price: 76000, prevPrice: 72000, stock: 18, minStock: 5, updatedAt: Date.now() - 1000 * 60 * 35 },
+            { id: 'p2', code: 'SMB-002', name: 'Minyak Goreng Bimoli 2L', category: 'Sembako', unit: 'pouch', packQty: 2, baseUnit: 'liter', price: 34500, prevPrice: 36500, stock: 4, minStock: 5, updatedAt: Date.now() - 1000 * 60 * 120 },
+            { id: 'p3', code: 'SMB-003', name: 'Gula Pasir Gulaku 1kg', category: 'Sembako', unit: 'bks', packQty: 1, baseUnit: 'kg', price: 17500, prevPrice: 17500, stock: 30, minStock: 10, updatedAt: Date.now() - 1000 * 60 * 60 * 5 },
+            { id: 'p4', code: 'SMB-004', name: 'Telur Ayam Negeri', category: 'Sembako', unit: 'kg', packQty: 1, baseUnit: 'kg', price: 28500, prevPrice: 27000, stock: 0, minStock: 5, updatedAt: Date.now() - 1000 * 60 * 48 },
+            { id: 'p5', code: 'SMB-005', name: 'Indomie Goreng Dus (Isi 40)', category: 'Sembako', unit: 'dus', packQty: 40, baseUnit: 'bks', price: 118000, prevPrice: 115000, stock: 12, minStock: 4, updatedAt: Date.now() - 1000 * 60 * 90 },
+            { id: 'p6', code: 'MNM-001', name: 'Kopi Kapal Api Special Renteng', category: 'Minuman', unit: 'renteng', packQty: 10, baseUnit: 'sachet', price: 18500, prevPrice: 17000, stock: 3, minStock: 5, updatedAt: Date.now() - 1000 * 60 * 180 },
+            { id: 'p7', code: 'RMH-001', name: 'Sunlight Jeruk Nipis 650ml', category: 'Kebutuhan Rumah', unit: 'pouch', packQty: 1, baseUnit: 'pouch', price: 12500, prevPrice: 13500, stock: 22, minStock: 6, updatedAt: Date.now() - 1000 * 60 * 240 },
+            { id: 'p8', code: 'BMB-001', name: 'Kecap Manis Bango 520ml', category: 'Bumbu Dapur', unit: 'pouch', packQty: 1, baseUnit: 'pouch', price: 23000, prevPrice: null, stock: 9, minStock: 5, updatedAt: Date.now() - 1000 * 60 * 15 }
         ];
 
         const CHECK_ICON = `<svg class="w-3.5 h-3.5 text-brand-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
@@ -1113,12 +1140,14 @@
         let viewMode = 'grid';
         let selectedCategory = 'ALL';
         let selectedStatus = 'ALL';
+        let selectedStockStatus = 'ALL';
         let selectedSort = 'newest';
         let lastFilteredProducts = [];
         let openDropdownName = null;
         let currentAccent = 'emerald';
         let currentFont = 'Plus Jakarta Sans';
         let inlineEditingId = null;
+        let inlineStockEditingId = null;
         let uploadedImageBase64 = null;
         let uploadedImageMime = 'image/jpeg';
         let pendingAIItems = [];
@@ -1145,12 +1174,20 @@
             { value: 'NEW', label: 'Produk Baru' },
             { value: 'SAME', label: 'Harga Tetap' }
         ];
+        const STOCK_STATUS_OPTIONS = [
+            { value: 'ALL', label: 'Semua Stok' },
+            { value: 'AVAILABLE', label: 'Tersedia (Aman)' },
+            { value: 'LOW', label: 'Menipis' },
+            { value: 'OUT', label: 'Habis' }
+        ];
         const SORT_OPTIONS = [
             { value: 'newest', label: 'Update Terbaru' },
             { value: 'name_asc', label: 'Nama A–Z' },
             { value: 'name_desc', label: 'Nama Z–A' },
             { value: 'price_asc', label: 'Harga Termurah' },
             { value: 'price_desc', label: 'Harga Termahal' },
+            { value: 'stock_asc', label: 'Stok Terendah' },
+            { value: 'stock_desc', label: 'Stok Tertinggi' },
             { value: 'unit_price_asc', label: 'Satuan Isi Termurah' },
             { value: 'unit_price_desc', label: 'Satuan Isi Termahal' },
             { value: 'diff_desc', label: 'Selisih Terbesar' }
@@ -1206,20 +1243,6 @@
                 localStorage.setItem(UNITS_KEY, JSON.stringify(customUnits));
             } catch {}
             if (typeof window.pushCloudState === 'function') window.pushCloudState();
-        }
-
-        function renderModalBaseUnitOptions() {
-            const el = document.getElementById('modalBaseUnitOptionsList');
-            const currentVal = document.getElementById('prodBaseUnit')?.value || 'pcs';
-            if (!el) return;
-            const list = [...new Set([...getAllUnits(), currentVal])];
-            el.innerHTML = list.map(unit => {
-                const active = unit === currentVal;
-                return `<button type="button" data-unit-value="${escapeHTML(unit)}" onclick="selectModalBaseUnit(this.dataset.unitValue)" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-left transition-colors ${active ? 'bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200'}">
-                    <span class="truncate">${escapeHTML(unit)}</span>
-                    ${active ? CHECK_ICON : ''}
-                </button>`;
-            }).join('');
         }
 
         function switchMasterTab(tab) {
@@ -1292,10 +1315,21 @@
         }
 
         function renameUnit(oldName) {
-            const newNameRaw = prompt(`Ubah nama satuan isi "${oldName}" menjadi:`, oldName);
-            if (newNameRaw === null) return;
-            const newName = newNameRaw.trim().toLowerCase();
-            if (!newName || newName === oldName) return;
+            const safeOld = escapeHTML(oldName);
+            const row = [...document.querySelectorAll('#unitManagerList > div')].find(el => el.querySelector('button[data-unit]')?.dataset.unit === oldName);
+            if (!row) return;
+            row.innerHTML = `<form onsubmit="submitRenameUnit(event, this.dataset.old)" data-old="${safeOld}" class="flex items-center gap-2 w-full">
+                <input type="text" value="${safeOld}" required class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-brand-500 text-xs focus-brand">
+                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold">Simpan</button>
+                <button type="button" onclick="renderUnitManagerList()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">Batal</button>
+            </form>`;
+            row.querySelector('input')?.focus();
+        }
+
+        function submitRenameUnit(e, oldName) {
+            e.preventDefault();
+            const newName = (e.target.querySelector('input')?.value || '').trim().toLowerCase();
+            if (!newName || newName === oldName) { renderUnitManagerList(); return; }
             const exists = getAllUnits().some(u => u.toLowerCase() === newName && u.toLowerCase() !== oldName.toLowerCase());
             if (exists) {
                 showToast(`Satuan isi "${newName}" sudah digunakan.`, 'error');
@@ -1315,10 +1349,6 @@
 
         function deleteUnit(unitName) {
             const count = products.filter(p => (p.baseUnit || 'pcs') === unitName).length;
-            const msg = count > 0
-                ? `Satuan isi "${unitName}" masih dipakai oleh ${count} produk. Produk akan dipindahkan ke "pcs". Lanjutkan?`
-                : `Hapus satuan isi "${unitName}"?`;
-            if (!confirm(msg)) return;
             customUnits = customUnits.filter(u => u.toLowerCase() !== unitName.toLowerCase());
             if (count > 0) {
                 products = products.map(p => (p.baseUnit || 'pcs') === unitName ? { ...p, baseUnit: 'pcs' } : p);
@@ -1420,6 +1450,7 @@
             renderFontOptions();
             renderThemeOptions();
             renderStatusOptions();
+            renderStockStatusOptions();
             renderSortOptions();
             renderModalBaseUnitOptions();
         }
@@ -1486,7 +1517,7 @@
             const el = document.getElementById('modalBaseUnitOptionsList');
             const currentVal = document.getElementById('prodBaseUnit')?.value || 'pcs';
             if (!el) return;
-            const list = [...new Set([...BASE_UNIT_OPTIONS, currentVal])];
+            const list = [...new Set([...getAllUnits(), currentVal])];
             el.innerHTML = list.map(unit => {
                 const active = unit === currentVal;
                 return `<button type="button" data-unit-value="${escapeHTML(unit)}" onclick="selectModalBaseUnit(this.dataset.unitValue)" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-left transition-colors ${active ? 'bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200'}">
@@ -1552,10 +1583,21 @@
         }
 
         function renameCategory(oldName) {
-            const newNameRaw = prompt(`Ubah nama kategori "${oldName}" menjadi:`, oldName);
-            if (newNameRaw === null) return;
-            const newName = newNameRaw.trim();
-            if (!newName || newName === oldName) return;
+            const safeOld = escapeHTML(oldName);
+            const row = [...document.querySelectorAll('#categoryManagerList > div')].find(el => el.querySelector('button[data-cat]')?.dataset.cat === oldName);
+            if (!row) return;
+            row.innerHTML = `<form onsubmit="submitRenameCategory(event, this.dataset.old)" data-old="${safeOld}" class="flex items-center gap-2 w-full">
+                <input type="text" value="${safeOld}" required class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-brand-500 text-xs focus-brand">
+                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold">Simpan</button>
+                <button type="button" onclick="renderCategoryManagerList()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">Batal</button>
+            </form>`;
+            row.querySelector('input')?.focus();
+        }
+
+        function submitRenameCategory(e, oldName) {
+            e.preventDefault();
+            const newName = (e.target.querySelector('input')?.value || '').trim();
+            if (!newName || newName === oldName) { renderCategoryManagerList(); return; }
             const exists = getAllCategories().some(c => c.toLowerCase() === newName.toLowerCase() && c.toLowerCase() !== oldName.toLowerCase());
             if (exists) {
                 showToast(`Kategori "${newName}" sudah digunakan.`, 'error');
@@ -1579,10 +1621,6 @@
 
         function deleteCategory(catName) {
             const count = products.filter(p => p.category === catName).length;
-            const msg = count > 0
-                ? `Kategori "${catName}" masih memiliki ${count} produk. Produk akan dipindahkan ke "Lainnya". Lanjutkan?`
-                : `Hapus kategori "${catName}"?`;
-            if (!confirm(msg)) return;
             customCategories = customCategories.filter(c => c.toLowerCase() !== catName.toLowerCase());
             if (count > 0) {
                 products = products.map(p => p.category === catName ? { ...p, category: 'Lainnya' } : p);
@@ -1666,6 +1704,28 @@
             applyFilters();
         }
 
+        function renderStockStatusOptions() {
+            const el = document.getElementById('stockStatusOptionsList');
+            if (!el) return;
+            el.innerHTML = STOCK_STATUS_OPTIONS.map(opt => {
+                const active = opt.value === selectedStockStatus;
+                return `<button type="button" onclick="selectStockStatus('${opt.value}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-left transition-colors ${active ? 'bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200'}">
+                    <span>${escapeHTML(opt.label)}</span>
+                    ${active ? CHECK_ICON : ''}
+                </button>`;
+            }).join('');
+        }
+
+        function selectStockStatus(val) {
+            selectedStockStatus = val;
+            const found = STOCK_STATUS_OPTIONS.find(o => o.value === val);
+            const lbl = document.getElementById('label-stockStatus');
+            if (lbl) lbl.textContent = found ? found.label : 'Semua Stok';
+            renderStockStatusOptions();
+            closeAllDropdowns();
+            applyFilters();
+        }
+
         function renderSortOptions() {
             const el = document.getElementById('sortOptionsList');
             if (!el) return;
@@ -1732,16 +1792,13 @@
             if (typeof window.pushCloudState === 'function') window.pushCloudState();
         }
 
-        function addHistoryLog(productName, oldPrice, newPrice, source) {
-            historyLogs.unshift({
-                id: 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-                timestamp: Date.now(),
-                productName,
-                oldPrice,
-                newPrice,
-                source
-            });
-            if (historyLogs.length > 150) historyLogs = historyLogs.slice(0, 150);
+        function calcUnitPrice(price, packQty) {
+            const p = Number(price);
+            const q = Number(packQty);
+            if (!isFinite(p) || p <= 0) return 0;
+            if (!isFinite(q) || q <= 0) return p;
+            const res = p / q;
+            return isFinite(res) ? res : 0;
         }
 
         // =================== FORMATTERS ===================
@@ -1773,12 +1830,24 @@
             return 'SAME';
         }
 
-        function calcUnitPrice(price, packQty) {
-            const p = Number(price);
-            const q = Number(packQty);
-            if (!isFinite(p) || p < 0) return 0;
-            if (!isFinite(q) || q <= 0) return p;
-            return p / q;
+        function normalizeStock(val, fallback = 0) {
+            const n = parseInt(val, 10);
+            return isFinite(n) && n >= 0 ? n : fallback;
+        }
+
+        function getStockStatus(item) {
+            const stock = normalizeStock(item.stock, 0);
+            const minStock = normalizeStock(item.minStock, 5);
+            if (stock <= 0) return 'OUT';
+            if (stock <= minStock) return 'LOW';
+            return 'AVAILABLE';
+        }
+
+        function renderStockBadge(item) {
+            const st = getStockStatus(item);
+            if (st === 'OUT') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">Habis</span>`;
+            if (st === 'LOW') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">Menipis</span>`;
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">Aman</span>`;
         }
 
         // =================== UI REFRESH & RENDER ===================
@@ -1820,6 +1889,10 @@
             if (elCats) elCats.textContent = `${new Set(products.map(p => p.category)).size} Kategori aktif`;
             if (elUp) elUp.textContent = products.filter(p => getPriceStatus(p) === 'UP').length;
             if (elDown) elDown.textContent = products.filter(p => getPriceStatus(p) === 'DOWN').length;
+            const elLowStock = document.getElementById('kpiLowStock');
+            const elOutStock = document.getElementById('kpiOutStock');
+            if (elLowStock) elLowStock.textContent = products.filter(p => getStockStatus(p) === 'LOW').length;
+            if (elOutStock) elOutStock.textContent = `${products.filter(p => getStockStatus(p) === 'OUT').length} stok habis`;
             if (elLast) {
                 elLast.textContent = products.length > 0
                     ? formatRelativeTime(Math.max(...products.map(p => p.updatedAt || 0)))
@@ -1849,7 +1922,7 @@
         function applyFilters() {
             const searchEl = document.getElementById('searchInput');
             const q = (searchEl?.value || '').trim().toLowerCase();
-            const isFiltered = q !== '' || selectedCategory !== 'ALL' || selectedStatus !== 'ALL' || selectedSort !== 'newest';
+            const isFiltered = q !== '' || selectedCategory !== 'ALL' || selectedStatus !== 'ALL' || selectedStockStatus !== 'ALL' || selectedSort !== 'newest';
             const resetBtn = document.getElementById('btnResetFilters');
             if (resetBtn) resetBtn.classList.toggle('hidden', !isFiltered);
 
@@ -1857,7 +1930,8 @@
                 const matchQ = !q || p.name.toLowerCase().includes(q) || (p.code && p.code.toLowerCase().includes(q));
                 const matchCat = selectedCategory === 'ALL' || p.category === selectedCategory;
                 const matchStatus = selectedStatus === 'ALL' || getPriceStatus(p) === selectedStatus;
-                return matchQ && matchCat && matchStatus;
+                const matchStock = selectedStockStatus === 'ALL' || getStockStatus(p) === selectedStockStatus;
+                return matchQ && matchCat && matchStatus && matchStock;
             });
 
             filtered.sort((a, b) => {
@@ -1865,6 +1939,8 @@
                 if (selectedSort === 'name_desc') return b.name.localeCompare(a.name);
                 if (selectedSort === 'price_asc') return a.price - b.price;
                 if (selectedSort === 'price_desc') return b.price - a.price;
+                if (selectedSort === 'stock_asc') return normalizeStock(a.stock, 0) - normalizeStock(b.stock, 0);
+                if (selectedSort === 'stock_desc') return normalizeStock(b.stock, 0) - normalizeStock(a.stock, 0);
                 if (selectedSort === 'unit_price_asc') return calcUnitPrice(a.price, a.packQty) - calcUnitPrice(b.price, b.packQty);
                 if (selectedSort === 'unit_price_desc') return calcUnitPrice(b.price, b.packQty) - calcUnitPrice(a.price, a.packQty);
                 if (selectedSort === 'diff_desc') {
@@ -1895,6 +1971,10 @@
             if (selectedStatus !== 'ALL') {
                 const stObj = STATUS_OPTIONS.find(o => o.value === selectedStatus);
                 chips.push({ label: `Status: ${escapeHTML(stObj ? stObj.label : selectedStatus)}`, action: "removeFilterChip('status')" });
+            }
+            if (selectedStockStatus !== 'ALL') {
+                const stkObj = STOCK_STATUS_OPTIONS.find(o => o.value === selectedStockStatus);
+                chips.push({ label: `Stok: ${escapeHTML(stkObj ? stkObj.label : selectedStockStatus)}`, action: "removeFilterChip('stockStatus')" });
             }
             if (selectedSort !== 'newest') {
                 const sortObj = SORT_OPTIONS.find(o => o.value === selectedSort);
@@ -1929,6 +2009,11 @@
                 const lbl = document.getElementById('label-status');
                 if (lbl) lbl.textContent = 'Semua Status';
                 renderStatusOptions();
+            } else if (type === 'stockStatus') {
+                selectedStockStatus = 'ALL';
+                const lbl = document.getElementById('label-stockStatus');
+                if (lbl) lbl.textContent = 'Semua Stok';
+                renderStockStatusOptions();
             } else if (type === 'sort') {
                 selectedSort = 'newest';
                 const lbl = document.getElementById('label-sort');
@@ -1955,9 +2040,11 @@
             list.forEach((p, idx) => {
                 const st = getPriceStatus(p);
                 const statusTag = st === 'UP' ? ' (↑ Naik)' : st === 'DOWN' ? ' (↓ Turun)' : st === 'NEW' ? ' (Baru)' : '';
+                const stkSt = getStockStatus(p);
+                const stockLabel = stkSt === 'OUT' ? 'Habis' : stkSt === 'LOW' ? `Menipis (${normalizeStock(p.stock, 0)})` : `Tersedia (${normalizeStock(p.stock, 0)})`;
                 const unitPrice = formatRupiah(calcUnitPrice(p.price, p.packQty));
                 lines.push(`${idx + 1}. *${p.name}*`);
-                lines.push(`   ${formatRupiah(p.price)} / ${p.unit} (${unitPrice}/${p.baseUnit || 'pcs'})${statusTag}`);
+                lines.push(`   ${formatRupiah(p.price)} / ${p.unit} (${unitPrice}/${p.baseUnit || 'pcs'})${statusTag} • Stok: ${stockLabel}`);
             });
             lines.push(``);
             lines.push(`_Harga dapat berubah sewaktu-waktu. Hubungi kami untuk pemesanan._`);
@@ -1998,15 +2085,19 @@
             if (searchEl) searchEl.value = '';
             selectedCategory = 'ALL';
             selectedStatus = 'ALL';
+            selectedStockStatus = 'ALL';
             selectedSort = 'newest';
             const lCat = document.getElementById('label-category');
             const lStat = document.getElementById('label-status');
+            const lStock = document.getElementById('label-stockStatus');
             const lSort = document.getElementById('label-sort');
             if (lCat) lCat.textContent = 'Semua Kategori';
             if (lStat) lStat.textContent = 'Semua Status';
+            if (lStock) lStock.textContent = 'Semua Stok';
             if (lSort) lSort.textContent = 'Update Terbaru';
             renderCategoryOptions('');
             renderStatusOptions();
+            renderStockStatusOptions();
             renderSortOptions();
             applyFilters();
             showToast('Filter dan pencarian direset.', 'info');
@@ -2033,37 +2124,48 @@
             if (viewMode === 'grid') {
                 container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">` +
                     list.map(item => `
-                        <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500/50 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                        <div class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between h-full">
                             <div>
-                                <div class="flex items-start justify-between gap-2 mb-2.5">
+                                <div class="flex items-center justify-between gap-2 mb-3">
                                     <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium truncate max-w-[140px]">${escapeHTML(item.category)}</span>
+                                    ${renderStockBadge(item)}
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHTML(item.name)}</h3>
+                                <div class="mt-1 flex items-center justify-between gap-2">
+                                    <p class="text-[11px] text-slate-400 font-mono truncate">${escapeHTML(item.code || '-')} • /${escapeHTML(item.unit)}</p>
                                     ${renderBadge(item)}
                                 </div>
-                                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug mb-1">${escapeHTML(item.name)}</h3>
-                                <p class="text-[11px] text-slate-400 font-mono">${escapeHTML(item.code || '-')} • /${escapeHTML(item.unit)}</p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-                                <div class="flex items-end justify-between gap-2">
-                                    <div>
-                                        ${item.prevPrice !== null && item.prevPrice !== item.price ? `<p class="text-[11px] text-slate-400 line-through">${formatRupiah(item.prevPrice)}</p>` : ''}
-                                        <p class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">${formatRupiah(item.price)}</p>
-                                        <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-brand-500 text-[10px] font-semibold">${formatRupiah(calcUnitPrice(item.price, item.packQty))} / ${escapeHTML(item.baseUnit || 'pcs')}</span>
+                            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                                <div>
+                                    ${item.prevPrice !== null && item.prevPrice !== item.price ? `<p class="text-[11px] text-slate-400 line-through tabular-nums">${formatRupiah(item.prevPrice)}</p>` : ''}
+                                    <p class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums">${formatRupiah(item.price)}</p>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-brand-500 text-[10px] font-semibold tabular-nums">${formatRupiah(calcUnitPrice(item.price, item.packQty))} / ${escapeHTML(item.baseUnit || 'pcs')}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 tabular-nums truncate">${normalizeStock(item.stock, 0)} <span class="font-normal text-[10px] text-slate-400">${escapeHTML(item.unit)}</span></span>
+                                    <div class="inline-flex items-center gap-1 shrink-0">
+                                        <button type="button" onclick="adjustStock('${escapeHTML(item.id)}', -1)" title="Stok Keluar (-1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:border-rose-400 hover:text-rose-600 text-xs font-bold flex items-center justify-center transition-colors">-</button>
+                                        <button type="button" onclick="adjustStock('${escapeHTML(item.id)}', 1)" title="Stok Masuk (+1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:border-emerald-400 hover:text-emerald-600 text-xs font-bold flex items-center justify-center transition-colors">+</button>
                                     </div>
-                                    <div class="flex items-center gap-1">
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <p class="text-[10px] text-slate-400 truncate">Update: ${formatRelativeTime(item.updatedAt)}</p>
+                                    <div class="flex items-center gap-1 shrink-0">
                                         <button onclick="openManualModal('${escapeHTML(item.id)}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">${ICON_EDIT}</button>
                                         <button onclick="deleteProduct('${escapeHTML(item.id)}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">${ICON_TRASH}</button>
                                     </div>
                                 </div>
-                                <p class="text-[10px] text-slate-400 mt-2">Update: ${formatRelativeTime(item.updatedAt)}</p>
                             </div>
                         </div>`).join('') + `</div>`;
             } else {
-                container.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto custom-scroll w-full"><table class="w-full min-w-[1040px] text-left border-collapse">
-                        <thead><tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                container.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto custom-scroll w-full"><table class="w-full min-w-[1160px] text-left border-collapse">
+                        <thead class="sticky top-0 z-10"><tr class="bg-slate-50 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             <th class="py-3.5 px-4 min-w-[200px]">Produk</th>
                             <th class="py-3.5 px-4 whitespace-nowrap">Kategori</th>
                             <th class="py-3.5 px-4 text-center whitespace-nowrap">Isi / Kemasan</th>
+                            <th class="py-3.5 px-4 text-center whitespace-nowrap">Stok</th>
                             <th class="py-3.5 px-4 text-right whitespace-nowrap">Harga Lama</th>
                             <th class="py-3.5 px-4 text-right whitespace-nowrap">Harga Baru</th>
                             <th class="py-3.5 px-4 text-right whitespace-nowrap">Harga Satuan Isi</th>
@@ -2077,33 +2179,54 @@
                                     <td class="py-3 px-4 min-w-[200px]"><div class="font-semibold text-slate-900 dark:text-white">${escapeHTML(item.name)}</div><div class="text-[11px] text-slate-400 font-mono">${escapeHTML(item.code || '-')} • /${escapeHTML(item.unit)}</div></td>
                                     <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">${escapeHTML(item.category)}</span></td>
                                     <td class="py-3 px-4 text-center whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">${Number(item.packQty) || 1} ${escapeHTML(item.baseUnit || 'pcs')} / ${escapeHTML(item.unit)}</td>
+                                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5">
+                                            <button type="button" onclick="adjustStock('${escapeHTML(item.id)}', -1)" title="Stok Keluar (-1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 text-xs font-bold">-</button>
+                                            ${inlineStockEditingId === item.id ? `
+                                                <input type="number" id="inlineStockInput_${escapeHTML(item.id)}" value="${normalizeStock(item.stock, 0)}" min="0"
+                                                    onkeydown="handleInlineStockKey(event, '${escapeHTML(item.id)}')"
+                                                    onblur="saveInlineStock('${escapeHTML(item.id)}')"
+                                                    class="w-16 px-1.5 py-0.5 text-center text-xs font-bold rounded-lg bg-white dark:bg-slate-800 border-2 border-brand-500 focus-brand">
+                                            ` : `
+                                                <button type="button" onclick="startInlineStockEdit('${escapeHTML(item.id)}')" title="Klik untuk edit cepat stok" class="min-w-[2.25rem] px-1.5 py-0.5 rounded-md font-bold text-xs hover:bg-brand-50 dark:hover:bg-slate-800 hover:text-brand-600">
+                                                    ${normalizeStock(item.stock, 0)}
+                                                </button>
+                                            `}
+                                            <button type="button" onclick="adjustStock('${escapeHTML(item.id)}', 1)" title="Stok Masuk (+1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 hover:text-emerald-600 text-xs font-bold">+</button>
+                                        </div>
+                                        <div class="mt-0.5">${renderStockBadge(item)}</div>
+                                    </td>
                                     <td class="py-3 px-4 text-right whitespace-nowrap text-xs text-slate-400 ${item.prevPrice !== null && item.prevPrice !== item.price ? 'line-through' : ''}">${item.prevPrice !== null ? formatRupiah(item.prevPrice) : '-'}</td>
                                     <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-slate-900 dark:text-white">
                                         ${inlineEditingId === item.id ? `
                                             <input type="number" id="inlinePriceInput_${escapeHTML(item.id)}" value="${Number(item.price) || 0}" min="0"
                                                 onkeydown="handleInlinePriceKey(event, '${escapeHTML(item.id)}')"
                                                 onblur="saveInlinePrice('${escapeHTML(item.id)}')"
-                                                class="w-28 px-2 py-1 text-right text-xs font-bold rounded-lg bg-brand-50 dark:bg-slate-800 border border-brand-500 text-slate-900 dark:text-white focus-brand">
+                                                class="w-28 px-2 py-1 text-right text-xs font-bold rounded-lg bg-white dark:bg-slate-800 border-2 border-brand-500 focus-brand">
                                         ` : `
-                                            <button type="button" onclick="startInlinePriceEdit('${escapeHTML(item.id)}')" title="Klik untuk edit cepat harga" class="inline-flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                                                <span>${formatRupiah(item.price)}</span>
-                                                <svg class="w-3 h-3 opacity-0 group-hover:opacity-70 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                            <button type="button" onclick="startInlinePriceEdit('${escapeHTML(item.id)}')" title="Klik untuk edit cepat harga" class="px-2 py-1 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 hover:text-brand-600 transition-colors">
+                                                ${formatRupiah(item.price)}
                                             </button>
                                         `}
                                     </td>
-                                    <td class="py-3 px-4 text-right whitespace-nowrap text-xs font-semibold text-brand-700 dark:text-brand-500">${formatRupiah(calcUnitPrice(item.price, item.packQty))} <span class="font-normal text-slate-400">/${escapeHTML(item.baseUnit || 'pcs')}</span></td>
+                                    <td class="py-3 px-4 text-right whitespace-nowrap text-xs font-semibold text-brand-700 dark:text-brand-500">${formatRupiah(calcUnitPrice(item.price, item.packQty))} / ${escapeHTML(item.baseUnit || 'pcs')}</td>
                                     <td class="py-3 px-4 text-center whitespace-nowrap">${renderBadge(item)}</td>
-                                    <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatRelativeTime(item.updatedAt)}</td>
-                                    <td class="py-3 px-4 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/90 border-l border-slate-100 dark:border-slate-800">
-                                        <button onclick="openManualModal('${escapeHTML(item.id)}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-700 transition-colors">${ICON_EDIT}</button>
-                                        <button onclick="deleteProduct('${escapeHTML(item.id)}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 ml-1 transition-colors">${ICON_TRASH}</button>
+                                    <td class="py-3 px-4 whitespace-nowrap text-[11px] text-slate-400">${formatRelativeTime(item.updatedAt)}</td>
+                                    <td class="py-3 px-4 text-right whitespace-nowrap sticky right-0 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/50 border-l border-slate-100 dark:border-slate-800">
+                                        <div class="inline-flex items-center gap-1">
+                                            <button onclick="openManualModal('${escapeHTML(item.id)}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">${ICON_EDIT}</button>
+                                            <button onclick="deleteProduct('${escapeHTML(item.id)}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">${ICON_TRASH}</button>
+                                        </div>
                                     </td>
-                                </tr>`).join('')}
-                        </tbody></table></div></div>`;
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table></div>
+                </div>`;
             }
         }
 
-        // =================== GOOGLE SHEETS SYNC ===================
+        // =================== GOOGLE SHEETS SYNC (MULTI-FORMAT) ===================
         function switchSheetTab(tab) {
             const isConnect = tab === 'connect';
             document.getElementById('panelSheetConnect')?.classList.toggle('hidden', !isConnect);
@@ -2128,8 +2251,8 @@
             switchSheetTab('connect');
             const input = document.getElementById('sheetUrlInput');
             if (input) input.value = localStorage.getItem(SHEET_URL_KEY) || '';
-            const status = document.getElementById('sheetSyncStatus');
-            if (status) status.classList.add('hidden');
+            const statusEl = document.getElementById('sheetSyncStatus');
+            if (statusEl) statusEl.classList.add('hidden');
             const modal = document.getElementById('sheetModal');
             if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
         }
@@ -2139,15 +2262,24 @@
             if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
         }
 
-        function convertSheetUrlToCsv(rawUrl) {
+        function convertSheetUrlToFormat(rawUrl, format = 'tsv') {
             const url = String(rawUrl || '').trim();
             if (!url) return '';
-            if (url.includes('output=csv') || url.includes('format=csv')) return url;
+            // Link Publish to web (/d/e/2PACX-...)
+            if (url.includes('/d/e/')) {
+                const base = url.split('?')[0].replace(/\/pubhtml|\/pub$/, '/pub');
+                const gidMatch = url.match(/gid=(\d+)/);
+                const gidParam = gidMatch ? `&gid=${gidMatch[1]}&single=true` : '';
+                if (format === 'xlsx') return `${base}?output=xlsx${gidParam}`;
+                if (format === 'csv') return `${base}?output=csv${gidParam}`;
+                return `${base}?output=tsv${gidParam}`;
+            }
+            // Link share/edit biasa (/d/SPREADSHEET_ID/)
             const match = url.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
             if (match) {
                 const gidMatch = url.match(/gid=(\d+)/);
                 const gidParam = gidMatch ? `&gid=${gidMatch[1]}` : '';
-                return `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv${gidParam}`;
+                return `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=${format}${gidParam}`;
             }
             return url;
         }
@@ -2173,6 +2305,23 @@
             textarea.remove();
         }
 
+        function parseDelimitedTextRows(text) {
+            const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) return [];
+            const first = lines[0];
+            const delim = first.includes('\t') ? '\t' : first.includes(';') ? ';' : ',';
+            const headers = first.split(delim).map(h => h.replace(/^"|"$/g, '').trim());
+            const items = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(delim).map(c => c.replace(/^"|"$/g, '').trim());
+                const obj = {};
+                headers.forEach((h, idx) => obj[h] = cols[idx] ?? '');
+                const mapped = mapObjectToProduct(obj);
+                if (mapped) items.push(mapped);
+            }
+            return items;
+        }
+
         async function syncFromGoogleSheet(autoApply = false) {
             const rawUrl = (document.getElementById('sheetUrlInput')?.value || '').trim();
             const statusEl = document.getElementById('sheetSyncStatus');
@@ -2182,33 +2331,63 @@
             }
             localStorage.setItem(SHEET_URL_KEY, rawUrl);
             updateKPIs();
-            const csvUrl = convertSheetUrlToCsv(rawUrl);
 
             if (statusEl) {
                 statusEl.className = 'text-xs p-3 rounded-xl border border-brand-200 bg-brand-50 text-brand-700 dark:bg-slate-800 dark:border-slate-700 dark:text-brand-500';
-                statusEl.textContent = 'Menarik data dari Google Sheets...';
+                statusEl.textContent = 'Menarik data dari Google Sheets (TSV / XLSX / CSV)...';
                 statusEl.classList.remove('hidden');
             }
 
             try {
-                const res = await fetch(csvUrl);
-                if (!res.ok) throw new Error(`HTTP ${res.status}. Pastikan akses spreadsheet publik/publish CSV.`);
-                const text = await res.text();
-                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-                if (lines.length < 2) throw new Error('Spreadsheet kosong atau belum memiliki baris data.');
-                const delim = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : ',';
-                const headers = lines[0].split(delim).map(h => h.replace(/^"|"$/g, '').trim());
-                const items = [];
-                for (let i = 1; i < lines.length; i++) {
-                    const cols = lines[i].split(delim).map(c => c.replace(/^"|"$/g, '').trim());
-                    const obj = {};
-                    headers.forEach((h, idx) => obj[h] = cols[idx] ?? '');
-                    const mapped = mapObjectToProduct(obj);
-                    if (mapped) items.push(mapped);
-                }
-                if (items.length === 0) throw new Error('Tidak ditemukan kolom Nama Produk & Harga yang valid.');
+                let items = [];
+                let usedFormat = 'TSV';
 
-                lastImportSource = 'Google Sheets';
+                // 1) Coba TSV terlebih dahulu (bebas bentrok koma / titik koma)
+                try {
+                    const tsvUrl = convertSheetUrlToFormat(rawUrl, 'tsv');
+                    const res = await fetch(tsvUrl);
+                    if (res.ok) {
+                        const text = await res.text();
+                        if (!text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
+                            items = parseDelimitedTextRows(text);
+                        }
+                    }
+                } catch {}
+
+                // 2) Fallback ke XLSX via SheetJS jika TSV belum menghasilkan data
+                if (items.length === 0 && typeof XLSX !== 'undefined') {
+                    try {
+                        const xlsxUrl = convertSheetUrlToFormat(rawUrl, 'xlsx');
+                        const res = await fetch(xlsxUrl);
+                        if (res.ok) {
+                            const buf = await res.arrayBuffer();
+                            const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+                            const sheet = wb.Sheets[wb.SheetNames[0]];
+                            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+                            items = rows.map(mapObjectToProduct).filter(Boolean);
+                            usedFormat = 'XLSX';
+                        }
+                    } catch {}
+                }
+
+                // 3) Fallback ke CSV auto-detect (',' atau ';')
+                if (items.length === 0) {
+                    const csvUrl = convertSheetUrlToFormat(rawUrl, 'csv');
+                    const res = await fetch(csvUrl);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}. Pastikan akses spreadsheet publik / Publish to web.`);
+                    const text = await res.text();
+                    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+                        throw new Error('Link mengembalikan halaman HTML, bukan data spreadsheet. Gunakan Publish to web (.tsv/.xlsx/.csv).');
+                    }
+                    items = parseDelimitedTextRows(text);
+                    usedFormat = 'CSV';
+                }
+
+                if (items.length === 0) {
+                    throw new Error('Tidak ditemukan kolom Nama Produk & Harga yang valid di baris ke-1.');
+                }
+
+                lastImportSource = `Google Sheets (${usedFormat})`;
                 if (autoApply) {
                     closeSheetModal();
                     renderAIConfirmation(items);
@@ -2217,7 +2396,7 @@
                     closeSheetModal();
                     openUploadModal();
                     renderAIConfirmation(items);
-                    showToast(`${items.length} item berhasil ditarik dari Google Sheets.`);
+                    showToast(`${items.length} item berhasil ditarik via ${usedFormat}.`);
                 }
             } catch (err) {
                 if (statusEl) {
@@ -2249,6 +2428,8 @@
             document.getElementById('label-modalBaseUnit').textContent = 'pcs';
             document.getElementById('prodCategory').value = 'Sembako';
             document.getElementById('label-modalCategory').textContent = 'Sembako';
+            document.getElementById('prodStock').value = 0;
+            document.getElementById('prodMinStock').value = 5;
             document.getElementById('manualModalTitle').textContent = id ? 'Edit Data Produk' : 'Tambah Produk';
             if (id) {
                 const p = products.find(x => x.id === id);
@@ -2262,6 +2443,8 @@
                 document.getElementById('prodCategory').value = p.category;
                 document.getElementById('label-modalCategory').textContent = p.category;
                 document.getElementById('prodPrice').value = p.price;
+                document.getElementById('prodStock').value = normalizeStock(p.stock, 0);
+                document.getElementById('prodMinStock').value = normalizeStock(p.minStock, 5);
             }
             renderModalCategoryOptions();
             renderModalBaseUnitOptions();
@@ -2282,6 +2465,8 @@
             const baseUnit = document.getElementById('prodBaseUnit').value.trim() || 'pcs';
             const category = document.getElementById('prodCategory').value.trim() || 'Lainnya';
             const price = normalizePrice(document.getElementById('prodPrice').value);
+            const stock = normalizeStock(document.getElementById('prodStock').value, 0);
+            const minStock = normalizeStock(document.getElementById('prodMinStock').value, 5);
 
             if (!name || price <= 0) {
                 showToast('Pastikan nama produk dan harga valid.', 'error');
@@ -2295,38 +2480,41 @@
                     if (old.price !== price) {
                         addHistoryLog(name, old.price, price, 'Edit Manual');
                     }
-                    products[idx] = { ...old, name, code, unit, packQty, baseUnit, category, prevPrice: old.price !== price ? old.price : old.prevPrice, price, updatedAt: Date.now() };
+                    const oldStock = normalizeStock(old.stock, 0);
+                    if (oldStock !== stock) {
+                        addHistoryLog(name, oldStock, stock, 'Ubah Stok (Manual)', 'stock');
+                    }
+                    products[idx] = { ...old, name, code, unit, packQty, baseUnit, category, stock, minStock, prevPrice: old.price !== price ? old.price : old.prevPrice, price, updatedAt: Date.now() };
                     showToast(`Produk "${name}" diperbarui.`);
                 }
             } else {
                 products.unshift({
                     id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
                     code: code || `PRD-${Math.floor(100 + Math.random() * 900)}`,
-                    name, category, unit, packQty, baseUnit, price, prevPrice: null, updatedAt: Date.now()
+                    name, category, unit, packQty, baseUnit, price, prevPrice: null, stock, minStock, updatedAt: Date.now()
                 });
                 addHistoryLog(name, null, price, 'Tambah Baru');
                 showToast(`Produk baru "${name}" ditambahkan.`);
             }
             saveData(); closeManualModal(); refreshUI();
         }
+
         function deleteProduct(id) {
-            const p = products.find(x => x.id === id);
-            if (!p) return;
-            products = products.filter(x => x.id !== id);
-            saveData(); refreshUI();
-            showToast(`"${p.name}" dihapus.`, 'info');
+            const idx = products.findIndex(p => p.id === id);
+            if (idx === -1) return;
+            const removed = products[idx];
+            products.splice(idx, 1);
+            saveData();
+            refreshUI();
+            showToast(`Produk "${removed.name}" telah dihapus.`, 'info');
         }
 
-        // =================== INLINE QUICK EDIT HARGA DI TABEL ===================
         function startInlinePriceEdit(id) {
             inlineEditingId = id;
             applyFilters();
             setTimeout(() => {
                 const input = document.getElementById(`inlinePriceInput_${id}`);
-                if (input) {
-                    input.focus();
-                    input.select();
-                }
+                if (input) { input.focus(); input.select(); }
             }, 20);
         }
 
@@ -2347,17 +2535,86 @@
             const newPrice = normalizePrice(input?.value);
             inlineEditingId = null;
             const idx = products.findIndex(p => p.id === id);
-            if (idx === -1) {
+            if (idx === -1) { applyFilters(); return; }
+            if (newPrice <= 0) {
+                showToast('Harga harus lebih dari Rp 0.', 'error');
                 applyFilters();
                 return;
             }
             const old = products[idx];
-            if (newPrice > 0 && newPrice !== old.price) {
-                addHistoryLog(old.name, old.price, newPrice, 'Edit Cepat Tabel');
+            if (newPrice !== old.price) {
+                addHistoryLog(old.name, old.price, newPrice, 'Edit Cepat Tabel', 'price');
                 products[idx] = { ...old, prevPrice: old.price, price: newPrice, updatedAt: Date.now() };
                 saveData();
                 refreshUI();
                 showToast(`Harga "${old.name}" diubah ke ${formatRupiah(newPrice)}.`);
+            } else {
+                applyFilters();
+            }
+        }
+
+        function addHistoryLog(productName, oldPrice, newPrice, source, type = 'price') {
+            historyLogs.unshift({
+                id: 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                timestamp: Date.now(),
+                productName,
+                oldPrice,
+                newPrice,
+                source,
+                type
+            });
+            if (historyLogs.length > 150) historyLogs = historyLogs.slice(0, 150);
+        }
+
+        function adjustStock(id, delta) {
+            const idx = products.findIndex(p => p.id === id);
+            if (idx === -1) return;
+            const old = products[idx];
+            const prevStock = normalizeStock(old.stock, 0);
+            const nextStock = Math.max(0, prevStock + delta);
+            if (nextStock === prevStock) return;
+            products[idx] = { ...old, stock: nextStock, updatedAt: Date.now() };
+            addHistoryLog(old.name, prevStock, nextStock, delta > 0 ? 'Stok Masuk' : 'Stok Keluar', 'stock');
+            saveData();
+            refreshUI();
+            showToast(`Stok "${old.name}": ${prevStock} → ${nextStock} ${old.unit}.`, 'info');
+        }
+
+        function startInlineStockEdit(id) {
+            inlineStockEditingId = id;
+            applyFilters();
+            setTimeout(() => {
+                const input = document.getElementById(`inlineStockInput_${id}`);
+                if (input) { input.focus(); input.select(); }
+            }, 20);
+        }
+
+        function handleInlineStockKey(e, id) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveInlineStock(id);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                inlineStockEditingId = null;
+                applyFilters();
+            }
+        }
+
+        function saveInlineStock(id) {
+            if (inlineStockEditingId !== id) return;
+            const input = document.getElementById(`inlineStockInput_${id}`);
+            const newStock = normalizeStock(input?.value, 0);
+            inlineStockEditingId = null;
+            const idx = products.findIndex(p => p.id === id);
+            if (idx === -1) { applyFilters(); return; }
+            const old = products[idx];
+            const prevStock = normalizeStock(old.stock, 0);
+            if (newStock !== prevStock) {
+                products[idx] = { ...old, stock: newStock, updatedAt: Date.now() };
+                addHistoryLog(old.name, prevStock, newStock, 'Edit Cepat Stok', 'stock');
+                saveData();
+                refreshUI();
+                showToast(`Stok "${old.name}" diubah ke ${newStock} ${old.unit}.`);
             } else {
                 applyFilters();
             }
@@ -2373,14 +2630,16 @@
                 listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">Belum ada riwayat perubahan harga yang tercatat.</div>`;
             } else {
                 listEl.innerHTML = historyLogs.map(log => {
+                    const isStock = log.type === 'stock';
                     const isNew = log.oldPrice === null || log.oldPrice === undefined;
                     const diff = isNew ? 0 : log.newPrice - log.oldPrice;
+                    const fmtVal = (v) => isStock ? `${normalizeStock(v, 0)} unit` : formatRupiah(v);
                     const diffBadge = isNew
                         ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">Baru</span>`
                         : diff > 0
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">+${formatRupiah(diff)}</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isStock ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400'}">+${fmtVal(diff)}</span>`
                         : diff < 0
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">-${formatRupiah(Math.abs(diff))}</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isStock ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'}">-${fmtVal(Math.abs(diff))}</span>`
                         : `<span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500">Tetap</span>`;
                     return `<div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div>
@@ -2388,8 +2647,8 @@
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${formatDateTime(log.timestamp)} • Sumber: <span class="font-medium text-brand-600">${escapeHTML(log.source)}</span></p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-slate-400 ${!isNew ? 'line-through' : ''}">${isNew ? '-' : formatRupiah(log.oldPrice)}</span>
-                            <span class="font-bold text-slate-900 dark:text-white">→ ${formatRupiah(log.newPrice)}</span>
+                            <span class="text-slate-400 ${!isNew ? 'line-through' : ''}">${isNew ? '-' : fmtVal(log.oldPrice)}</span>
+                            <span class="font-bold text-slate-900 dark:text-white">→ ${fmtVal(log.newPrice)}</span>
                             ${diffBadge}
                         </div>
                     </div>`;
@@ -2463,6 +2722,8 @@
                     p.prevPrice ?? '',
                     p.price,
                     unitPrice,
+                    normalizeStock(p.stock, 0),
+                    normalizeStock(p.minStock, 5),
                     formatDateTime(p.updatedAt)
                 ].join(',');
             });
@@ -2629,8 +2890,12 @@
             const packQty = isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
             const baseUnit = String(findVal(['satuan isi', 'baseunit']) ?? 'pcs').trim() || 'pcs';
             const category = String(findVal(['kategori', 'category', 'grup', 'jenis']) ?? 'Lainnya').trim() || 'Lainnya';
+            const rawStock = findVal(['stok', 'stock', 'qty']);
+            const rawMinStock = findVal(['stok min', 'min stock', 'minstock', 'batas stok']);
+            const stock = rawStock !== undefined && rawStock !== '' ? normalizeStock(rawStock, 0) : undefined;
+            const minStock = rawMinStock !== undefined && rawMinStock !== '' ? normalizeStock(rawMinStock, 5) : undefined;
             if (!name || price <= 0) return null;
-            return { name, price, unit, packQty, baseUnit, category };
+            return { name, price, unit, packQty, baseUnit, category, stock, minStock };
         }
 
         function processSelectedFile(file) {
@@ -2987,7 +3252,9 @@
                     if (idx > -1) {
                         const old = products[idx];
                         if (old.price !== it.price) addHistoryLog(it.name, old.price, it.price, lastImportSource);
-                        products[idx] = { ...old, prevPrice: old.price !== it.price ? old.price : old.prevPrice, price: it.price, unit: it.unit || old.unit, packQty: it.packQty || old.packQty || 1, baseUnit: it.baseUnit || old.baseUnit || 'pcs', category: it.category || old.category, updatedAt: now };
+                        const nextStock = it.stock !== undefined ? it.stock : normalizeStock(old.stock, 0);
+                        const nextMinStock = it.minStock !== undefined ? it.minStock : normalizeStock(old.minStock, 5);
+                        products[idx] = { ...old, prevPrice: old.price !== it.price ? old.price : old.prevPrice, price: it.price, unit: it.unit || old.unit, packQty: it.packQty || old.packQty || 1, baseUnit: it.baseUnit || old.baseUnit || 'pcs', category: it.category || old.category, stock: nextStock, minStock: nextMinStock, updatedAt: now };
                         upd++;
                     }
                 } else {
@@ -3001,6 +3268,8 @@
                         baseUnit: it.baseUnit || 'pcs',
                         price: it.price,
                         prevPrice: null,
+                        stock: it.stock !== undefined ? it.stock : 0,
+                        minStock: it.minStock !== undefined ? it.minStock : 5,
                         updatedAt: now
                     });
                     addHistoryLog(it.name, null, it.price, `${lastImportSource} (Baru)`);
@@ -3228,6 +3497,8 @@
         function setCloudStatus(state, label) {
             cloudStatus = state;
             const dot = document.getElementById('cloudHeaderDot');
+            const headerPill = document.getElementById('headerSyncPill');
+            const headerText = document.getElementById('headerSyncText');
             const kpi = document.getElementById('kpiCloudStatus');
             const modalText = document.getElementById('cloudModalStatusText');
             const modalBadge = document.getElementById('cloudModalBadge');
@@ -3238,7 +3509,17 @@
                 ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse'
                 : 'w-2 h-2 rounded-full bg-slate-400';
 
-            if (dot) dot.className = dotClass;
+            if (dot) dot.className = dotClass.replace('w-2 h-2', 'w-1.5 h-1.5');
+            if (headerText) {
+                headerText.textContent = state === 'online' ? 'Realtime' : state === 'syncing' ? 'Sync...' : 'Lokal';
+            }
+            if (headerPill) {
+                headerPill.className = state === 'online'
+                    ? 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
+                    : state === 'syncing'
+                    ? 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
+                    : 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400';
+            }
             if (kpi) {
                 kpi.innerHTML = `<span class="${dotClass.replace('w-2 h-2', 'w-1.5 h-1.5')}"></span>${label}`;
                 kpi.className = state === 'online'
@@ -3286,9 +3567,12 @@
                     if (Array.isArray(data.products)) products = data.products;
                     if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs;
                     if (Array.isArray(data.customCategories)) customCategories = data.customCategories;
+                    if (Array.isArray(data.customUnits)) customUnits = data.customUnits;
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
                     localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
                     localStorage.setItem(CATEGORIES_KEY, JSON.stringify(customCategories));
+                    localStorage.setItem(UNITS_KEY, JSON.stringify(customUnits));
+                    renderModalBaseUnitOptions();
                     refreshUI();
                 } finally {
                     suppressNextPush = false;
@@ -3312,6 +3596,7 @@
                     products,
                     historyLogs,
                     customCategories,
+                    customUnits,
                     updatedAt: Date.now(),
                     updatedBy: currentUser.uid
                 });
