@@ -38,6 +38,7 @@
     .bg-brand { background-color: var(--brand-600); }
     .bg-brand:hover { background-color: var(--brand-700); }
     .bg-brand-soft { background-color: var(--brand-50); color: var(--brand-700); }
+    .dark .bg-brand-soft { background-color: color-mix(in srgb, var(--brand-500) 20%, transparent); color: var(--brand-100); }
     .text-brand { color: var(--brand-600); }
     .border-brand { border-color: var(--brand-500); }
     .ring-brand:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 25%, transparent); }
@@ -74,18 +75,14 @@
     .dark .nav-divider { background-color: #334155; }
     @media (max-width: 860px) {
       .header-inner { flex-direction: column; align-items: stretch; gap: 0.625rem; }
-      .header-actions {
-        justify-content: flex-start;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-      }
+      .header-actions { justify-content: flex-start; flex-wrap: wrap; gap: 0.4rem; }
       .nav-divider { display: none !important; }
     }
     .tools-menu-panel {
       position: fixed;
       width: 280px;
       max-width: calc(100vw - 1.5rem);
-      max-height: min(75vh, calc(100vh - 5rem));
+      max-height: min(78vh, calc(100vh - 5rem));
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
@@ -100,7 +97,6 @@
       border-radius: 28px; box-shadow: 0 25px 60px -15px rgba(15,23,42,.35);
       border: 8px solid #1e293b; overflow: hidden; min-height: calc(100vh - 32px);
     }
-
     body.mobile-preview .header-inner { flex-direction: column; align-items: stretch; gap: 0.625rem; }
     body.mobile-preview .header-actions { justify-content: flex-start; flex-wrap: wrap; gap: 0.4rem; }
     body.mobile-preview .nav-divider { display: none !important; }
@@ -118,9 +114,7 @@
       background: color-mix(in srgb, var(--brand-500) 65%, transparent);
       border-radius: 9999px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: var(--brand-600);
-    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: var(--brand-600); }
 
     /* Custom Dropdown Modern */
     .ms-wrap { position: relative; width: 100%; }
@@ -143,18 +137,11 @@
       .header-inner { padding-top: 0.625rem; padding-bottom: 0.625rem; }
       .ms-panel { max-height: 13.5rem; }
     }
-    @media (max-width: 480px) {
-      .mobile-grid-1 { grid-template-columns: 1fr !important; }
-    }
     @media (max-width: 360px) {
       .kpi-grid { grid-template-columns: 1fr !important; }
     }
-    .table-scroll-hint {
-      display: none;
-    }
-    @media (max-width: 768px) {
-      .table-scroll-hint { display: inline-flex; }
-    }
+    .table-scroll-hint { display: none; }
+    @media (max-width: 768px) { .table-scroll-hint { display: inline-flex; } }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     @media print {
       header, .no-print, #toastContainer, #readOnlyBanner { display: none !important; }
@@ -168,7 +155,7 @@
     <!-- Banner Mode Lihat Saja (Read-Only) -->
     <div id="readOnlyBanner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200/80 dark:border-amber-800/60 px-4 py-2 text-center text-xs sm:text-sm text-amber-800 dark:text-amber-200">
       <i class="fa-solid fa-eye mr-1.5"></i>
-      <span class="font-semibold">Mode Lihat Saja</span> — Anda hanya dapat melihat daftar harga & stok.
+      <span class="font-semibold">Mode Lihat Saja (Read-Only)</span> — Anda hanya dapat melihat, mencari, dan memfilter daftar harga & stok.
     </div>
 
     <!-- Header / Navigasi -->
@@ -185,7 +172,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-current"></span> Lokal
               </span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">Manajemen Harga & Stok Barang</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1">Manajemen Daftar Harga & Stok Barang</p>
           </div>
         </div>
 
@@ -297,7 +284,17 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Kategori</label>
-            <input type="hidden" id="prodCat" /><div id="prodCatMount" class="mt-1"></div>
+            <input type="hidden" id="prodCat" />
+            <div class="mt-1 flex items-center gap-1.5">
+              <div id="prodCatMount" class="flex-1 min-w-0"></div>
+              <button type="button" onclick="toggleQuickAdd('cat')" title="Tambah kategori baru" class="w-9 h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-brand-soft hover:text-brand hover:border-brand/40 text-xs font-bold shrink-0 transition flex items-center justify-center">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+            <div id="quickAddCatWrap" class="hidden mt-1.5 flex gap-1.5">
+              <input id="quickAddCatInput" type="text" placeholder="Kategori baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmQuickAddCat();}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
+              <button type="button" onclick="confirmQuickAddCat()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white shrink-0">Simpan</button>
+            </div>
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Harga (Rp)</label>
@@ -307,9 +304,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Satuan Jual</label>
-            <input type="hidden" id="prodUnit" /><div id="prodUnitMount" class="mt-1"></div>
+            <input type="hidden" id="prodUnit" />
+            <div class="mt-1 flex items-center gap-1.5">
+              <div id="prodUnitMount" class="flex-1 min-w-0"></div>
+              <button type="button" onclick="toggleQuickAdd('unit')" title="Tambah satuan jual baru" class="w-9 h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-brand-soft hover:text-brand hover:border-brand/40 text-xs font-bold shrink-0 transition flex items-center justify-center">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
             <div id="quickAddUnitWrap" class="hidden mt-1.5 flex gap-1.5">
-              <input id="quickAddUnitInput" type="text" placeholder="Satuan baru..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
+              <input id="quickAddUnitInput" type="text" placeholder="Satuan baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmQuickAddUnit();}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
               <button type="button" onclick="confirmQuickAddUnit()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white shrink-0">Simpan</button>
             </div>
           </div>
@@ -319,7 +322,17 @@
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Satuan Isi</label>
-            <input type="hidden" id="prodBaseUnit" /><div id="prodBaseUnitMount" class="mt-1"></div>
+            <input type="hidden" id="prodBaseUnit" />
+            <div class="mt-1 flex items-center gap-1.5">
+              <div id="prodBaseUnitMount" class="flex-1 min-w-0"></div>
+              <button type="button" onclick="toggleQuickAdd('baseUnit')" title="Tambah satuan isi baru" class="w-9 h-[38px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-brand-soft hover:text-brand hover:border-brand/40 text-xs font-bold shrink-0 transition flex items-center justify-center">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+            <div id="quickAddBaseUnitWrap" class="hidden mt-1.5 flex gap-1.5">
+              <input id="quickAddBaseUnitInput" type="text" placeholder="Satuan isi baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();confirmQuickAddBaseUnit();}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
+              <button type="button" onclick="confirmQuickAddBaseUnit()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white shrink-0">Simpan</button>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -344,14 +357,19 @@
   <div id="masterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
     <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base">Master Data (Kategori & Satuan)</h3>
+        <div>
+          <h3 class="font-bold text-base">Master Data (Kategori & Satuan)</h3>
+          <p id="masterSaveStatus" class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
+            <i class="fa-solid fa-circle-check text-[10px]"></i><span>Tersimpan otomatis di perangkat</span>
+          </p>
+        </div>
         <button onclick="closeModal('masterModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto custom-scroll">
+      <div class="p-5 space-y-4 max-h-[68vh] overflow-y-auto custom-scroll">
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kategori Produk</h4>
           <div class="flex gap-2 mb-2">
-            <input id="newCatInput" placeholder="Tambah kategori baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <input id="newCatInput" placeholder="Tambah kategori baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterItem('cat');}" class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
             <button onclick="addMasterItem('cat')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white">Tambah</button>
           </div>
           <div id="masterCatList" class="space-y-1.5"></div>
@@ -359,11 +377,28 @@
         <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Satuan (Jual & Isi)</h4>
           <div class="flex gap-2 mb-2">
-            <input id="newUnitInput" placeholder="Tambah satuan baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <input id="newUnitInput" placeholder="Tambah satuan baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterItem('unit');}" class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
             <button onclick="addMasterItem('unit')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white">Tambah</button>
           </div>
           <div id="masterUnitList" class="space-y-1.5"></div>
         </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="exportMasterJSON()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-download mr-1 text-indigo-500"></i> Ekspor
+          </button>
+          <label class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            <i class="fa-solid fa-upload mr-1 text-violet-500"></i> Impor
+            <input type="file" accept=".json" onchange="importMasterJSON(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="resetMasterToDefault()" title="Reset ke daftar kategori & satuan bawaan" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100/70">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Bawaan
+          </button>
+        </div>
+        <button type="button" onclick="saveMasterDataExplicit()" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand text-white shadow-sm">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Master Data
+        </button>
       </div>
     </div>
   </div>
@@ -434,6 +469,7 @@
           <div id="lastSyncInfo" class="hidden px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
             <i class="fa-solid fa-circle-check"></i><span></span>
           </div>
+
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
             <label class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Tarik Data (Publish to Web TSV / CSV)</label>
             <input id="sheetReadUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=tsv" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
@@ -444,21 +480,35 @@
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 space-y-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">2. Push ke Database (Apps Script Web App /exec)</label>
-            <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 font-mono" />
+          <div class="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <i class="fa-solid fa-lock mr-1"></i> Password Pull Database
+            </label>
+            <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80">
+              Digunakan untuk melindungi aksi tarik data (*pull*) dari Google Sheets agar data lokal tidak tertimpa secara tidak sengaja. (Default: <code>hargaku123</code>)
+            </p>
             <div class="flex flex-wrap gap-2">
-              <button onclick="saveAppsScriptUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900">Simpan URL API</button>
-              <button onclick="pushToGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push ke Database</button>
+              <input id="pullPasswordSetting" type="text" placeholder="Masukkan password pull..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl text-xs border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 font-mono" />
+              <button onclick="savePullPassword()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white">Simpan Password</button>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 space-y-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">3. Password Tarik Data (Pull Database)</label>
-            <p class="text-[11px] text-amber-700/80 dark:text-amber-300/80">Password ini diminta setiap kali Anda menarik data manual dari Google Sheets. Default: <code>hargaku123</code></p>
-            <div class="flex gap-2">
-              <input id="pullPasswordSetting" type="password" placeholder="Masukkan password baru..." class="flex-1 px-3 py-2 rounded-xl text-xs border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 font-mono" />
-              <button onclick="savePullPassword()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0">Simpan Password</button>
+          <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">2. Push ke Database (Apps Script Web App /exec)</label>
+            <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 font-mono" />
+            <div class="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-emerald-200/70 dark:border-emerald-800/50">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">Auto-Push ke Google Sheets</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis kirim perubahan setelah 1.2 detik</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="autoPushToggle" type="checkbox" onchange="toggleAutoPush(this.checked)" class="sr-only peer" />
+                <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4"></div>
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="saveAppsScriptUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900">Simpan URL API</button>
+              <button onclick="pushToGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push ke Database</button>
             </div>
           </div>
         </div>
@@ -517,7 +567,7 @@
     });
     sheet.getRange(2, 1, rows.length, 11).setValues(rows);
     return ContentService.createTextOutput(JSON.stringify({
-      status: "ok", message: rows.length + " produk berhasil disimpan ke Spreadsheet."
+      status: "ok", message: rows.length + " produk & master data berhasil disimpan."
     })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
@@ -532,7 +582,7 @@
           <ol class="list-decimal list-inside space-y-2">
             <li>Buat tab bernama <b>Produk</b> dengan header baris 1: <code>Nama Produk, Kategori, Harga, Satuan, Isi, Satuan Isi, Stok, Stok Min, Harga Satuan Isi, Status Stok, Update Terakhir</code>.</li>
             <li><b>Untuk Tarik Data (Read):</b> Klik <i>File → Bagikan → Publikasikan ke web</i>, pilih tab <b>Produk</b> dan format <b>TSV</b> (disarankan) atau <b>CSV</b>, lalu salin link ke tab <i>Tarik & Push Sync</i>.</li>
-            <li><b>Untuk Push Data (Write):</b> Klik <i>Ekstensi → Apps Script</i>, tempel kode dari tab sebelah, klik <i>Deploy → New deployment → Web app</i>.</li>
+            <li><b>Untuk Push Data (Write):</b> Klik <i>Ekstensi → Apps Script</i>, tempel kode dari tab sebelah, klik <i>Deploy → New deployment → Web app</i>. Kode ini juga otomatis menyimpan daftar <b>Kategori & Satuan</b> ke tab <b>Master</b>.</li>
             <li>Set <b>Execute as:</b> Me, <b>Who has access:</b> Anyone. Salin URL yang berakhiran <code>/exec</code> ke kolom Push di Tab 1.</li>
             <li>Jika rumus di Google Sheets muncul error, ubah tanda titik koma (<code>;</code>) di rumus <code>IFERROR</code> dan <code>IF</code> menjadi koma (<code>,</code>) sesuai locale spreadsheet Anda.</li>
           </ol>
@@ -584,11 +634,11 @@
 
   <!-- MODAL: Riwayat Update -->
   <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
-    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[80vh]">
+    <div class="w-full max-w-lg max-h-[80vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Riwayat Perubahan Harga & Stok</h3>
         <div class="flex items-center gap-2">
-          <button onclick="clearHistoryLogs()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Hapus Riwayat</button>
+          <button onclick="clearHistoryLogs()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 edit-only">Hapus Riwayat</button>
           <button onclick="closeModal('historyModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
@@ -707,6 +757,8 @@
     let historyLogs = [];
     let viewMode = localStorage.getItem('hargaku_view') || 'grid';
     let filterState = { cat: 'all', price: 'all', stock: 'all', sort: 'name_asc' };
+    let autoPushTimer = null;
+    let autoPushStatus = 'idle'; // 'idle' | 'pending' | 'syncing' | 'synced' | 'error'
 
     // Deteksi Mode Lihat Saja (Read-Only) dari parameter URL
     const urlParams = new URLSearchParams(window.location.search);
@@ -718,6 +770,11 @@
     const calcUnitPrice = p => (Number(p.packQty) > 0 ? (Number(p.price) || 0) / Number(p.packQty) : 0);
     const getStockStatus = p => (Number(p.stock) <= 0 ? 'empty' : Number(p.stock) <= Number(p.minStock) ? 'low' : 'safe');
     const getPullPassword = () => localStorage.getItem('hargaku_pull_password') || DEFAULT_PULL_PASSWORD;
+    const isAutoPushEnabled = () => {
+      const saved = localStorage.getItem('hargaku_autopush');
+      if (saved === null) return true; // aktif secara default jika URL /exec tersedia
+      return saved === '1';
+    };
 
     function applyReadOnlyUI() {
       if (!isReadOnly) return;
@@ -749,26 +806,68 @@
       document.getElementById('sheetReadUrl').value = sheetUrlToUse;
       document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_gas_url') || DEFAULT_GAS_URL;
       document.getElementById('pullPasswordSetting').value = getPullPassword();
+      const autoToggle = document.getElementById('autoPushToggle');
+      if (autoToggle) autoToggle.checked = isAutoPushEnabled();
 
       applyReadOnlyUI();
       updateConnBadge();
       updateLastSyncUI();
     }
 
+    function toggleAutoPush(enabled) {
+      localStorage.setItem('hargaku_autopush', enabled ? '1' : '0');
+      updateConnBadge();
+      showToast(enabled ? 'Auto-Push Google Sheets diaktifkan.' : 'Auto-Push Google Sheets dinonaktifkan.', 'info');
+      if (enabled) scheduleAutoPush();
+    }
+
+    function scheduleAutoPush() {
+      if (isReadOnly || !isAutoPushEnabled()) return;
+      const url = (document.getElementById('appsScriptUrl')?.value || localStorage.getItem('hargaku_gas_url') || '').trim();
+      if (!url || !url.includes('/exec')) return;
+      autoPushStatus = 'pending';
+      updateConnBadge();
+      if (autoPushTimer) clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => {
+        pushToGoogleSheets(true);
+      }, 1200);
+    }
+
     function updateConnBadge() {
       const badge = document.getElementById('connStatusBadge');
       if (!badge) return;
+      if (isReadOnly) {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Lihat Saja';
+        return;
+      }
+      if (autoPushStatus === 'pending' || autoPushStatus === 'syncing') {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Menyimpan...';
+        return;
+      }
+      if (autoPushStatus === 'synced') {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Tersinkron';
+        return;
+      }
+      if (autoPushStatus === 'error') {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Gagal Sync';
+        return;
+      }
       const hasSheet = !!(localStorage.getItem('hargaku_sheet_url') || localStorage.getItem('hargaku_gas_url') || sharedSheetParam);
       badge.innerHTML = hasSheet
         ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sheets'
-        : '<span class="w-1.5 h-1.5 rounded-full bg-current"></span> Lokal';
+        : '<span class="w-1.5 h-1.5 rounded-full bg-current"></span> Offline/Lokal';
     }
 
-    function saveAll() {
-      localStorage.setItem('hargaku_products', JSON.stringify(products));
-      localStorage.setItem('hargaku_categories', JSON.stringify(categories));
-      localStorage.setItem('hargaku_units', JSON.stringify(units));
-      localStorage.setItem('hargaku_history', JSON.stringify(historyLogs.slice(0, 100)));
+    function saveAll(skipAutoPush = false) {
+      try {
+        localStorage.setItem('hargaku_products', JSON.stringify(products));
+        localStorage.setItem('hargaku_categories', JSON.stringify(categories));
+        localStorage.setItem('hargaku_units', JSON.stringify(units));
+        localStorage.setItem('hargaku_history', JSON.stringify(historyLogs.slice(0, 100)));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage:', e);
+      }
+      if (!skipAutoPush) scheduleAutoPush();
     }
 
     function addHistoryLog(type, text) {
@@ -1121,8 +1220,19 @@
       const bCatVal = bulkCatVal || document.getElementById('bulkCat').value || 'all';
       const bTypeVal = bulkTypeVal || document.getElementById('bulkType').value || 'percent';
 
+      // Dropdown Kategori dengan opsi "+ Tambah kategori baru"
       document.getElementById('prodCat').value = catVal;
-      buildModernDropdown('prodCatMount', categories.map(c => ({ value: c, label: c })), catVal, v => {
+      buildModernDropdown('prodCatMount', [
+        ...categories.map(c => ({ value: c, label: c })),
+        { value: '__ADD_NEW__', label: '+ Tambah kategori baru', isAdd: true }
+      ], catVal, v => {
+        if (v === '__ADD_NEW__') {
+          const wrap = document.getElementById('quickAddCatWrap');
+          wrap.classList.remove('hidden');
+          document.getElementById('quickAddCatInput').focus();
+          return;
+        }
+        document.getElementById('quickAddCatWrap').classList.add('hidden');
         document.getElementById('prodCat').value = v;
         populateFormSelects(v, document.getElementById('prodUnit').value, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
       });
@@ -1144,8 +1254,19 @@
         populateFormSelects(document.getElementById('prodCat').value, v, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
       });
 
+      // Dropdown Satuan Isi dengan opsi "+ Tambah satuan baru"
       document.getElementById('prodBaseUnit').value = baseUnitVal;
-      buildModernDropdown('prodBaseUnitMount', units.map(u => ({ value: u, label: u })), baseUnitVal, v => {
+      buildModernDropdown('prodBaseUnitMount', [
+        ...units.map(u => ({ value: u, label: u })),
+        { value: '__ADD_NEW__', label: '+ Tambah satuan baru', isAdd: true }
+      ], baseUnitVal, v => {
+        if (v === '__ADD_NEW__') {
+          const wrap = document.getElementById('quickAddBaseUnitWrap');
+          wrap.classList.remove('hidden');
+          document.getElementById('quickAddBaseUnitInput').focus();
+          return;
+        }
+        document.getElementById('quickAddBaseUnitWrap').classList.add('hidden');
         document.getElementById('prodBaseUnit').value = v;
         populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodUnit').value, v, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
       });
@@ -1166,6 +1287,37 @@
       });
     }
 
+    function toggleQuickAdd(target) {
+      const map = {
+        cat: ['quickAddCatWrap', 'quickAddCatInput'],
+        unit: ['quickAddUnitWrap', 'quickAddUnitInput'],
+        baseUnit: ['quickAddBaseUnitWrap', 'quickAddBaseUnitInput']
+      };
+      const entry = map[target];
+      if (!entry) return;
+      const wrap = document.getElementById(entry[0]);
+      const input = document.getElementById(entry[1]);
+      const willShow = wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden', !willShow);
+      if (willShow && input) input.focus();
+    }
+
+    function confirmQuickAddCat() {
+      const inp = document.getElementById('quickAddCatInput');
+      const val = inp.value.trim();
+      if (!val) return showToast('Masukkan nama kategori terlebih dahulu.', 'error');
+      if (!categories.includes(val)) {
+        categories.push(val);
+        saveAll();
+      }
+      localStorage.setItem('hargaku_last_cat', val);
+      inp.value = '';
+      document.getElementById('quickAddCatWrap').classList.add('hidden');
+      populateFormSelects(val, document.getElementById('prodUnit').value, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+      renderFilters();
+      showToast(`Kategori "${val}" disimpan ke Master Kategori!`);
+    }
+
     function confirmQuickAddUnit() {
       const inp = document.getElementById('quickAddUnitInput');
       const val = inp.value.trim();
@@ -1174,10 +1326,26 @@
         units.push(val);
         saveAll();
       }
+      localStorage.setItem('hargaku_last_unit', val);
       inp.value = '';
       document.getElementById('quickAddUnitWrap').classList.add('hidden');
       populateFormSelects(document.getElementById('prodCat').value, val, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
       showToast(`Satuan "${val}" disimpan ke Master Satuan!`);
+    }
+
+    function confirmQuickAddBaseUnit() {
+      const inp = document.getElementById('quickAddBaseUnitInput');
+      const val = inp.value.trim();
+      if (!val) return showToast('Masukkan nama satuan isi terlebih dahulu.', 'error');
+      if (!units.includes(val)) {
+        units.push(val);
+        saveAll();
+      }
+      localStorage.setItem('hargaku_last_base_unit', val);
+      inp.value = '';
+      document.getElementById('quickAddBaseUnitWrap').classList.add('hidden');
+      populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodUnit').value, val, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+      showToast(`Satuan isi "${val}" disimpan ke Master Satuan!`);
     }
 
     function openProductModal(id = null) {
@@ -1190,14 +1358,23 @@
       document.getElementById('prodQty').value = p ? p.packQty : 1;
       document.getElementById('prodStock').value = p ? p.stock : 0;
       document.getElementById('prodMinStock').value = p ? p.minStock : 5;
+      document.getElementById('quickAddCatWrap').classList.add('hidden');
       document.getElementById('quickAddUnitWrap').classList.add('hidden');
+      document.getElementById('quickAddBaseUnitWrap').classList.add('hidden');
 
-      const sellUnit = p ? p.unit : (units[0] || 'pcs');
+      const lastCat = localStorage.getItem('hargaku_last_cat');
+      const lastUnit = localStorage.getItem('hargaku_last_unit');
+      const lastBaseUnit = localStorage.getItem('hargaku_last_base_unit');
+
+      const chosenCat = p ? p.category : (lastCat && categories.includes(lastCat) ? lastCat : categories[0]);
+      const sellUnit = p ? p.unit : (lastUnit && units.includes(lastUnit) ? lastUnit : (units[0] || 'pcs'));
+      const baseUnit = p ? p.baseUnit : (lastBaseUnit && units.includes(lastBaseUnit) ? lastBaseUnit : (units[0] || 'pcs'));
+
+      if (chosenCat && !categories.includes(chosenCat)) categories.push(chosenCat);
       if (sellUnit && !units.includes(sellUnit)) units.push(sellUnit);
-      const baseUnit = p ? p.baseUnit : (units[0] || 'pcs');
       if (baseUnit && !units.includes(baseUnit)) units.push(baseUnit);
 
-      populateFormSelects(p ? p.category : categories[0], sellUnit, baseUnit, 'all', 'percent');
+      populateFormSelects(chosenCat, sellUnit, baseUnit, 'all', 'percent');
       openModal('productModal');
     }
 
@@ -1216,10 +1393,12 @@
         minStock: Number(document.getElementById('prodMinStock').value) || 5,
         updatedAt: new Date().toISOString().slice(0, 10)
       };
-      // Pastikan kategori & satuan tersimpan di master data
       if (data.category && !categories.includes(data.category)) categories.push(data.category);
       if (data.unit && !units.includes(data.unit)) units.push(data.unit);
       if (data.baseUnit && !units.includes(data.baseUnit)) units.push(data.baseUnit);
+      localStorage.setItem('hargaku_last_cat', data.category);
+      localStorage.setItem('hargaku_last_unit', data.unit);
+      localStorage.setItem('hargaku_last_base_unit', data.baseUnit);
 
       if (id) {
         const p = products.find(x => x.id === id);
@@ -1262,6 +1441,88 @@
 
     // Master Data (Inline Edit tanpa prompt/confirm)
     function openMasterModal() { if (isReadOnly) return; renderMasterLists(); openModal('masterModal'); }
+    function saveMasterDataExplicit() {
+      const catInputs = document.querySelectorAll('#masterCatList input');
+      const unitInputs = document.querySelectorAll('#masterUnitList input');
+      catInputs.forEach((inp, idx) => {
+        const v = inp.value.trim();
+        const oldVal = categories[idx];
+        if (v && oldVal && v !== oldVal && !categories.includes(v)) {
+          categories[idx] = v;
+          products.forEach(p => { if (p.category === oldVal) p.category = v; });
+          if (filterState.cat === oldVal) filterState.cat = v;
+        }
+      });
+      unitInputs.forEach((inp, idx) => {
+        const v = inp.value.trim();
+        const oldVal = units[idx];
+        if (v && oldVal && v !== oldVal && !units.includes(v)) {
+          units[idx] = v;
+          products.forEach(p => {
+            if (p.baseUnit === oldVal) p.baseUnit = v;
+            if (p.unit === oldVal) p.unit = v;
+          });
+        }
+      });
+      saveAll();
+      renderMasterLists();
+      renderAll();
+      const statusEl = document.getElementById('masterSaveStatus');
+      if (statusEl) {
+        statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-[10px]"></i><span>Tersimpan (' + new Date().toLocaleTimeString('id-ID') + ')</span>';
+      }
+      showToast('Master Kategori & Satuan berhasil disimpan!', 'success');
+    }
+    function resetMasterToDefault() {
+      if (isReadOnly) return;
+      categories = [...DEFAULT_CATEGORIES];
+      units = [...DEFAULT_UNITS];
+      saveAll();
+      renderMasterLists();
+      renderAll();
+      const statusEl = document.getElementById('masterSaveStatus');
+      if (statusEl) {
+        statusEl.innerHTML = '<i class="fa-solid fa-circle-check text-[10px]"></i><span>Direset ke master bawaan (' + new Date().toLocaleTimeString('id-ID') + ')</span>';
+      }
+      showToast('Master Kategori & Satuan direset ke bawaan!', 'info');
+    }
+    function exportMasterJSON() {
+      const data = { categories, units, exportedAt: new Date().toISOString() };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = 'HargaKu_MasterData.json';
+      a.click();
+      showToast('Master Data JSON diunduh!');
+    }
+    function importMasterJSON(e) {
+      if (isReadOnly) return;
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          let added = 0;
+          if (Array.isArray(data.categories)) {
+            data.categories.forEach(c => {
+              const v = String(c).trim();
+              if (v && !categories.includes(v)) { categories.push(v); added++; }
+            });
+          }
+          if (Array.isArray(data.units)) {
+            data.units.forEach(u => {
+              const v = String(u).trim();
+              if (v && !units.includes(v)) { units.push(v); added++; }
+            });
+          }
+          saveAll(); renderMasterLists(); renderAll();
+          showToast(added ? `${added} item Master Data berhasil diimpor!` : 'Semua item sudah ada di Master Data.', 'success');
+        } catch {
+          showToast('File Master Data JSON tidak valid.', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
     function renderMasterLists() {
       const renderList = (arr, type, targetId) => {
         document.getElementById(targetId).innerHTML = arr.map((item, i) => `
@@ -1450,7 +1711,6 @@
           const unit = (r[3] || 'pcs').trim();
           const baseUnit = (r[5] || 'pcs').trim();
 
-          // Gabungkan kategori & satuan baru ke master data tanpa menghapus yang sudah ada
           if (cat && !categories.includes(cat)) categories.push(cat);
           if (unit && !units.includes(unit)) units.push(unit);
           if (baseUnit && !units.includes(baseUnit)) units.push(baseUnit);
@@ -1468,16 +1728,22 @@
         localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID'));
         updateLastSyncUI();
         if (!isReadOnly) addHistoryLog('sync', `Tarik dari Google Sheets: ${next.length} produk.`);
-        saveAll(); renderAll(); showToast(`${next.length} produk berhasil disinkronkan!`);
+        saveAll(true); renderAll(); showToast(`${next.length} produk berhasil disinkronkan!`);
       } catch (e) {
         showToast('Gagal tarik data: ' + e.message, 'error');
       }
     }
-    async function pushToGoogleSheets() {
-      const url = document.getElementById('appsScriptUrl').value.trim();
-      if (!url || !url.includes('/exec')) return showToast('Masukkan URL Web App Apps Script yang berakhiran /exec', 'error');
+    async function pushToGoogleSheets(isAuto = false) {
+      const url = (document.getElementById('appsScriptUrl')?.value || localStorage.getItem('hargaku_gas_url') || '').trim();
+      if (!url || !url.includes('/exec')) {
+        if (!isAuto) showToast('Masukkan URL Web App Apps Script yang berakhiran /exec', 'error');
+        return;
+      }
+      if (isReadOnly) return;
       try {
-        showToast('Mengirim data ke Google Sheets...', 'info');
+        autoPushStatus = 'syncing';
+        updateConnBadge();
+        if (!isAuto) showToast('Mengirim data ke Google Sheets...', 'info');
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
@@ -1486,9 +1752,13 @@
         });
         localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID'));
         updateLastSyncUI();
-        showToast('Data dikirim ke Google Sheets! Silakan cek tab Produk.', 'success');
+        autoPushStatus = 'synced';
+        updateConnBadge();
+        if (!isAuto) showToast('Data dikirim ke Google Sheets! Silakan cek tab Produk.', 'success');
       } catch (e) {
-        showToast('Gagal push: ' + e.message, 'error');
+        autoPushStatus = 'error';
+        updateConnBadge();
+        if (!isAuto) showToast('Gagal push: ' + e.message, 'error');
       }
     }
     function copyAppsScriptCode() {
@@ -1530,8 +1800,7 @@
       openModal('shareModal');
     }
     function copyShareLink() {
-      const val = document.getElementById('shareLinkInput').value;
-      copyTextSafe(val, 'Link lihat saja berhasil disalin!');
+      copyTextSafe(document.getElementById('shareLinkInput').value, 'Link lihat saja berhasil disalin!');
     }
 
     // Menu Alat & Utilitas
@@ -1594,7 +1863,7 @@
     function clearHistoryLogs() {
       if (isReadOnly || !historyLogs.length) return;
       historyLogs = [];
-      saveAll();
+      saveAll(true);
       openHistoryModal();
       showToast('Riwayat perubahan dibersihkan.', 'info');
     }
