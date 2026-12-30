@@ -1474,6 +1474,11 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
 
     loadData();
     renderAll();
+
+// Otomatis tarik data terbaru dari Google Sheets saat aplikasi dibuka di HP mana pun
+if (document.getElementById('sheetReadUrl').value.trim()) {
+  pullFromGoogleSheets();
+}
   </script>
 </body>
 </html>
