@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HargaKu — Manajemen Daftar Harga & Stok Barang</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
@@ -29,215 +26,61 @@
       --brand-600: #059669;
       --brand-700: #047857;
     }
-    [data-theme="ocean"]  { --brand-50:#eff6ff; --brand-100:#dbeafe; --brand-500:#3b82f6; --brand-600:#2563eb; --brand-700:#1d4ed8; }
+    [data-theme="ocean"] { --brand-50:#eff6ff; --brand-100:#dbeafe; --brand-500:#3b82f6; --brand-600:#2563eb; --brand-700:#1d4ed8; }
     [data-theme="violet"] { --brand-50:#f5f3ff; --brand-100:#ede9fe; --brand-500:#8b5cf6; --brand-600:#7c3aed; --brand-700:#6d28d9; }
-    [data-theme="amber"]  { --brand-50:#fffbeb; --brand-100:#fef3c7; --brand-500:#f59e0b; --brand-600:#d97706; --brand-700:#b45309; }
-    [data-theme="rose"]   { --brand-50:#fff1f2; --brand-100:#ffe4e6; --brand-500:#f43f5e; --brand-600:#e11d48; --brand-700:#be123c; }
+    [data-theme="amber"] { --brand-50:#fffbeb; --brand-100:#fef3c7; --brand-500:#f59e0b; --brand-600:#d97706; --brand-700:#b45309; }
+    [data-theme="rose"] { --brand-50:#fff1f2; --brand-100:#ffe4e6; --brand-500:#f43f5e; --brand-600:#e11d48; --brand-700:#be123c; }
 
-    /* Scroll padding agar anchor/focus tidak tertutup sticky header */
-    html {
-      scroll-padding-top: 6rem;
-    }
-    body {
-      font-family: var(--app-font);
-      transition: background-color .2s, color .2s;
-    }
-
+    html { scroll-padding-top: 6rem; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: var(--app-font); transition: background-color .2s, color .2s; }
+    .app-shell { width: 100%; max-width: 100%; overflow-x: clip; }
     .bg-brand { background-color: var(--brand-600); }
     .bg-brand:hover { background-color: var(--brand-700); }
     .bg-brand-soft { background-color: var(--brand-50); color: var(--brand-700); }
-    .dark .bg-brand-soft { background-color: color-mix(in srgb, var(--brand-500) 18%, transparent); color: var(--brand-100); }
     .text-brand { color: var(--brand-600); }
-    .dark .text-brand { color: var(--brand-500); }
     .border-brand { border-color: var(--brand-500); }
     .ring-brand:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 25%, transparent); }
 
-    /* Header & Navigasi Sticky Anti-Menutupi Konten */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      overflow: visible;
-    }
-    nav, .nav-wrapper {
-      overflow: visible;
-      position: relative;
-      z-index: 40;
-    }
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      min-width: 0;
-      flex-shrink: 0;
-    }
+    /* Navigasi Rapi & Anti-Terpotong */
+    header, nav, .nav-wrapper { overflow: visible !important; z-index: 40; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .header-brand { display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex-shrink: 0; }
     .header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      min-width: 0;
-      flex-wrap: nowrap;
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 0.5rem; min-width: 0; flex-wrap: nowrap;
     }
     .nav-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      height: 2.375rem;
-      padding: 0 0.875rem;
-      border-radius: 0.75rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      line-height: 1;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all .15s ease;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      height: 2.375rem; padding: 0 0.875rem; border-radius: 0.75rem;
+      font-size: 0.8125rem; font-weight: 500; line-height: 1;
+      white-space: nowrap; flex-shrink: 0; transition: all .15s ease;
     }
     .nav-btn-primary {
-      background-color: var(--brand-600);
-      color: #fff;
-      font-weight: 600;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+      background-color: var(--brand-600); color: #fff; font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,.08);
     }
-    .nav-btn-primary:hover {
-      background-color: var(--brand-700);
-      transform: translateY(-1px);
-    }
+    .nav-btn-primary:hover { background-color: var(--brand-700); transform: translateY(-1px); }
     .nav-btn-secondary {
-      background-color: #fff;
-      color: #334155;
+      background-color: #fff; color: #334155;
       border: 1px solid #e2e8f0;
     }
-    .nav-btn-secondary:hover {
-      background-color: #f8fafc;
-      border-color: #cbd5e1;
-      color: #0f172a;
-    }
+    .nav-btn-secondary:hover { background-color: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
     .dark .nav-btn-secondary {
-      background-color: #1e293b;
-      color: #e2e8f0;
-      border-color: #334155;
+      background-color: #1e293b; color: #e2e8f0; border-color: #334155;
     }
-    .dark .nav-btn-secondary:hover {
-      background-color: #334155;
-      border-color: #475569;
-    }
-    .nav-divider {
-      width: 1px;
-      height: 1.5rem;
-      background-color: #e2e8f0;
-      flex-shrink: 0;
-      margin: 0 0.125rem;
-    }
+    .dark .nav-btn-secondary:hover { background-color: #334155; border-color: #475569; }
+    .nav-divider { width: 1px; height: 1.5rem; background-color: #e2e8f0; flex-shrink: 0; margin: 0 0.125rem; }
     .dark .nav-divider { background-color: #334155; }
-
-    @media (max-width: 820px) {
-      html { scroll-padding-top: 8.5rem; }
-      .header-inner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-      }
+    @media (max-width: 860px) {
+      .header-inner { flex-direction: column; align-items: stretch; gap: 0.625rem; }
       .header-actions {
         justify-content: flex-start;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding: 2px 0;
+        flex-wrap: wrap;
+        gap: 0.4rem;
       }
-      .header-actions::-webkit-scrollbar { display: none; }
-      .nav-btn { min-height: 2.5rem; }
+      .nav-divider { display: none !important; }
     }
-
-    /* Mode Pratinjau Mobile (390px) */
-    body.mobile-preview { background: #cbd5e1; }
-    .dark body.mobile-preview, html.dark body.mobile-preview { background: #020617; }
-    body.mobile-preview .app-shell {
-      max-width: 390px !important;
-      margin: 16px auto !important;
-      border-radius: 28px;
-      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, .35);
-      border: 8px solid #1e293b;
-      overflow-x: hidden;
-      overflow-y: auto;
-      min-height: calc(100vh - 32px);
-      max-height: calc(100vh - 32px);
-    }
-
-    /* Scrollbar Kustom Modern (6px, Mengikuti Warna Tema) */
-    .custom-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--brand-500) transparent;
-      scroll-behavior: smooth;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-    }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background-color: color-mix(in srgb, var(--brand-500) 70%, transparent);
-      border-radius: 9999px;
-      transition: background-color .15s;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background-color: var(--brand-600);
-    }
-
-    /* Custom Dropdown Scrolling Modern */
-    .ms-wrap { position: relative; width: 100%; }
-    .ms-panel {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 6px);
-      max-height: 15.5rem;
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      padding: 0.375rem;
-      border-radius: 0.875rem;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      z-index: 65;
-      animation: msIn .14s ease-out;
-    }
-    /* Varian dropdown membuka ke atas (digunakan di bagian bawah Menu Alat) */
-    .ms-panel.ms-up {
-      top: auto;
-      bottom: calc(100% + 6px);
-      animation: msInUp .14s ease-out;
-    }
-    .ms-item {
-      width: 100%;
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.625rem;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      transition: background-color .12s ease, color .12s ease;
-    }
-    @keyframes msIn {
-      from { opacity: 0; transform: translateY(-4px) scale(.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes msInUp {
-      from { opacity: 0; transform: translateY(4px) scale(.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Panel Menu Alat (Fixed Position Anti-Terpotong) */
     .tools-menu-panel {
       position: fixed;
       width: 280px;
@@ -246,16 +89,75 @@
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      border-radius: 1rem;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      -webkit-overflow-scrolling: touch;
       z-index: 100;
-      animation: msIn .14s ease-out;
     }
 
+    /* Mobile Preview Mode */
+    body.mobile-preview { background: #cbd5e1; }
+    body.mobile-preview .app-shell {
+      max-width: 390px !important; margin: 16px auto !important; width: 100%;
+      border-radius: 28px; box-shadow: 0 25px 60px -15px rgba(15,23,42,.35);
+      border: 8px solid #1e293b; overflow: hidden; min-height: calc(100vh - 32px);
+    }
+
+    body.mobile-preview .header-inner { flex-direction: column; align-items: stretch; gap: 0.625rem; }
+    body.mobile-preview .header-actions { justify-content: flex-start; flex-wrap: wrap; gap: 0.4rem; }
+    body.mobile-preview .nav-divider { display: none !important; }
+    body.mobile-preview .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+    /* Custom Scrollbar Modern */
+    .custom-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--brand-500) transparent;
+      scroll-behavior: smooth;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--brand-500) 65%, transparent);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--brand-600);
+    }
+
+    /* Custom Dropdown Modern */
+    .ms-wrap { position: relative; width: 100%; }
+    .ms-panel {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+      max-height: 15.5rem;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      z-index: 65;
+      animation: msIn .14s ease-out;
+    }
+    .ms-panel.ms-up { top: auto; bottom: calc(100% + 6px); }
+    @keyframes msIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* Responsive Enhancements */
+    @media (max-width: 640px) {
+      .nav-btn { height: 2.25rem; padding: 0 0.7rem; font-size: 0.75rem; }
+      .header-inner { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+      .ms-panel { max-height: 13.5rem; }
+    }
+    @media (max-width: 480px) {
+      .mobile-grid-1 { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 360px) {
+      .kpi-grid { grid-template-columns: 1fr !important; }
+    }
+    .table-scroll-hint {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .table-scroll-hint { display: inline-flex; }
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     @media print {
-      header, .no-print, #toastContainer, #toolsMenuPanel { display: none !important; }
+      header, .no-print, #toastContainer { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
@@ -263,8 +165,8 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
   <div class="app-shell bg-slate-50 dark:bg-slate-950 min-h-screen">
 
-    <!-- Header & Navigasi Sticky -->
-    <header class="border-b border-slate-200/80 dark:border-slate-800 backdrop-blur-md bg-white/95 dark:bg-slate-900/95 shadow-sm">
+    <!-- Header / Navigasi -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 backdrop-blur-md bg-white/95 dark:bg-slate-900/95 shadow-sm">
       <div class="header-inner max-w-7xl mx-auto px-4 sm:px-6 py-3">
         <div class="header-brand">
           <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center font-bold shadow-sm shrink-0">
@@ -282,21 +184,21 @@
         </div>
 
         <nav class="header-actions no-print" aria-label="Menu utama">
-          <button type="button" onclick="openProductModal()" class="nav-btn nav-btn-primary">
+          <button onclick="openProductModal()" class="nav-btn nav-btn-primary">
             <i class="fa-solid fa-plus text-xs"></i><span>Produk</span>
           </button>
           <span class="nav-divider hidden sm:inline-block" aria-hidden="true"></span>
-          <button type="button" onclick="openUpdateModal()" class="nav-btn nav-btn-secondary">
+          <button onclick="openUpdateModal()" class="nav-btn nav-btn-secondary">
             <i class="fa-solid fa-bolt text-xs text-amber-500"></i><span>Update Harga</span>
           </button>
-          <button type="button" onclick="openMasterModal()" class="nav-btn nav-btn-secondary">
+          <button onclick="openMasterModal()" class="nav-btn nav-btn-secondary">
             <i class="fa-solid fa-layer-group text-xs text-brand"></i><span>Master Data</span>
           </button>
-          <button type="button" onclick="openSheetModal()" class="nav-btn nav-btn-secondary">
+          <button onclick="openSheetModal()" class="nav-btn nav-btn-secondary">
             <i class="fa-solid fa-table text-xs text-emerald-600"></i><span>Google Sheets</span>
           </button>
           <span class="nav-divider hidden sm:inline-block" aria-hidden="true"></span>
-          <button type="button" id="toolsMenuBtn" onclick="toggleToolsMenu(event)" aria-haspopup="true" aria-expanded="false" class="nav-btn nav-btn-secondary">
+          <button id="toolsMenuBtn" onclick="toggleToolsMenu(event)" aria-haspopup="true" aria-expanded="false" class="nav-btn nav-btn-secondary">
             <i class="fa-solid fa-sliders text-xs"></i><span>Menu Alat</span>
             <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
           </button>
@@ -304,68 +206,65 @@
       </div>
     </header>
 
-    <!-- Konten Utama -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-7 pb-10 space-y-5">
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
 
       <!-- 4 Kartu KPI Simetris -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 kpi-grid">
+        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Produk</span>
-            <div class="w-8 h-8 rounded-xl bg-brand-soft flex items-center justify-center shrink-0"><i class="fa-solid fa-boxes-stacked text-xs"></i></div>
+            <div class="w-8 h-8 rounded-xl bg-brand-soft flex items-center justify-center"><i class="fa-solid fa-boxes-stacked text-xs"></i></div>
           </div>
-          <p id="kpiTotal" class="text-xl sm:text-2xl lg:text-3xl font-bold tabular-nums mt-2">0</p>
+          <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold tabular-nums mt-2">0</p>
         </div>
-        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
+        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Harga Naik</span>
-            <div class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-arrow-trend-up text-xs"></i></div>
+            <div class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up text-xs"></i></div>
           </div>
-          <p id="kpiUp" class="text-xl sm:text-2xl lg:text-3xl font-bold tabular-nums text-rose-600 mt-2">0</p>
+          <p id="kpiUp" class="text-2xl sm:text-3xl font-bold tabular-nums text-rose-600 mt-2">0</p>
         </div>
-        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
+        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Harga Turun</span>
-            <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-arrow-trend-down text-xs"></i></div>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down text-xs"></i></div>
           </div>
-          <p id="kpiDown" class="text-xl sm:text-2xl lg:text-3xl font-bold tabular-nums text-emerald-600 mt-2">0</p>
+          <p id="kpiDown" class="text-2xl sm:text-3xl font-bold tabular-nums text-emerald-600 mt-2">0</p>
         </div>
-        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2">
+        <div class="h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Stok Menipis / Habis</span>
-            <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-triangle-exclamation text-xs"></i></div>
+            <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation text-xs"></i></div>
           </div>
-          <p id="kpiLowStock" class="text-xl sm:text-2xl lg:text-3xl font-bold tabular-nums text-amber-600 mt-2">0</p>
+          <p id="kpiLowStock" class="text-2xl sm:text-3xl font-bold tabular-nums text-amber-600 mt-2">0</p>
         </div>
       </section>
 
-      <!-- Toolbar Pencarian & Filter (Custom Dropdown Modern) -->
+      <!-- Toolbar Pencarian & Filter -->
       <section class="no-print rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 shadow-sm space-y-3">
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2.5">
-          <div class="col-span-2 sm:col-span-4 lg:col-span-4 relative">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-2 lg:col-span-4 relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
             <input id="searchInput" type="text" placeholder="Cari produk... (Ctrl+K / /)" oninput="renderAll()"
               class="w-full pl-9 pr-8 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
-            <button id="clearSearchBtn" type="button" onclick="clearSearch()" title="Hapus pencarian"
-              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-              <i class="fa-solid fa-circle-xmark text-xs"></i>
-            </button>
+            <button id="clearSearchBtn" type="button" onclick="clearSearch()" title="Hapus pencarian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-circle-xmark text-xs"></i></button>
           </div>
           <div class="lg:col-span-2" id="filterCatMount"></div>
           <div class="lg:col-span-2" id="filterPriceMount"></div>
           <div class="lg:col-span-2" id="filterStockMount"></div>
           <div class="lg:col-span-2 flex items-center gap-2">
-            <div class="flex-1 min-w-0" id="sortMount"></div>
+            <div class="flex-1" id="sortMount"></div>
             <div class="flex rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
-              <button type="button" id="btnViewGrid" onclick="setView('grid')" title="Tampilan Grid" class="px-2.5 py-2 text-xs bg-brand text-white"><i class="fa-solid fa-grip"></i></button>
-              <button type="button" id="btnViewTable" onclick="setView('table')" title="Tampilan Tabel" class="px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="fa-solid fa-table-list"></i></button>
+              <button id="btnViewGrid" onclick="setView('grid')" title="Tampilan Grid" class="px-2.5 py-2 text-xs bg-brand text-white"><i class="fa-solid fa-grip"></i></button>
+              <button id="btnViewTable" onclick="setView('table')" title="Tampilan Tabel" class="px-2.5 py-2 text-xs bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="fa-solid fa-table-list"></i></button>
             </div>
           </div>
         </div>
         <div id="activeChips" class="hidden flex-wrap items-center gap-2 pt-1"></div>
       </section>
 
-      <!-- Ringkasan Daftar & Estimasi Nilai Stok -->
+      <!-- Ringkasan Daftar -->
       <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
         <span id="listSummaryText">Menampilkan 0 produk</span>
         <span id="inventoryValueText" class="font-medium tabular-nums">Estimasi Nilai Stok: Rp 0</span>
@@ -377,13 +276,13 @@
   </div>
 
   <!-- MODAL: Tambah / Edit Produk -->
-  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 id="productModalTitle" class="font-bold text-base">Tambah Produk Baru</h3>
-        <button type="button" onclick="closeModal('productModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('productModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="saveProduct(event)" class="p-5 space-y-3.5 overflow-y-auto custom-scroll flex-1">
+      <form onsubmit="saveProduct(event)" class="p-5 space-y-3.5 max-h-[75vh] overflow-y-auto custom-scroll">
         <input type="hidden" id="prodId" />
         <div>
           <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Nama Produk</label>
@@ -391,38 +290,36 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium text-slate-600 dark:text-slate-300 block mb-1">Kategori</label>
-            <input type="hidden" id="prodCat" />
-            <div id="prodCatMount"></div>
+            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Kategori</label>
+            <input type="hidden" id="prodCat" /><div id="prodCatMount" class="mt-1"></div>
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Harga (Rp)</label>
-            <input id="prodPrice" type="number" min="0" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums focus:outline-none ring-brand" placeholder="115000" />
+            <input id="prodPrice" type="number" min="0" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums" placeholder="115000" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Satuan Jual</label>
-            <input id="prodUnit" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" placeholder="dus / pak / pcs" />
+            <input id="prodUnit" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="dus / pak / pcs" />
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Isi per Satuan</label>
-            <input id="prodQty" type="number" min="1" step="any" value="1" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums focus:outline-none ring-brand" />
+            <input id="prodQty" type="number" min="1" step="any" value="1" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums" />
           </div>
           <div>
-            <label class="text-xs font-medium text-slate-600 dark:text-slate-300 block mb-1">Satuan Isi</label>
-            <input type="hidden" id="prodBaseUnit" />
-            <div id="prodBaseUnitMount"></div>
+            <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Satuan Isi</label>
+            <input type="hidden" id="prodBaseUnit" /><div id="prodBaseUnitMount" class="mt-1"></div>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Stok Saat Ini</label>
-            <input id="prodStock" type="number" min="0" value="0" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums focus:outline-none ring-brand" />
+            <input id="prodStock" type="number" min="0" value="0" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums" />
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Batas Stok Minimum</label>
-            <input id="prodMinStock" type="number" min="0" value="5" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums focus:outline-none ring-brand" />
+            <input id="prodMinStock" type="number" min="0" value="5" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
@@ -434,26 +331,26 @@
   </div>
 
   <!-- MODAL: Master Data (Kategori & Satuan Isi) -->
-  <div id="masterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+  <div id="masterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Master Data (Kategori & Satuan Isi)</h3>
-        <button type="button" onclick="closeModal('masterModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('masterModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-5 space-y-4 overflow-y-auto custom-scroll flex-1">
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto custom-scroll">
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kategori Produk</h4>
           <div class="flex gap-2 mb-2">
-            <input id="newCatInput" placeholder="Tambah kategori baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
-            <button type="button" onclick="addMasterItem('cat')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white shrink-0">Tambah</button>
+            <input id="newCatInput" placeholder="Tambah kategori baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <button onclick="addMasterItem('cat')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white">Tambah</button>
           </div>
           <div id="masterCatList" class="space-y-1.5"></div>
         </div>
         <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Satuan Isi</h4>
           <div class="flex gap-2 mb-2">
-            <input id="newUnitInput" placeholder="Tambah satuan isi baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
-            <button type="button" onclick="addMasterItem('unit')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white shrink-0">Tambah</button>
+            <input id="newUnitInput" placeholder="Tambah satuan isi baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <button onclick="addMasterItem('unit')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white">Tambah</button>
           </div>
           <div id="masterUnitList" class="space-y-1.5"></div>
         </div>
@@ -461,51 +358,49 @@
     </div>
   </div>
 
-  <!-- MODAL: Update Harga Cepat (WA / CSV / TXT) -->
-  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+  <!-- MODAL: Update Harga Multi-Format -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Update Harga Cepat (WA / CSV / TXT)</h3>
-        <button type="button" onclick="closeModal('updateModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('updateModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-5 space-y-3 overflow-y-auto custom-scroll">
+      <div class="p-5 space-y-3">
         <p class="text-xs text-slate-500 dark:text-slate-400">Tempel daftar harga (format per baris: <code>Nama Produk = Harga</code> atau <code>Nama Produk, Harga</code>):</p>
-        <textarea id="bulkPasteText" rows="6" placeholder="Beras Premium 5kg = 76000&#10;Minyak Goreng 1L, 19000" class="w-full p-3 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono focus:outline-none ring-brand"></textarea>
+        <textarea id="bulkPasteText" rows="6" placeholder="Beras Premium 5kg = 76000&#10;Minyak Goreng 1L, 19000" class="w-full p-3 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono"></textarea>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('updateModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
-          <button type="button" onclick="applyTextPriceUpdate()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand text-white">Terapkan Update</button>
+          <button onclick="closeModal('updateModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
+          <button onclick="applyTextPriceUpdate()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand text-white">Terapkan Update</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- MODAL: Ubah Harga Massal -->
-  <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-visible flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+  <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Ubah Harga Massal</h3>
-        <button type="button" onclick="closeModal('bulkModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('bulkModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-5 space-y-3.5">
+      <div class="p-5 space-y-3">
         <div>
-          <label class="text-xs font-medium block mb-1">Target Kategori</label>
-          <input type="hidden" id="bulkCat" value="all" />
-          <div id="bulkCatMount"></div>
+          <label class="text-xs font-medium">Target Kategori</label>
+          <input type="hidden" id="bulkCat" /><div id="bulkCatMount" class="mt-1"></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-medium block mb-1">Jenis Perubahan</label>
-            <input type="hidden" id="bulkType" value="percent" />
-            <div id="bulkTypeMount"></div>
+            <label class="text-xs font-medium">Jenis Perubahan</label>
+            <input type="hidden" id="bulkType" value="percent" /><div id="bulkTypeMount" class="mt-1"></div>
           </div>
           <div>
             <label class="text-xs font-medium">Nilai (+ naik / - turun)</label>
-            <input id="bulkValue" type="number" step="any" placeholder="5 atau -1000" class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums focus:outline-none ring-brand" />
+            <input id="bulkValue" type="number" step="any" placeholder="5 atau -1000" class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 tabular-nums" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
-          <button type="button" onclick="applyBulkPrice()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand text-white">Terapkan</button>
+          <button onclick="closeModal('bulkModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
+          <button onclick="applyBulkPrice()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand text-white">Terapkan</button>
         </div>
       </div>
     </div>
@@ -513,47 +408,47 @@
 
   <!-- MODAL: Google Sheets Sync & API (3 Tab) -->
   <div id="sheetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-table text-emerald-600"></i> Google Sheets Sync & API</h3>
-        <button type="button" onclick="closeModal('sheetModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="closeModal('sheetModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 gap-4 text-sm overflow-x-auto shrink-0">
-        <button type="button" onclick="switchSheetTab('sync')" id="sheetTabBtn-sync" class="py-3 font-semibold border-b-2 border-brand text-brand whitespace-nowrap">Tarik & Push Sync</button>
-        <button type="button" onclick="switchSheetTab('script')" id="sheetTabBtn-script" class="py-3 font-medium border-b-2 border-transparent text-slate-500 whitespace-nowrap">Kode Apps Script</button>
-        <button type="button" onclick="switchSheetTab('guide')" id="sheetTabBtn-guide" class="py-3 font-medium border-b-2 border-transparent text-slate-500 whitespace-nowrap">Panduan Google API</button>
+      <div class="flex border-b border-slate-200 dark:border-slate-800 px-5 gap-4 text-sm overflow-x-auto">
+        <button onclick="switchSheetTab('sync')" id="sheetTabBtn-sync" class="py-3 font-semibold border-b-2 border-brand text-brand whitespace-nowrap">Tarik & Push Sync</button>
+        <button onclick="switchSheetTab('script')" id="sheetTabBtn-script" class="py-3 font-medium border-b-2 border-transparent text-slate-500 whitespace-nowrap">Kode Apps Script</button>
+        <button onclick="switchSheetTab('guide')" id="sheetTabBtn-guide" class="py-3 font-medium border-b-2 border-transparent text-slate-500 whitespace-nowrap">Panduan Google API</button>
       </div>
       <div class="p-5 overflow-y-auto custom-scroll flex-1">
-        <!-- Tab 1: Sync -->
+        <!-- Tab 1 -->
         <div id="sheetTab-sync" class="space-y-4">
           <div id="lastSyncInfo" class="hidden px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
             <i class="fa-solid fa-circle-check"></i><span></span>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
             <label class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Tarik Data (Publish to Web TSV / CSV)</label>
-            <input id="sheetReadUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=tsv" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono focus:outline-none ring-brand" />
+            <input id="sheetReadUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=tsv" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="saveSheetUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">Simpan URL</button>
-              <button type="button" onclick="pullFromGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand text-white"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Sync & Terapkan Langsung</button>
-              <button type="button" onclick="downloadCsvTemplate()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"><i class="fa-solid fa-file-csv mr-1"></i> Unduh Template CSV</button>
+              <button onclick="saveSheetUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">Simpan URL</button>
+              <button onclick="pullFromGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand text-white"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Sync & Terapkan Langsung</button>
+              <button onclick="downloadCsvTemplate()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"><i class="fa-solid fa-file-csv mr-1"></i> Unduh Template CSV</button>
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 space-y-2">
             <label class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">2. Push ke Database (Apps Script Web App /exec)</label>
-            <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 font-mono focus:outline-none ring-brand" />
+            <input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 font-mono" />
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="saveAppsScriptUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900">Simpan URL API</button>
-              <button type="button" onclick="pushToGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push ke Database</button>
+              <button onclick="saveAppsScriptUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900">Simpan URL API</button>
+              <button onclick="pushToGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push ke Database</button>
             </div>
           </div>
         </div>
 
-        <!-- Tab 2: Kode Apps Script -->
+        <!-- Tab 2 -->
         <div id="sheetTab-script" class="hidden space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex justify-between items-center">
             <span class="text-xs text-slate-500">Tempel kode ini di <b>Ekstensi → Apps Script</b> pada Google Sheets Anda:</span>
-            <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand text-white"><i class="fa-regular fa-copy mr-1"></i> Salin Kode</button>
+            <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand text-white"><i class="fa-regular fa-copy mr-1"></i> Salin Kode</button>
           </div>
           <pre id="appsScriptCodeBlock" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto custom-scroll font-mono leading-relaxed">function doPost(e) {
   try {
@@ -595,7 +490,7 @@
 }</pre>
         </div>
 
-        <!-- Tab 3: Panduan -->
+        <!-- Tab 3 -->
         <div id="sheetTab-guide" class="hidden space-y-3 text-sm text-slate-600 dark:text-slate-300">
           <ol class="list-decimal list-inside space-y-2">
             <li>Buat tab bernama <b>Produk</b> dengan header baris 1: <code>Nama Produk, Kategori, Harga, Satuan, Isi, Satuan Isi, Stok, Stok Min, Harga Satuan Isi, Status Stok, Update Terakhir</code>.</li>
@@ -609,23 +504,23 @@
     </div>
   </div>
 
-  <!-- MODAL: Riwayat Perubahan -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+  <!-- MODAL: Riwayat Update -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Riwayat Perubahan Harga & Stok</h3>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="clearHistoryLogs()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Hapus Riwayat</button>
-          <button type="button" onclick="closeModal('historyModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+          <button onclick="clearHistoryLogs()" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Hapus Riwayat</button>
+          <button onclick="closeModal('historyModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
-      <div id="historyList" class="p-5 overflow-y-auto custom-scroll space-y-2 text-sm flex-1"></div>
+      <div id="historyList" class="p-5 overflow-y-auto custom-scroll space-y-2 text-sm"></div>
     </div>
   </div>
 
   <!-- MODAL: Reset Data Aplikasi -->
-  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2 sm:p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6">
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 sm:p-6">
       <div class="flex items-start gap-3 mb-4">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
           <i class="fa-solid fa-triangle-exclamation text-lg"></i>
@@ -638,87 +533,78 @@
         </div>
       </div>
       <div class="space-y-2.5 mb-5">
-        <button type="button" onclick="executeResetData('sample')" class="w-full text-left p-3 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/70 transition">
+        <button onclick="executeResetData('sample')" class="w-full text-left p-3 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100/70 transition">
           <div class="text-sm font-semibold text-amber-800 dark:text-amber-300">Reset ke Data Contoh Awal</div>
           <div class="text-xs text-amber-700/80 dark:text-amber-400/80">Mengembalikan 7 produk contoh bawaan aplikasi.</div>
         </button>
-        <button type="button" onclick="executeResetData('empty')" class="w-full text-left p-3 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100/70 transition">
+        <button onclick="executeResetData('empty')" class="w-full text-left p-3 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100/70 transition">
           <div class="text-sm font-semibold text-rose-700 dark:text-rose-300">Kosongkan Semua Data (Mulai dari 0)</div>
           <div class="text-xs text-rose-600/80 dark:text-rose-400/80">Menghapus seluruh produk & riwayat update lokal.</div>
         </button>
       </div>
       <div class="flex justify-end">
-        <button type="button" onclick="closeModal('resetModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
+        <button onclick="closeModal('resetModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
       </div>
     </div>
   </div>
 
-  <!-- PANEL: Menu Alat (Fixed Position Anti-Terpotong) -->
-  <div id="toolsMenuPanel" onclick="event.stopPropagation()" class="tools-menu-panel custom-scroll hidden bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1">
-    <button type="button" onclick="openBulkModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-percent w-4 text-center text-brand"></i><span>Ubah Harga Massal</span>
-    </button>
-    <button type="button" onclick="openHistoryModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-clock-rotate-left w-4 text-center text-blue-500"></i><span>Riwayat Update</span>
-    </button>
-    <button type="button" onclick="copyWhatsApp(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-500"></i><span>Salin Rekap WA</span>
-    </button>
-    <button type="button" onclick="downloadCsvTemplate(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-file-csv w-4 text-center text-emerald-600"></i><span>Ekspor CSV (Excel/Sheets)</span>
-    </button>
-    <button type="button" onclick="exportJSON(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-download w-4 text-center text-indigo-500"></i><span>Ekspor Backup JSON</span>
-    </button>
-    <label class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-      <i class="fa-solid fa-upload w-4 text-center text-violet-500"></i><span>Impor Backup JSON</span>
-      <input type="file" accept=".json" onchange="importJSON(event); closeToolsMenu();" class="hidden" />
-    </label>
-    <button type="button" onclick="window.print(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-print w-4 text-center text-slate-500"></i><span>Cetak Daftar Harga</span>
-    </button>
+            <div id="toolsMenuPanel" onclick="event.stopPropagation()" class="tools-menu-panel custom-scroll hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1">
+              <button onclick="openBulkModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-percent w-4 text-center text-brand"></i><span>Ubah Harga Massal</span>
+              </button>
+              <button onclick="openHistoryModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-clock-rotate-left w-4 text-center text-blue-500"></i><span>Riwayat Update</span>
+              </button>
+              <button onclick="copyWhatsApp(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-500"></i><span>Salin Rekap WA</span>
+              </button>
+              <button onclick="downloadCsvTemplate(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-file-csv w-4 text-center text-emerald-600"></i><span>Ekspor CSV (Excel/Sheets)</span>
+              </button>
+              <button onclick="exportJSON(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-download w-4 text-center text-indigo-500"></i><span>Ekspor Backup JSON</span>
+              </button>
+              <label class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <i class="fa-solid fa-upload w-4 text-center text-violet-500"></i><span>Impor Backup JSON</span>
+                <input type="file" accept=".json" onchange="importJSON(event); closeToolsMenu();" class="hidden" />
+              </label>
+              <button onclick="window.print(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-print w-4 text-center text-slate-500"></i><span>Cetak Daftar Harga</span>
+              </button>
 
-    <div class="border-t border-slate-200 dark:border-slate-700 my-1.5 pt-2 px-2">
-      <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tema Warna</p>
-      <div class="flex items-center gap-2 mb-2.5">
-        <button type="button" onclick="setTheme('emerald')" title="Emerald" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-        <button type="button" onclick="setTheme('ocean')" title="Ocean" class="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-        <button type="button" onclick="setTheme('violet')" title="Violet" class="w-6 h-6 rounded-full bg-violet-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-        <button type="button" onclick="setTheme('amber')" title="Amber" class="w-6 h-6 rounded-full bg-amber-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-        <button type="button" onclick="setTheme('rose')" title="Rose" class="w-6 h-6 rounded-full bg-rose-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-      </div>
-      <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Huruf (Font)</p>
-      <input type="hidden" id="fontSelector" value="'Inter', sans-serif" />
-      <div id="fontSelectorMount"></div>
-    </div>
+              <div class="border-t border-slate-200 dark:border-slate-700 my-1.5 pt-1.5 px-2">
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tema Warna</p>
+                <div class="flex items-center gap-2 mb-2">
+                  <button onclick="setTheme('emerald')" title="Emerald" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                  <button onclick="setTheme('ocean')" title="Ocean" class="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                  <button onclick="setTheme('violet')" title="Violet" class="w-6 h-6 rounded-full bg-violet-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                  <button onclick="setTheme('amber')" title="Amber" class="w-6 h-6 rounded-full bg-amber-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                  <button onclick="setTheme('rose')" title="Rose" class="w-6 h-6 rounded-full bg-rose-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Huruf (Font)</p>
+                <input type="hidden" id="fontSelector" value="'Inter', sans-serif" /><div id="fontSelectorMount"></div>
+              </div>
 
-    <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
-    <button type="button" onclick="toggleDarkMode(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-moon w-4 text-center text-amber-500"></i><span>Mode Gelap / Terang</span>
-    </button>
-    <button type="button" onclick="toggleMobilePreview(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-      <i class="fa-solid fa-mobile-screen w-4 text-center text-sky-500"></i><span>Pratinjau Mobile (390px)</span>
-    </button>
+              <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
+              <button onclick="toggleDarkMode(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-moon w-4 text-center text-amber-500"></i><span>Mode Gelap / Terang</span>
+              </button>
+              <button onclick="toggleMobilePreview(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-mobile-screen w-4 text-center text-sky-500"></i><span>Pratinjau Mobile (390px)</span>
+              </button>
 
-    <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
-    <button type="button" onclick="openResetModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-      <i class="fa-solid fa-trash-can-arrow-up w-4 text-center"></i><span>Reset Data Aplikasi</span>
-    </button>
-  </div>
+              <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
+              <button onclick="openResetModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                <i class="fa-solid fa-trash-can-arrow-up w-4 text-center"></i><span>Reset Data Aplikasi</span>
+              </button>
+            </div>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-[120] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[80] flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
 
   <script>
     const DEFAULT_CATEGORIES = ['Sembako', 'Minuman', 'Snack', 'Kebutuhan Rumah', 'Bumbu Dapur', 'Lainnya'];
     const DEFAULT_UNITS = ['pcs', 'sachet', 'botol', 'bungkus', 'kg', 'gram', 'liter', 'ml', 'pak'];
-    const FONT_OPTIONS = [
-      { value: "'Inter', sans-serif", label: 'Inter' },
-      { value: "'Plus Jakarta Sans', sans-serif", label: 'Plus Jakarta Sans' },
-      { value: "'Poppins', sans-serif", label: 'Poppins' },
-      { value: "'DM Sans', sans-serif", label: 'DM Sans' },
-      { value: "'JetBrains Mono', monospace", label: 'JetBrains Mono' }
-    ];
     const DEFAULT_PRODUCTS = [
       { id: 'p1', name: 'Beras Premium 5kg', category: 'Sembako', price: 74000, prevPrice: 72000, unit: 'sak', packQty: 5, baseUnit: 'kg', stock: 18, minStock: 5, updatedAt: '2026-12-28' },
       { id: 'p2', name: 'Minyak Goreng 1L', category: 'Sembako', price: 18500, prevPrice: 19000, unit: 'pouch', packQty: 1, baseUnit: 'liter', stock: 4, minStock: 6, updatedAt: '2026-12-28' },
@@ -741,25 +627,6 @@
     const calcUnitPrice = p => (Number(p.packQty) > 0 ? (Number(p.price) || 0) / Number(p.packQty) : 0);
     const getStockStatus = p => (Number(p.stock) <= 0 ? 'empty' : Number(p.stock) <= Number(p.minStock) ? 'low' : 'safe');
 
-    // Sanitasi 1 objek produk agar aman dari nilai negatif/rusak
-    function sanitizeProduct(raw, fallbackId) {
-      if (!raw || typeof raw !== 'object') return null;
-      const name = String(raw.name ?? '').trim();
-      if (!name) return null;
-      const category = String(raw.category ?? '').trim() || 'Lainnya';
-      const unit = String(raw.unit ?? '').trim() || 'pcs';
-      const baseUnit = String(raw.baseUnit ?? '').trim() || 'pcs';
-      const price = Math.max(0, Number(raw.price) || 0);
-      const prevPrice = raw.prevPrice !== undefined ? Math.max(0, Number(raw.prevPrice) || 0) : price;
-      const packQty = Math.max(1, Number(raw.packQty) || 1);
-      const stock = Math.max(0, Number(raw.stock) || 0);
-      const minStock = Math.max(0, Number(raw.minStock) || 0);
-      const updatedAt = raw.updatedAt ? String(raw.updatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-      if (!categories.includes(category)) categories.push(category);
-      if (!units.includes(baseUnit)) units.push(baseUnit);
-      return { id: String(raw.id || fallbackId), name, category, price, prevPrice, unit, packQty, baseUnit, stock, minStock, updatedAt };
-    }
-
     function loadData() {
       try {
         products = JSON.parse(localStorage.getItem('hargaku_products')) || JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
@@ -772,25 +639,17 @@
         units = [...DEFAULT_UNITS];
         historyLogs = [];
       }
-      if (!Array.isArray(categories) || !categories.length) categories = [...DEFAULT_CATEGORIES];
-      if (!Array.isArray(units) || !units.length) units = [...DEFAULT_UNITS];
-      if (!Array.isArray(products)) products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-      if (!Array.isArray(historyLogs)) historyLogs = [];
-
       const theme = localStorage.getItem('hargaku_theme') || 'emerald';
       document.documentElement.setAttribute('data-theme', theme);
       const font = localStorage.getItem('hargaku_font') || "'Inter', sans-serif";
       document.documentElement.style.setProperty('--app-font', font);
-      document.getElementById('fontSelector').value = font;
-      renderFontDropdown();
+      renderFontDropdown(font);
       if (localStorage.getItem('hargaku_dark') === '1') document.documentElement.classList.add('dark');
-
       document.getElementById('sheetReadUrl').value = localStorage.getItem('hargaku_sheet_url') || '';
       document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_gas_url') || '';
       updateConnBadge();
       updateLastSyncUI();
     }
-
     function updateConnBadge() {
       const badge = document.getElementById('connStatusBadge');
       if (!badge) return;
@@ -825,62 +684,49 @@
       setTimeout(() => el.remove(), 3200);
     }
 
-    // =========================================================================
-    // Komponen Custom Dropdown Scrolling Modern (Tanpa <select> bawaan browser)
-    // =========================================================================
-    function buildModernDropdown(mountId, options, currentVal, onChange, cfg = {}) {
+    // Custom Dropdown Scroll Modern
+    function buildModernDropdown(mountId, options, currentVal, onChange, opts = {}) {
       const mount = document.getElementById(mountId);
       if (!mount) return;
-      const active = options.find(o => o.value === currentVal) || options[0] || { value: '', label: '-' };
-      const upClass = cfg.openUp ? 'ms-up' : '';
-      const compactClass = cfg.compact ? 'text-xs py-1.5 px-2.5' : 'text-sm py-2 px-3';
-      const keepToolsOpen = cfg.keepToolsOpen ? 'data-keep-tools="1"' : '';
+      const active = options.find(o => o.value === currentVal) || options[0];
+      const upClass = opts.openUp ? 'ms-up' : '';
+      const keepOpen = opts.keepParentOpen ? 'true' : 'false';
+      const btnClass = opts.compact
+        ? 'w-full px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-2 text-left'
+        : 'w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-2 text-left';
       mount.innerHTML = `
-        <div class="ms-wrap" ${keepToolsOpen}>
-          <button type="button" onclick="toggleMsPanel(this, event)"
-            class="w-full ${compactClass} rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between gap-2 text-left hover:border-slate-300 dark:hover:border-slate-600 transition">
+        <div class="ms-wrap">
+          <button type="button" onclick="toggleMsPanel(this, event, ${keepOpen})" class="${btnClass}">
             <span class="truncate">${esc(active.label)}</span>
             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
           </button>
-          <div class="ms-panel custom-scroll ${upClass} hidden bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-2xl">
+          <div class="ms-panel ${upClass} custom-scroll hidden rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl p-1">
             ${options.map(o => `
-              <button type="button" data-val="${esc(o.value)}"
-                class="ms-item text-xs sm:text-sm hover:bg-slate-100 dark:hover:bg-slate-800 ${o.value === currentVal ? 'font-semibold text-brand bg-brand-soft' : ''}">
+              <button type="button" data-val="${esc(o.value)}" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm text-left flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 ${o.value === currentVal ? 'font-semibold text-brand bg-brand-soft/60' : ''}">
                 <span class="truncate">${esc(o.label)}</span>
-                ${o.value === currentVal ? '<i class="fa-solid fa-check text-[10px] shrink-0"></i>' : ''}
+                ${o.value === currentVal ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
               </button>
             `).join('')}
           </div>
         </div>
       `;
       mount.querySelectorAll('[data-val]').forEach(btn => {
-        btn.onclick = (ev) => {
-          ev.stopPropagation();
+        btn.onclick = (e) => {
+          e.stopPropagation();
           onChange(btn.getAttribute('data-val'));
-          const panel = mount.querySelector('.ms-panel');
-          if (panel) panel.classList.add('hidden');
+          const p = mount.querySelector('.ms-panel');
+          if (p) p.classList.add('hidden');
         };
       });
     }
 
-    function toggleMsPanel(btn, e) {
+    function toggleMsPanel(btn, e, keepParentOpen = false) {
       e.stopPropagation();
-      const wrap = btn.closest('.ms-wrap');
       const panel = btn.nextElementSibling;
       const isHidden = panel.classList.contains('hidden');
-      const keepTools = wrap && wrap.hasAttribute('data-keep-tools');
-      if (!keepTools) closeToolsMenu();
-      document.querySelectorAll('.ms-panel').forEach(p => { if (p !== panel) p.classList.add('hidden'); });
+      if (!keepParentOpen) closeToolsMenu();
+      document.querySelectorAll('.ms-panel').forEach(p => p.classList.add('hidden'));
       if (isHidden) panel.classList.remove('hidden');
-      else panel.classList.add('hidden');
-    }
-
-    function renderFontDropdown() {
-      const current = document.getElementById('fontSelector').value || FONT_OPTIONS[0].value;
-      buildModernDropdown('fontSelectorMount', FONT_OPTIONS, current, val => {
-        setFont(val);
-        renderFontDropdown();
-      }, { openUp: true, compact: true, keepToolsOpen: true });
     }
 
     function renderFilters() {
@@ -902,36 +748,11 @@
       ], filterState.stock, v => { filterState.stock = v; renderAll(); });
       buildModernDropdown('sortMount', [
         { value: 'name_asc', label: 'Nama A-Z' },
-        { value: 'name_desc', label: 'Nama Z-A' },
         { value: 'price_asc', label: 'Termurah' },
         { value: 'price_desc', label: 'Termahal' },
         { value: 'stock_asc', label: 'Stok Terendah' },
         { value: 'stock_desc', label: 'Stok Tertinggi' }
       ], filterState.sort, v => { filterState.sort = v; renderAll(); });
-    }
-
-    function renderProductFormDropdowns(catVal, unitVal) {
-      document.getElementById('prodCat').value = catVal;
-      document.getElementById('prodBaseUnit').value = unitVal;
-      buildModernDropdown('prodCatMount', categories.map(c => ({ value: c, label: c })), catVal, v => {
-        renderProductFormDropdowns(v, document.getElementById('prodBaseUnit').value);
-      });
-      buildModernDropdown('prodBaseUnitMount', units.map(u => ({ value: u, label: u })), unitVal, v => {
-        renderProductFormDropdowns(document.getElementById('prodCat').value, v);
-      });
-    }
-
-    function renderBulkFormDropdowns(catVal, typeVal) {
-      document.getElementById('bulkCat').value = catVal;
-      document.getElementById('bulkType').value = typeVal;
-      buildModernDropdown('bulkCatMount',
-        [{ value: 'all', label: 'Semua Kategori' }, ...categories.map(c => ({ value: c, label: c }))],
-        catVal, v => renderBulkFormDropdowns(v, document.getElementById('bulkType').value)
-      );
-      buildModernDropdown('bulkTypeMount',
-        [{ value: 'percent', label: 'Persen (%)' }, { value: 'fixed', label: 'Nominal (Rp)' }],
-        typeVal, v => renderBulkFormDropdowns(document.getElementById('bulkCat').value, v)
-      );
     }
 
     function renderAll() {
@@ -978,7 +799,7 @@
       if (chips.length) {
         chipEl.classList.remove('hidden'); chipEl.classList.add('flex');
         chipEl.innerHTML = chips.map(c => `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-brand-soft">${esc(c)}</span>`).join('') +
-          `<button type="button" onclick="resetFilters()" class="text-[11px] font-semibold text-rose-600 hover:underline ml-1">Reset Filter</button>`;
+          `<button onclick="resetFilters()" class="text-[11px] font-semibold text-rose-600 hover:underline ml-1">Reset Filter</button>`;
       } else {
         chipEl.classList.add('hidden'); chipEl.classList.remove('flex');
       }
@@ -989,8 +810,10 @@
 
       // Ringkasan Daftar & Nilai Stok
       const totalInvValue = list.reduce((acc, p) => acc + ((Number(p.price) || 0) * (Number(p.stock) || 0)), 0);
-      document.getElementById('listSummaryText').textContent = `Menampilkan ${list.length} dari ${products.length} produk`;
-      document.getElementById('inventoryValueText').textContent = `Estimasi Nilai Stok: ${fmtRp(totalInvValue)}`;
+      const sumEl = document.getElementById('listSummaryText');
+      const valEl = document.getElementById('inventoryValueText');
+      if (sumEl) sumEl.textContent = `Menampilkan ${list.length} dari ${products.length} produk`;
+      if (valEl) valEl.textContent = `Estimasi Nilai Stok: ${fmtRp(totalInvValue)}`;
 
       const container = document.getElementById('productsContainer');
       if (!list.length) {
@@ -1020,7 +843,7 @@
     }
 
     function renderGrid(list, container) {
-      container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+      container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3.5">
         ${list.map(p => `
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-3 hover:shadow-md transition">
             <div>
@@ -1042,17 +865,17 @@
               <div class="flex items-center justify-between">
                 <span class="text-xs text-slate-500">Stok (min ${p.minStock})</span>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="adjustStock('${esc(p.id)}', -1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">-</button>
+                  <button onclick="adjustStock('${esc(p.id)}', -1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">-</button>
                   <span class="w-8 text-center text-sm font-bold tabular-nums">${p.stock}</span>
-                  <button type="button" onclick="adjustStock('${esc(p.id)}', 1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">+</button>
+                  <button onclick="adjustStock('${esc(p.id)}', 1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">+</button>
                 </div>
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
                 <span><i class="fa-regular fa-clock mr-1"></i>${esc(p.updatedAt || '-')}</span>
                 <div class="flex gap-1.5 no-print">
-                  <button type="button" onclick="duplicateProduct('${esc(p.id)}')" title="Duplikat" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i class="fa-regular fa-copy"></i></button>
-                  <button type="button" onclick="openProductModal('${esc(p.id)}')" title="Edit" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="fa-solid fa-pen"></i></button>
-                  <button type="button" onclick="deleteProduct('${esc(p.id)}')" title="Hapus" class="px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                  <button onclick="duplicateProduct('${esc(p.id)}')" title="Duplikat" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i class="fa-regular fa-copy"></i></button>
+                  <button onclick="openProductModal('${esc(p.id)}')" title="Edit" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="fa-solid fa-pen"></i></button>
+                  <button onclick="deleteProduct('${esc(p.id)}')" title="Hapus" class="px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500"><i class="fa-solid fa-trash"></i></button>
                 </div>
               </div>
             </div>
@@ -1062,8 +885,10 @@
     }
 
     function renderTable(list, container) {
-      container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-x-auto custom-scroll">
-        <p class="sm:hidden px-4 pt-2.5 text-[11px] text-slate-400"><i class="fa-solid fa-left-right mr-1"></i>Geser ke samping untuk melihat semua kolom</p>
+      container.innerHTML = `<div class="mb-1.5 text-[11px] text-slate-400 table-scroll-hint items-center gap-1.5 px-1">
+          <i class="fa-solid fa-arrows-left-right text-brand"></i><span>Geser tabel ke samping untuk melihat semua kolom</span>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-x-auto custom-scroll">
         <table class="w-full min-w-[740px] text-sm text-left border-collapse">
           <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-300">
             <tr>
@@ -1088,17 +913,17 @@
                 <td class="px-3 py-3 text-right tabular-nums text-xs text-slate-500">${fmtRp(Math.round(calcUnitPrice(p)))}/${esc(p.baseUnit)}</td>
                 <td class="px-3 py-3">
                   <div class="flex items-center justify-center gap-1.5">
-                    <button type="button" onclick="adjustStock('${esc(p.id)}', -1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">-</button>
+                    <button onclick="adjustStock('${esc(p.id)}', -1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">-</button>
                     <span onclick="startInlineEdit(this, '${esc(p.id)}', 'stock', ${p.stock})" title="Klik untuk edit stok" class="cursor-pointer min-w-[2rem] text-center font-bold tabular-nums hover:underline">${p.stock}</span>
-                    <button type="button" onclick="adjustStock('${esc(p.id)}', 1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">+</button>
+                    <button onclick="adjustStock('${esc(p.id)}', 1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">+</button>
                   </div>
                 </td>
                 <td class="px-3 py-3 text-center">${stockBadge(p)}</td>
                 <td class="px-3 py-3">${priceBadge(p)}</td>
                 <td class="px-3 py-3 text-center whitespace-nowrap no-print">
-                  <button type="button" onclick="duplicateProduct('${esc(p.id)}')" title="Duplikat" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i class="fa-regular fa-copy text-xs"></i></button>
-                  <button type="button" onclick="openProductModal('${esc(p.id)}')" title="Edit" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-pen text-xs"></i></button>
-                  <button type="button" onclick="deleteProduct('${esc(p.id)}')" title="Hapus" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
+                  <button onclick="duplicateProduct('${esc(p.id)}')" title="Duplikat" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i class="fa-regular fa-copy text-xs"></i></button>
+                  <button onclick="openProductModal('${esc(p.id)}')" title="Edit" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-pen text-xs"></i></button>
+                  <button onclick="deleteProduct('${esc(p.id)}')" title="Hapus" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
                 </td>
               </tr>
             `).join('')}
@@ -1107,7 +932,6 @@
       </div>`;
     }
 
-    // Inline Edit bebas double-commit & menolak nilai negatif
     function startInlineEdit(el, id, field, val) {
       const input = document.createElement('input');
       input.type = 'number';
@@ -1117,38 +941,27 @@
       el.replaceWith(input);
       input.focus();
       input.select();
-
       let finished = false;
       const finish = (commit) => {
         if (finished) return;
         finished = true;
-        input.onblur = null;
-        input.onkeydown = null;
         if (commit) {
-          const parsed = Number(input.value);
-          if (!Number.isNaN(parsed) && parsed >= 0) {
-            const nextVal = Math.floor(parsed);
-            const p = products.find(x => x.id === id);
-            if (p && p[field] !== nextVal) {
-              if (field === 'price') {
-                p.prevPrice = p.price;
-                p.price = nextVal;
-                addHistoryLog('price', `${p.name}: ${fmtRp(p.prevPrice)} → ${fmtRp(nextVal)}`);
-              } else {
-                addHistoryLog('stock', `${p.name}: Stok ${p.stock} → ${nextVal}`);
-                p.stock = nextVal;
-              }
-              p.updatedAt = new Date().toISOString().slice(0, 10);
-              saveAll();
-              showToast('Perubahan disimpan!', 'success');
+          const nextVal = Math.max(0, Number(input.value) || 0);
+          const p = products.find(x => x.id === id);
+          if (p && p[field] !== nextVal) {
+            if (field === 'price') {
+              p.prevPrice = p.price; p.price = nextVal;
+              addHistoryLog('price', `${p.name}: ${fmtRp(p.prevPrice)} → ${fmtRp(nextVal)}`);
+            } else {
+              addHistoryLog('stock', `${p.name}: Stok ${p.stock} → ${nextVal}`);
+              p.stock = nextVal;
             }
-          } else {
-            showToast('Nilai tidak boleh negatif.', 'error');
+            p.updatedAt = new Date().toISOString().slice(0, 10);
+            saveAll(); showToast('Perubahan disimpan!', 'success');
           }
         }
         renderAll();
       };
-
       input.onkeydown = e => {
         if (e.key === 'Enter') { e.preventDefault(); finish(true); }
         if (e.key === 'Escape') { e.preventDefault(); finish(false); }
@@ -1164,13 +977,60 @@
         addHistoryLog('stock', `${p.name}: Stok ${p.stock} → ${next}`);
         p.stock = next;
         p.updatedAt = new Date().toISOString().slice(0, 10);
-        saveAll();
-        renderAll();
+        saveAll(); renderAll();
       }
     }
 
     function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    const FONT_OPTIONS = [
+      { value: "'Inter', sans-serif", label: 'Inter' },
+      { value: "'Plus Jakarta Sans', sans-serif", label: 'Plus Jakarta Sans' },
+      { value: "'Poppins', sans-serif", label: 'Poppins' },
+      { value: "'DM Sans', sans-serif", label: 'DM Sans' },
+      { value: "'JetBrains Mono', monospace", label: 'JetBrains Mono' }
+    ];
+    function renderFontDropdown(val) {
+      document.getElementById('fontSelector').value = val;
+      buildModernDropdown('fontSelectorMount', FONT_OPTIONS, val, v => {
+        setFont(v);
+        renderFontDropdown(v);
+      }, { openUp: true, keepParentOpen: true, compact: true });
+    }
+    function populateFormSelects(prodCatVal, prodUnitVal, bulkCatVal, bulkTypeVal) {
+      const catVal = prodCatVal || document.getElementById('prodCat').value || categories[0];
+      const unitVal = prodUnitVal || document.getElementById('prodBaseUnit').value || units[0];
+      const bCatVal = bulkCatVal || document.getElementById('bulkCat').value || 'all';
+      const bTypeVal = bulkTypeVal || document.getElementById('bulkType').value || 'percent';
+
+      document.getElementById('prodCat').value = catVal;
+      buildModernDropdown('prodCatMount', categories.map(c => ({ value: c, label: c })), catVal, v => {
+        document.getElementById('prodCat').value = v;
+        populateFormSelects(v, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+      });
+
+      document.getElementById('prodBaseUnit').value = unitVal;
+      buildModernDropdown('prodBaseUnitMount', units.map(u => ({ value: u, label: u })), unitVal, v => {
+        document.getElementById('prodBaseUnit').value = v;
+        populateFormSelects(document.getElementById('prodCat').value, v, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+      });
+
+      document.getElementById('bulkCat').value = bCatVal;
+      buildModernDropdown('bulkCatMount', [{ value: 'all', label: 'Semua Kategori' }, ...categories.map(c => ({ value: c, label: c }))], bCatVal, v => {
+        document.getElementById('bulkCat').value = v;
+        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodBaseUnit').value, v, document.getElementById('bulkType').value);
+      });
+
+      document.getElementById('bulkType').value = bTypeVal;
+      buildModernDropdown('bulkTypeMount', [
+        { value: 'percent', label: 'Persen (%)' },
+        { value: 'fixed', label: 'Nominal (Rp)' }
+      ], bTypeVal, v => {
+        document.getElementById('bulkType').value = v;
+        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, v);
+      });
+    }
 
     function openProductModal(id = null) {
       const p = id ? products.find(x => x.id === id) : null;
@@ -1182,7 +1042,7 @@
       document.getElementById('prodQty').value = p ? p.packQty : 1;
       document.getElementById('prodStock').value = p ? p.stock : 0;
       document.getElementById('prodMinStock').value = p ? p.minStock : 5;
-      renderProductFormDropdowns(p ? p.category : categories[0], p ? p.baseUnit : units[0]);
+      populateFormSelects(p ? p.category : categories[0], p ? p.baseUnit : units[0], 'all', 'percent');
       openModal('productModal');
     }
 
@@ -1191,22 +1051,19 @@
       const id = document.getElementById('prodId').value;
       const data = {
         name: document.getElementById('prodName').value.trim(),
-        category: document.getElementById('prodCat').value || categories[0],
-        price: Math.max(0, Number(document.getElementById('prodPrice').value) || 0),
+        category: document.getElementById('prodCat').value,
+        price: Number(document.getElementById('prodPrice').value) || 0,
         unit: document.getElementById('prodUnit').value.trim() || 'pcs',
-        packQty: Math.max(1, Number(document.getElementById('prodQty').value) || 1),
-        baseUnit: document.getElementById('prodBaseUnit').value || units[0],
-        stock: Math.max(0, Number(document.getElementById('prodStock').value) || 0),
-        minStock: Math.max(0, Number(document.getElementById('prodMinStock').value) || 0),
+        packQty: Number(document.getElementById('prodQty').value) || 1,
+        baseUnit: document.getElementById('prodBaseUnit').value,
+        stock: Number(document.getElementById('prodStock').value) || 0,
+        minStock: Number(document.getElementById('prodMinStock').value) || 5,
         updatedAt: new Date().toISOString().slice(0, 10)
       };
       if (id) {
         const p = products.find(x => x.id === id);
         if (p) {
-          if (p.price !== data.price) {
-            p.prevPrice = p.price;
-            addHistoryLog('price', `${data.name}: ${fmtRp(p.price)} → ${fmtRp(data.price)}`);
-          }
+          if (p.price !== data.price) { p.prevPrice = p.price; addHistoryLog('price', `${data.name}: ${fmtRp(p.price)} → ${fmtRp(data.price)}`); }
           Object.assign(p, data);
         }
         showToast('Produk diperbarui!');
@@ -1215,9 +1072,7 @@
         addHistoryLog('add', `Produk baru: ${data.name} (${fmtRp(data.price)})`);
         showToast('Produk ditambahkan!');
       }
-      saveAll();
-      closeModal('productModal');
-      renderAll();
+      saveAll(); closeModal('productModal'); renderAll();
     }
 
     function duplicateProduct(id) {
@@ -1231,9 +1086,7 @@
       };
       products.unshift(copy);
       addHistoryLog('add', `Duplikat produk: ${copy.name}`);
-      saveAll();
-      renderAll();
-      showToast(`"${p.name}" diduplikasi!`);
+      saveAll(); renderAll(); showToast(`"${p.name}" diduplikasi!`);
     }
 
     function deleteProduct(id) {
@@ -1241,19 +1094,17 @@
       if (!p) return;
       products = products.filter(x => x.id !== id);
       addHistoryLog('delete', `Hapus produk: ${p.name}`);
-      saveAll();
-      renderAll();
-      showToast(`"${p.name}" dihapus.`, 'info');
+      saveAll(); renderAll(); showToast(`"${p.name}" dihapus.`, 'info');
     }
 
-    // Master Data (Inline Edit & Sinkronisasi ke Produk)
+    // Master Data (Inline Edit tanpa prompt/confirm)
     function openMasterModal() { renderMasterLists(); openModal('masterModal'); }
     function renderMasterLists() {
       const renderList = (arr, type, targetId) => {
         document.getElementById(targetId).innerHTML = arr.map((item, i) => `
           <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-xl text-sm">
             <input value="${esc(item)}" onchange="editMasterItem('${type}', ${i}, this.value)" class="flex-1 bg-transparent outline-none" />
-            <button type="button" onclick="deleteMasterItem('${type}', ${i})" class="text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/40 px-2 py-0.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="deleteMasterItem('${type}', ${i})" class="text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/40 px-2 py-0.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
           </div>
         `).join('');
       };
@@ -1267,10 +1118,7 @@
       const arr = type === 'cat' ? categories : units;
       if (!arr.includes(val)) arr.push(val);
       inp.value = '';
-      saveAll();
-      renderMasterLists();
-      renderAll();
-      showToast('Master data ditambahkan!');
+      saveAll(); renderMasterLists(); renderAll(); showToast('Master data ditambahkan!');
     }
     function editMasterItem(type, idx, val) {
       const v = val.trim();
@@ -1289,10 +1137,7 @@
         units[idx] = v;
         products.forEach(p => { if (p.baseUnit === oldVal) p.baseUnit = v; });
       }
-      saveAll();
-      renderMasterLists();
-      renderAll();
-      showToast('Perubahan disimpan & disinkronkan ke produk!');
+      saveAll(); renderMasterLists(); renderAll(); showToast('Perubahan disimpan & disinkronkan ke produk!');
     }
     function deleteMasterItem(type, idx) {
       const arr = type === 'cat' ? categories : units;
@@ -1305,13 +1150,10 @@
       } else {
         products.forEach(p => { if (p.baseUnit === removed) p.baseUnit = fallback; });
       }
-      saveAll();
-      renderMasterLists();
-      renderAll();
-      showToast('Item dihapus.', 'info');
+      saveAll(); renderMasterLists(); renderAll(); showToast('Item dihapus.', 'info');
     }
 
-    // Update Harga Cepat & Ubah Harga Massal
+    // Update Harga Cepat & Massal
     function openUpdateModal() { openModal('updateModal'); }
     function applyTextPriceUpdate() {
       const lines = document.getElementById('bulkPasteText').value.split('\n').map(l => l.trim()).filter(Boolean);
@@ -1324,24 +1166,16 @@
         if (!price) return;
         const p = products.find(x => x.name.toLowerCase().includes(name));
         if (p && p.price !== price) {
-          p.prevPrice = p.price;
-          p.price = price;
-          p.updatedAt = new Date().toISOString().slice(0, 10);
+          p.prevPrice = p.price; p.price = price; p.updatedAt = new Date().toISOString().slice(0, 10);
           addHistoryLog('price', `Update WA ${p.name}: ${fmtRp(p.prevPrice)} → ${fmtRp(price)}`);
           updated++;
         }
       });
-      saveAll();
-      closeModal('updateModal');
-      renderAll();
+      saveAll(); closeModal('updateModal'); renderAll();
       showToast(updated ? `${updated} harga produk diperbarui!` : 'Tidak ada nama produk yang cocok.', updated ? 'success' : 'info');
     }
 
-    function openBulkModal() {
-      renderBulkFormDropdowns('all', 'percent');
-      document.getElementById('bulkValue').value = '';
-      openModal('bulkModal');
-    }
+    function openBulkModal() { populateFormSelects(); openModal('bulkModal'); }
     function applyBulkPrice() {
       const cat = document.getElementById('bulkCat').value;
       const type = document.getElementById('bulkType').value;
@@ -1356,10 +1190,7 @@
         count++;
       });
       addHistoryLog('bulk', `Ubah harga massal (${count} produk): ${val}${type === 'percent' ? '%' : ' Rp'}`);
-      saveAll();
-      closeModal('bulkModal');
-      renderAll();
-      showToast(`${count} produk berhasil diubah harganya!`);
+      saveAll(); closeModal('bulkModal'); renderAll(); showToast(`${count} produk berhasil diubah harganya!`);
     }
 
     // Google Sheets Sync & API
@@ -1376,11 +1207,13 @@
     function saveSheetUrl() {
       localStorage.setItem('hargaku_sheet_url', document.getElementById('sheetReadUrl').value.trim());
       updateConnBadge();
+      updateLastSyncUI();
       showToast('URL Tarik Data tersimpan!');
     }
     function saveAppsScriptUrl() {
       localStorage.setItem('hargaku_gas_url', document.getElementById('appsScriptUrl').value.trim());
       updateConnBadge();
+      updateLastSyncUI();
       showToast('URL Apps Script tersimpan!');
     }
     async function pullFromGoogleSheets() {
@@ -1412,27 +1245,19 @@
         const next = [];
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
-          const sanitized = sanitizeProduct({
-            id: 'gs_' + i,
-            name: r[0],
-            category: r[1] || 'Lainnya',
+          if (!r[0]) continue;
+          next.push({
+            id: 'gs_' + i, name: r[0], category: r[1] || 'Lainnya',
             price: Number(String(r[2]).replace(/[^0-9]/g, '')) || 0,
-            unit: r[3] || 'pcs',
-            packQty: Number(r[4]) || 1,
-            baseUnit: r[5] || 'pcs',
-            stock: Number(r[6]) || 0,
-            minStock: Number(r[7]) || 5,
+            prevPrice: Number(String(r[2]).replace(/[^0-9]/g, '')) || 0,
+            unit: r[3] || 'pcs', packQty: Number(r[4]) || 1, baseUnit: r[5] || 'pcs',
+            stock: Number(r[6]) || 0, minStock: Number(r[7]) || 5,
             updatedAt: r[10] || new Date().toISOString().slice(0, 10)
-          }, 'gs_' + i);
-          if (sanitized) next.push(sanitized);
+          });
         }
         products = next;
-        localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID'));
-        updateLastSyncUI();
-        addHistoryLog('sync', `Tarik dari Google Sheets: ${next.length} produk.`);
-        saveAll();
-        renderAll();
-        showToast(`${next.length} produk berhasil disinkronkan!`);
+        localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID')); updateLastSyncUI(); addHistoryLog('sync', `Tarik dari Google Sheets: ${next.length} produk.`);
+        saveAll(); renderAll(); showToast(`${next.length} produk berhasil disinkronkan!`);
       } catch (e) {
         showToast('Gagal tarik data: ' + e.message, 'error');
       }
@@ -1442,12 +1267,7 @@
       if (!url || !url.includes('/exec')) return showToast('Masukkan URL Web App Apps Script yang berakhiran /exec', 'error');
       try {
         showToast('Mengirim data ke Google Sheets...', 'info');
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ products })
-        });
-        const result = await fetch(url, {
+        await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1455,7 +1275,7 @@
         });
         localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID'));
         updateLastSyncUI();
-        showToast('Data dikirim ke Google Sheets! Cek tab Produk.', 'success');
+        showToast('Data dikirim ke Google Sheets! Silakan cek tab Produk.', 'success');
       } catch (e) {
         showToast('Gagal push: ' + e.message, 'error');
       }
@@ -1463,26 +1283,15 @@
     function copyAppsScriptCode() {
       copyTextSafe(document.getElementById('appsScriptCodeBlock').textContent, 'Kode Apps Script disalin!');
     }
-
-    // Unduh Template CSV dengan UTF-8 BOM + Fallback Clipboard jika sandbox memblokir
     function downloadCsvTemplate() {
       const csvEsc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const header = 'Nama Produk,Kategori,Harga,Satuan,Isi,Satuan Isi,Stok,Stok Min,Harga Satuan Isi,Status Stok,Update Terakhir';
       const rows = products.map(p => [
-        csvEsc(p.name),
-        csvEsc(p.category),
-        Number(p.price) || 0,
-        csvEsc(p.unit),
-        Number(p.packQty) || 1,
-        csvEsc(p.baseUnit),
-        Number(p.stock) || 0,
-        Number(p.minStock) || 0,
-        Math.round(calcUnitPrice(p)),
-        csvEsc(getStockStatus(p)),
-        csvEsc(p.updatedAt || '')
+        csvEsc(p.name), csvEsc(p.category), Number(p.price) || 0, csvEsc(p.unit),
+        Number(p.packQty) || 1, csvEsc(p.baseUnit), Number(p.stock) || 0, Number(p.minStock) || 0,
+        Math.round(calcUnitPrice(p)), csvEsc(getStockStatus(p)), csvEsc(p.updatedAt || '')
       ].join(','));
       const csv = '\uFEFF' + [header, ...rows].join('\n');
-
       try {
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -1499,7 +1308,7 @@
       }
     }
 
-    // Menu Alat & Posisi Dinamis Anti-Terpotong
+    // Menu Alat & Utilitas
     function positionToolsMenu() {
       const btn = document.getElementById('toolsMenuBtn');
       const panel = document.getElementById('toolsMenuPanel');
@@ -1510,11 +1319,9 @@
       if (left < 12) left = 12;
       if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
       const top = Math.min(r.bottom + 8, window.innerHeight - 160);
-      const availHeight = Math.max(180, window.innerHeight - top - 16);
       panel.style.left = left + 'px';
       panel.style.top = top + 'px';
       panel.style.width = pw + 'px';
-      panel.style.maxHeight = Math.min(availHeight, Math.round(window.innerHeight * 0.78)) + 'px';
     }
     function toggleToolsMenu(e) {
       e.stopPropagation();
@@ -1544,7 +1351,6 @@
       const panel = document.getElementById('toolsMenuPanel');
       if (panel && !panel.classList.contains('hidden')) positionToolsMenu();
     }, true);
-
     function setView(mode) { viewMode = mode; localStorage.setItem('hargaku_view', mode); renderAll(); }
     function clearSearch() { const inp = document.getElementById('searchInput'); inp.value = ''; inp.focus(); renderAll(); }
     function toggleSort(col) {
@@ -1555,9 +1361,7 @@
     }
     function sortIcon(col) {
       if (filterState.sort.startsWith(col + '_')) {
-        return filterState.sort.endsWith('_asc')
-          ? '<i class="fa-solid fa-arrow-up-short-wide ml-1 text-brand"></i>'
-          : '<i class="fa-solid fa-arrow-down-wide-short ml-1 text-brand"></i>';
+        return filterState.sort.endsWith('_asc') ? '<i class="fa-solid fa-arrow-up-short-wide ml-1 text-brand"></i>' : '<i class="fa-solid fa-arrow-down-wide-short ml-1 text-brand"></i>';
       }
       return '<i class="fa-solid fa-sort ml-1 opacity-30"></i>';
     }
@@ -1581,11 +1385,7 @@
     }
     function resetFilters() { document.getElementById('searchInput').value = ''; filterState = { cat: 'all', price: 'all', stock: 'all', sort: 'name_asc' }; renderAll(); }
     function setTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('hargaku_theme', t); }
-    function setFont(f) {
-      document.getElementById('fontSelector').value = f;
-      document.documentElement.style.setProperty('--app-font', f);
-      localStorage.setItem('hargaku_font', f);
-    }
+    function setFont(f) { document.documentElement.style.setProperty('--app-font', f); localStorage.setItem('hargaku_font', f); }
     function toggleDarkMode() { const isDark = document.documentElement.classList.toggle('dark'); localStorage.setItem('hargaku_dark', isDark ? '1' : '0'); }
     function toggleMobilePreview() { document.body.classList.toggle('mobile-preview'); }
 
@@ -1595,36 +1395,18 @@
       } else fallbackCopy(txt, okMsg);
     }
     function fallbackCopy(txt, okMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch {}
-      document.body.removeChild(ta);
-      showToast(okMsg);
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove(); showToast(okMsg);
     }
     function copyWhatsApp() {
       const txt = '*DAFTAR HARGA & STOK HARGAKU*\n\n' + products.map(p => `• ${p.name}: *${fmtRp(p.price)}*/${p.unit} (Stok: ${p.stock})`).join('\n');
       copyTextSafe(txt, 'Rekap WhatsApp disalin!');
     }
     function exportJSON() {
-      try {
-        const payload = JSON.stringify({ products, categories, units, historyLogs }, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'HargaKu_Backup.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Backup JSON diunduh!');
-      } catch {
-        showToast('Gagal mengunduh backup JSON.', 'error');
-      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ products, categories, units, historyLogs }, null, 2)], { type: 'application/json' }));
+      a.download = 'HargaKu_Backup.json'; a.click();
+      showToast('Backup JSON diunduh!');
     }
     function importJSON(e) {
       const file = e.target.files[0]; if (!file) return;
@@ -1632,22 +1414,12 @@
       reader.onload = ev => {
         try {
           const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.categories) && data.categories.length) {
-            categories = [...new Set(data.categories.map(c => String(c).trim()).filter(Boolean))];
-          }
-          if (Array.isArray(data.units) && data.units.length) {
-            units = [...new Set(data.units.map(u => String(u).trim()).filter(Boolean))];
-          }
-          if (Array.isArray(data.products)) {
-            products = data.products.map((raw, i) => sanitizeProduct(raw, 'imp_' + i)).filter(Boolean);
-          }
-          if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs.slice(0, 100);
-          saveAll();
-          renderAll();
-          showToast('Backup JSON berhasil diimpor!');
-        } catch {
-          showToast('File JSON tidak valid.', 'error');
-        }
+          if (Array.isArray(data.products)) products = data.products;
+          if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+          if (Array.isArray(data.units) && data.units.length) units = data.units;
+          if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs;
+          saveAll(); renderAll(); showToast('Backup JSON berhasil diimpor!');
+        } catch { showToast('File JSON tidak valid.', 'error'); }
         e.target.value = '';
       };
       reader.readAsText(file);
@@ -1655,7 +1427,7 @@
 
     function openHistoryModal() {
       document.getElementById('historyList').innerHTML = historyLogs.length
-        ? historyLogs.map(h => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700"><div class="font-medium">${esc(h.text)}</div><div class="text-[11px] text-slate-400 mt-0.5">${esc(h.time)}</div></div>`).join('')
+        ? historyLogs.map(h => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700"><div class="font-medium">${esc(h.text)}</div><div class="text-[11px] text-slate-400 mt-0.5">${h.time}</div></div>`).join('')
         : '<p class="text-slate-400 text-center py-6">Belum ada riwayat perubahan.</p>';
       openModal('historyModal');
     }
@@ -1676,12 +1448,10 @@
       }
       filterState = { cat: 'all', price: 'all', stock: 'all', sort: 'name_asc' };
       document.getElementById('searchInput').value = '';
-      saveAll();
-      renderAll();
-      closeModal('resetModal');
+      saveAll(); renderAll(); closeModal('resetModal');
     }
 
-    // Global Event Listeners
+    // Global Events
     document.addEventListener('click', () => {
       closeToolsMenu();
       document.querySelectorAll('.ms-panel').forEach(p => p.classList.add('hidden'));
@@ -1692,12 +1462,10 @@
     });
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA')) {
-        e.preventDefault();
-        document.getElementById('searchInput').focus();
+        e.preventDefault(); document.getElementById('searchInput').focus();
       }
       if (e.key === 'Escape') {
         closeToolsMenu();
-        document.querySelectorAll('.ms-panel').forEach(p => p.classList.add('hidden'));
         ['productModal', 'masterModal', 'updateModal', 'bulkModal', 'sheetModal', 'historyModal', 'resetModal'].forEach(closeModal);
       }
     });
@@ -1706,4 +1474,4 @@
     renderAll();
   </script>
 </body>
-        </html>
+</html>
