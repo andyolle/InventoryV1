@@ -645,8 +645,10 @@
       document.documentElement.style.setProperty('--app-font', font);
       renderFontDropdown(font);
       if (localStorage.getItem('hargaku_dark') === '1') document.documentElement.classList.add('dark');
-      document.getElementById('sheetReadUrl').value = localStorage.getItem('hargaku_sheet_url') || '';
-      document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_gas_url') || '';
+      const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSAYp5_xAsLZ9Jr8xBqhjIKIcDgqWoZhBXHM14rdXI42YV5_L931U5tOh5spgzWbwZznyJAVqlWlbm-/pub?gid=1178873260&single=true&output=tsv';
+      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw_w9oIZL73pJJBCLC4z6BzmzrGToanvrfyKuqLmpTn-RGxg2BTGN5mg0b92AJr8Srn/exec';
+document.getElementById('sheetReadUrl').value = localStorage.getItem('hargaku_sheet_url') || DEFAULT_SHEET_URL;
+document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_gas_url') || DEFAULT_GAS_URL;
       updateConnBadge();
       updateLastSyncUI();
     }
