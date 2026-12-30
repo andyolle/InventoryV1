@@ -157,13 +157,19 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     @media print {
-      header, .no-print, #toastContainer { display: none !important; }
+      header, .no-print, #toastContainer, #readOnlyBanner { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
   <div class="app-shell bg-slate-50 dark:bg-slate-950 min-h-screen">
+
+    <!-- Banner Mode Lihat Saja (Read-Only) -->
+    <div id="readOnlyBanner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-b border-amber-200/80 dark:border-amber-800/60 px-4 py-2 text-center text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+      <i class="fa-solid fa-eye mr-1.5"></i>
+      <span class="font-semibold">Mode Lihat Saja</span> — Anda hanya dapat melihat daftar harga & stok.
+    </div>
 
     <!-- Header / Navigasi -->
     <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 backdrop-blur-md bg-white/95 dark:bg-slate-900/95 shadow-sm">
@@ -184,20 +190,20 @@
         </div>
 
         <nav class="header-actions no-print" aria-label="Menu utama">
-          <button onclick="openProductModal()" class="nav-btn nav-btn-primary">
+          <button onclick="openProductModal()" class="nav-btn nav-btn-primary edit-only">
             <i class="fa-solid fa-plus text-xs"></i><span>Produk</span>
           </button>
-          <span class="nav-divider hidden sm:inline-block" aria-hidden="true"></span>
-          <button onclick="openUpdateModal()" class="nav-btn nav-btn-secondary">
+          <span class="nav-divider hidden sm:inline-block edit-only" aria-hidden="true"></span>
+          <button onclick="openUpdateModal()" class="nav-btn nav-btn-secondary edit-only">
             <i class="fa-solid fa-bolt text-xs text-amber-500"></i><span>Update Harga</span>
           </button>
-          <button onclick="openMasterModal()" class="nav-btn nav-btn-secondary">
+          <button onclick="openMasterModal()" class="nav-btn nav-btn-secondary edit-only">
             <i class="fa-solid fa-layer-group text-xs text-brand"></i><span>Master Data</span>
           </button>
-          <button onclick="openSheetModal()" class="nav-btn nav-btn-secondary">
+          <button onclick="openSheetModal()" class="nav-btn nav-btn-secondary edit-only">
             <i class="fa-solid fa-table text-xs text-emerald-600"></i><span>Google Sheets</span>
           </button>
-          <span class="nav-divider hidden sm:inline-block" aria-hidden="true"></span>
+          <span class="nav-divider hidden sm:inline-block edit-only" aria-hidden="true"></span>
           <button id="toolsMenuBtn" onclick="toggleToolsMenu(event)" aria-haspopup="true" aria-expanded="false" class="nav-btn nav-btn-secondary">
             <i class="fa-solid fa-sliders text-xs"></i><span>Menu Alat</span>
             <i class="fa-solid fa-chevron-down text-[10px] opacity-60"></i>
@@ -301,7 +307,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Satuan Jual</label>
-            <input id="prodUnit" required class="mt-1 w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" placeholder="dus / pak / pcs" />
+            <input type="hidden" id="prodUnit" /><div id="prodUnitMount" class="mt-1"></div>
+            <div id="quickAddUnitWrap" class="hidden mt-1.5 flex gap-1.5">
+              <input id="quickAddUnitInput" type="text" placeholder="Satuan baru..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
+              <button type="button" onclick="confirmQuickAddUnit()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white shrink-0">Simpan</button>
+            </div>
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600 dark:text-slate-300">Isi per Satuan</label>
@@ -330,11 +340,11 @@
     </div>
   </div>
 
-  <!-- MODAL: Master Data (Kategori & Satuan Isi) -->
+  <!-- MODAL: Master Data (Kategori & Satuan) -->
   <div id="masterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
     <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="font-bold text-base">Master Data (Kategori & Satuan Isi)</h3>
+        <h3 class="font-bold text-base">Master Data (Kategori & Satuan)</h3>
         <button onclick="closeModal('masterModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto custom-scroll">
@@ -347,9 +357,9 @@
           <div id="masterCatList" class="space-y-1.5"></div>
         </div>
         <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Satuan Isi</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Satuan (Jual & Isi)</h4>
           <div class="flex gap-2 mb-2">
-            <input id="newUnitInput" placeholder="Tambah satuan isi baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <input id="newUnitInput" placeholder="Tambah satuan baru..." class="flex-1 px-3 py-1.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
             <button onclick="addMasterItem('unit')" class="px-3 py-1.5 rounded-xl text-sm font-semibold bg-brand text-white">Tambah</button>
           </div>
           <div id="masterUnitList" class="space-y-1.5"></div>
@@ -429,7 +439,7 @@
             <input id="sheetReadUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=tsv" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
             <div class="flex flex-wrap gap-2">
               <button onclick="saveSheetUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">Simpan URL</button>
-              <button onclick="pullFromGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand text-white"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Sync & Terapkan Langsung</button>
+              <button onclick="requestPullWithPassword()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand text-white"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Sync & Terapkan Langsung</button>
               <button onclick="downloadCsvTemplate()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"><i class="fa-solid fa-file-csv mr-1"></i> Unduh Template CSV</button>
             </div>
           </div>
@@ -440,6 +450,15 @@
             <div class="flex flex-wrap gap-2">
               <button onclick="saveAppsScriptUrl()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900">Simpan URL API</button>
               <button onclick="pushToGoogleSheets()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push ke Database</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 space-y-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">3. Password Tarik Data (Pull Database)</label>
+            <p class="text-[11px] text-amber-700/80 dark:text-amber-300/80">Password ini diminta setiap kali Anda menarik data manual dari Google Sheets. Default: <code>hargaku123</code></p>
+            <div class="flex gap-2">
+              <input id="pullPasswordSetting" type="password" placeholder="Masukkan password baru..." class="flex-1 px-3 py-2 rounded-xl text-xs border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 font-mono" />
+              <button onclick="savePullPassword()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0">Simpan Password</button>
             </div>
           </div>
         </div>
@@ -458,6 +477,24 @@
 
     const data = JSON.parse(e.postData.contents);
     const products = data.products || [];
+
+    // Simpan metadata Master Kategori & Master Satuan jika dikirim
+    if (Array.isArray(data.categories) || Array.isArray(data.units)) {
+      let metaSheet = ss.getSheetByName("Master");
+      if (!metaSheet) metaSheet = ss.insertSheet("Master");
+      metaSheet.clearContents();
+      metaSheet.getRange(1, 1, 1, 2).setValues([["Kategori", "Satuan"]]);
+      const cats = Array.isArray(data.categories) ? data.categories : [];
+      const units = Array.isArray(data.units) ? data.units : [];
+      const maxLen = Math.max(cats.length, units.length);
+      if (maxLen > 0) {
+        const metaRows = [];
+        for (let i = 0; i < maxLen; i++) {
+          metaRows.push([cats[i] || "", units[i] || ""]);
+        }
+        metaSheet.getRange(2, 1, metaRows.length, 2).setValues(metaRows);
+      }
+    }
 
     const lastRow = sheet.getLastRow();
     if (lastRow > 1) sheet.getRange(2, 1, lastRow - 1, 11).clearContent();
@@ -504,9 +541,50 @@
     </div>
   </div>
 
+  <!-- MODAL: Verifikasi Password Pull Database -->
+  <div id="pullPasswordModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-lock text-amber-500"></i> Verifikasi Password</h3>
+        <button onclick="closeModal('pullPasswordModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="confirmPullPassword(event)" class="p-5 space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Masukkan password tarik data untuk mengambil & memperbarui produk dari Google Sheets.</p>
+        <input id="pullPasswordInput" type="password" required placeholder="Password pull database..." class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none ring-brand" />
+        <p id="pullPasswordError" class="hidden text-xs font-medium text-rose-600"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('pullPasswordModal')" class="px-4 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand text-white">Lanjutkan Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Bagikan Link (Mode Lihat Saja) -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-share-nodes text-brand"></i> Bagikan Link (Lihat Saja)</h3>
+        <button onclick="closeModal('shareModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Siapa pun yang membuka link ini hanya dapat <b>melihat</b> daftar harga & stok tanpa bisa mengedit, menghapus, atau mengubah data.
+        </p>
+        <div class="flex gap-2">
+          <input id="shareLinkInput" readonly class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          <button type="button" onclick="copyShareLink()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand text-white shrink-0"><i class="fa-regular fa-copy mr-1"></i> Salin Link</button>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Link otomatis menyertakan URL Google Sheets (jika sudah diisi) agar penerima selalu melihat data terbaru.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Riwayat Update -->
   <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-2.5 sm:p-4">
-    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden max-h-[80vh]">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-base">Riwayat Perubahan Harga & Stok</h3>
         <div class="flex items-center gap-2">
@@ -548,63 +626,71 @@
     </div>
   </div>
 
-            <div id="toolsMenuPanel" onclick="event.stopPropagation()" class="tools-menu-panel custom-scroll hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1">
-              <button onclick="openBulkModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-percent w-4 text-center text-brand"></i><span>Ubah Harga Massal</span>
-              </button>
-              <button onclick="openHistoryModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-clock-rotate-left w-4 text-center text-blue-500"></i><span>Riwayat Update</span>
-              </button>
-              <button onclick="copyWhatsApp(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-500"></i><span>Salin Rekap WA</span>
-              </button>
-              <button onclick="downloadCsvTemplate(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-file-csv w-4 text-center text-emerald-600"></i><span>Ekspor CSV (Excel/Sheets)</span>
-              </button>
-              <button onclick="exportJSON(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-download w-4 text-center text-indigo-500"></i><span>Ekspor Backup JSON</span>
-              </button>
-              <label class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                <i class="fa-solid fa-upload w-4 text-center text-violet-500"></i><span>Impor Backup JSON</span>
-                <input type="file" accept=".json" onchange="importJSON(event); closeToolsMenu();" class="hidden" />
-              </label>
-              <button onclick="window.print(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-print w-4 text-center text-slate-500"></i><span>Cetak Daftar Harga</span>
-              </button>
+  <!-- Tools Menu Panel -->
+  <div id="toolsMenuPanel" onclick="event.stopPropagation()" class="tools-menu-panel custom-scroll hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1">
+    <button onclick="openBulkModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 edit-only">
+      <i class="fa-solid fa-percent w-4 text-center text-brand"></i><span>Ubah Harga Massal</span>
+    </button>
+    <button onclick="openHistoryModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-clock-rotate-left w-4 text-center text-blue-500"></i><span>Riwayat Update</span>
+    </button>
+    <button onclick="openShareModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-share-nodes w-4 text-center text-teal-500"></i><span>Bagikan Link (Lihat Saja)</span>
+    </button>
+    <button onclick="copyWhatsApp(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-500"></i><span>Salin Rekap WA</span>
+    </button>
+    <button onclick="downloadCsvTemplate(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-file-csv w-4 text-center text-emerald-600"></i><span>Ekspor CSV (Excel/Sheets)</span>
+    </button>
+    <button onclick="exportJSON(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-download w-4 text-center text-indigo-500"></i><span>Ekspor Backup JSON</span>
+    </button>
+    <label class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer edit-only">
+      <i class="fa-solid fa-upload w-4 text-center text-violet-500"></i><span>Impor Backup JSON</span>
+      <input type="file" accept=".json" onchange="importJSON(event); closeToolsMenu();" class="hidden" />
+    </label>
+    <button onclick="window.print(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-print w-4 text-center text-slate-500"></i><span>Cetak Daftar Harga</span>
+    </button>
 
-              <div class="border-t border-slate-200 dark:border-slate-700 my-1.5 pt-1.5 px-2">
-                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tema Warna</p>
-                <div class="flex items-center gap-2 mb-2">
-                  <button onclick="setTheme('emerald')" title="Emerald" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-                  <button onclick="setTheme('ocean')" title="Ocean" class="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-                  <button onclick="setTheme('violet')" title="Violet" class="w-6 h-6 rounded-full bg-violet-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-                  <button onclick="setTheme('amber')" title="Amber" class="w-6 h-6 rounded-full bg-amber-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-                  <button onclick="setTheme('rose')" title="Rose" class="w-6 h-6 rounded-full bg-rose-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
-                </div>
-                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Huruf (Font)</p>
-                <input type="hidden" id="fontSelector" value="'Inter', sans-serif" /><div id="fontSelectorMount"></div>
-              </div>
+    <div class="border-t border-slate-200 dark:border-slate-700 my-1.5 pt-1.5 px-2">
+      <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tema Warna</p>
+      <div class="flex items-center gap-2 mb-2">
+        <button onclick="setTheme('emerald')" title="Emerald" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+        <button onclick="setTheme('ocean')" title="Ocean" class="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+        <button onclick="setTheme('violet')" title="Violet" class="w-6 h-6 rounded-full bg-violet-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+        <button onclick="setTheme('amber')" title="Amber" class="w-6 h-6 rounded-full bg-amber-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+        <button onclick="setTheme('rose')" title="Rose" class="w-6 h-6 rounded-full bg-rose-500 ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+      </div>
+      <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Huruf (Font)</p>
+      <input type="hidden" id="fontSelector" value="'Inter', sans-serif" /><div id="fontSelectorMount"></div>
+    </div>
 
-              <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
-              <button onclick="toggleDarkMode(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-moon w-4 text-center text-amber-500"></i><span>Mode Gelap / Terang</span>
-              </button>
-              <button onclick="toggleMobilePreview(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                <i class="fa-solid fa-mobile-screen w-4 text-center text-sky-500"></i><span>Pratinjau Mobile (390px)</span>
-              </button>
+    <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
+    <button onclick="toggleDarkMode(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-moon w-4 text-center text-amber-500"></i><span>Mode Gelap / Terang</span>
+    </button>
+    <button onclick="toggleMobilePreview(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800">
+      <i class="fa-solid fa-mobile-screen w-4 text-center text-sky-500"></i><span>Pratinjau Mobile (390px)</span>
+    </button>
 
-              <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
-              <button onclick="openResetModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-                <i class="fa-solid fa-trash-can-arrow-up w-4 text-center"></i><span>Reset Data Aplikasi</span>
-              </button>
-            </div>
+    <div class="border-t border-slate-200 dark:border-slate-700 my-1 edit-only"></div>
+    <button onclick="openResetModal(); closeToolsMenu();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 edit-only">
+      <i class="fa-solid fa-trash-can-arrow-up w-4 text-center"></i><span>Reset Data Aplikasi</span>
+    </button>
+  </div>
 
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[80] flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
 
   <script>
     const DEFAULT_CATEGORIES = ['Sembako', 'Minuman', 'Snack', 'Kebutuhan Rumah', 'Bumbu Dapur', 'Lainnya'];
-    const DEFAULT_UNITS = ['pcs', 'sachet', 'botol', 'bungkus', 'kg', 'gram', 'liter', 'ml', 'pak'];
+    const DEFAULT_UNITS = ['pcs', 'sachet', 'botol', 'bungkus', 'kg', 'gram', 'liter', 'ml', 'pak', 'dus', 'renceng', 'sak', 'pouch'];
+    const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSAYp5_xAsLZ9Jr8xBqhjIKIcDgqWoZhBXHM14rdXI42YV5_L931U5tOh5spgzWbwZznyJAVqlWlbm-/pub?gid=1178873260&single=true&output=tsv';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw_w9oIZL73pJJBCLC4z6BzmzrGToanvrfyKuqLmpTn-RGxg2BTGN5mg0b92AJr8Srn/exec';
+    const DEFAULT_PULL_PASSWORD = 'hargaku123';
+
     const DEFAULT_PRODUCTS = [
       { id: 'p1', name: 'Beras Premium 5kg', category: 'Sembako', price: 74000, prevPrice: 72000, unit: 'sak', packQty: 5, baseUnit: 'kg', stock: 18, minStock: 5, updatedAt: '2026-12-28' },
       { id: 'p2', name: 'Minyak Goreng 1L', category: 'Sembako', price: 18500, prevPrice: 19000, unit: 'pouch', packQty: 1, baseUnit: 'liter', stock: 4, minStock: 6, updatedAt: '2026-12-28' },
@@ -622,10 +708,23 @@
     let viewMode = localStorage.getItem('hargaku_view') || 'grid';
     let filterState = { cat: 'all', price: 'all', stock: 'all', sort: 'name_asc' };
 
+    // Deteksi Mode Lihat Saja (Read-Only) dari parameter URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const isReadOnly = urlParams.get('mode') === 'view';
+    const sharedSheetParam = urlParams.get('sheet');
+
     const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const fmtRp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const calcUnitPrice = p => (Number(p.packQty) > 0 ? (Number(p.price) || 0) / Number(p.packQty) : 0);
     const getStockStatus = p => (Number(p.stock) <= 0 ? 'empty' : Number(p.stock) <= Number(p.minStock) ? 'low' : 'safe');
+    const getPullPassword = () => localStorage.getItem('hargaku_pull_password') || DEFAULT_PULL_PASSWORD;
+
+    function applyReadOnlyUI() {
+      if (!isReadOnly) return;
+      const banner = document.getElementById('readOnlyBanner');
+      if (banner) banner.classList.remove('hidden');
+      document.querySelectorAll('.edit-only').forEach(el => el.classList.add('hidden'));
+    }
 
     function loadData() {
       try {
@@ -645,17 +744,21 @@
       document.documentElement.style.setProperty('--app-font', font);
       renderFontDropdown(font);
       if (localStorage.getItem('hargaku_dark') === '1') document.documentElement.classList.add('dark');
-      const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSAYp5_xAsLZ9Jr8xBqhjIKIcDgqWoZhBXHM14rdXI42YV5_L931U5tOh5spgzWbwZznyJAVqlWlbm-/pub?gid=1178873260&single=true&output=tsv';
-      const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw_w9oIZL73pJJBCLC4z6BzmzrGToanvrfyKuqLmpTn-RGxg2BTGN5mg0b92AJr8Srn/exec';
-document.getElementById('sheetReadUrl').value = localStorage.getItem('hargaku_sheet_url') || DEFAULT_SHEET_URL;
-document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_gas_url') || DEFAULT_GAS_URL;
+
+      const sheetUrlToUse = sharedSheetParam || localStorage.getItem('hargaku_sheet_url') || DEFAULT_SHEET_URL;
+      document.getElementById('sheetReadUrl').value = sheetUrlToUse;
+      document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_gas_url') || DEFAULT_GAS_URL;
+      document.getElementById('pullPasswordSetting').value = getPullPassword();
+
+      applyReadOnlyUI();
       updateConnBadge();
       updateLastSyncUI();
     }
+
     function updateConnBadge() {
       const badge = document.getElementById('connStatusBadge');
       if (!badge) return;
-      const hasSheet = !!(localStorage.getItem('hargaku_sheet_url') || localStorage.getItem('hargaku_gas_url'));
+      const hasSheet = !!(localStorage.getItem('hargaku_sheet_url') || localStorage.getItem('hargaku_gas_url') || sharedSheetParam);
       badge.innerHTML = hasSheet
         ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sheets'
         : '<span class="w-1.5 h-1.5 rounded-full bg-current"></span> Lokal';
@@ -699,14 +802,14 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       mount.innerHTML = `
         <div class="ms-wrap">
           <button type="button" onclick="toggleMsPanel(this, event, ${keepOpen})" class="${btnClass}">
-            <span class="truncate">${esc(active.label)}</span>
+            <span class="truncate">${esc(active ? active.label : '')}</span>
             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
           </button>
           <div class="ms-panel ${upClass} custom-scroll hidden rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xl p-1">
             ${options.map(o => `
-              <button type="button" data-val="${esc(o.value)}" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm text-left flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 ${o.value === currentVal ? 'font-semibold text-brand bg-brand-soft/60' : ''}">
+              <button type="button" data-val="${esc(o.value)}" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm text-left flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 ${o.value === currentVal ? 'font-semibold text-brand bg-brand-soft/60' : ''} ${o.isAdd ? 'text-brand font-semibold border-t border-slate-100 dark:border-slate-800 mt-1 pt-2' : ''}">
                 <span class="truncate">${esc(o.label)}</span>
-                ${o.value === currentVal ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                ${o.value === currentVal && !o.isAdd ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
               </button>
             `).join('')}
           </div>
@@ -867,18 +970,19 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
               <div class="flex items-center justify-between">
                 <span class="text-xs text-slate-500">Stok (min ${p.minStock})</span>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="adjustStock('${esc(p.id)}', -1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">-</button>
+                  ${isReadOnly ? '' : `<button onclick="adjustStock('${esc(p.id)}', -1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">-</button>`}
                   <span class="w-8 text-center text-sm font-bold tabular-nums">${p.stock}</span>
-                  <button onclick="adjustStock('${esc(p.id)}', 1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">+</button>
+                  ${isReadOnly ? '' : `<button onclick="adjustStock('${esc(p.id)}', 1)" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">+</button>`}
                 </div>
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
                 <span><i class="fa-regular fa-clock mr-1"></i>${esc(p.updatedAt || '-')}</span>
+                ${isReadOnly ? '' : `
                 <div class="flex gap-1.5 no-print">
                   <button onclick="duplicateProduct('${esc(p.id)}')" title="Duplikat" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i class="fa-regular fa-copy"></i></button>
                   <button onclick="openProductModal('${esc(p.id)}')" title="Edit" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"><i class="fa-solid fa-pen"></i></button>
                   <button onclick="deleteProduct('${esc(p.id)}')" title="Hapus" class="px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500"><i class="fa-solid fa-trash"></i></button>
-                </div>
+                </div>`}
               </div>
             </div>
           </div>
@@ -896,12 +1000,12 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
             <tr>
               <th onclick="toggleSort('name')" class="px-4 py-3 cursor-pointer hover:text-brand select-none">Produk ${sortIcon('name')}</th>
               <th class="px-3 py-3">Kategori</th>
-              <th onclick="toggleSort('price')" class="px-3 py-3 text-right cursor-pointer hover:text-brand select-none">Harga (Klik Edit) ${sortIcon('price')}</th>
+              <th onclick="toggleSort('price')" class="px-3 py-3 text-right cursor-pointer hover:text-brand select-none">${isReadOnly ? 'Harga' : 'Harga (Klik Edit)'} ${sortIcon('price')}</th>
               <th class="px-3 py-3 text-right">Isi / Satuan</th>
-              <th onclick="toggleSort('stock')" class="px-3 py-3 text-center cursor-pointer hover:text-brand select-none">Stok (Klik Edit) ${sortIcon('stock')}</th>
+              <th onclick="toggleSort('stock')" class="px-3 py-3 text-center cursor-pointer hover:text-brand select-none">${isReadOnly ? 'Stok' : 'Stok (Klik Edit)'} ${sortIcon('stock')}</th>
               <th class="px-3 py-3 text-center">Status</th>
               <th class="px-3 py-3">Perubahan</th>
-              <th class="px-3 py-3 text-center no-print">Aksi</th>
+              ${isReadOnly ? '' : '<th class="px-3 py-3 text-center no-print">Aksi</th>'}
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -910,23 +1014,30 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
                 <td class="px-4 py-3 font-semibold">${esc(p.name)}<div class="text-[11px] font-normal text-slate-400">/${esc(p.unit)} • ${esc(p.updatedAt || '-')}</div></td>
                 <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-100 dark:bg-slate-800">${esc(p.category)}</span></td>
                 <td class="px-3 py-3 text-right tabular-nums">
-                  <span onclick="startInlineEdit(this, '${esc(p.id)}', 'price', ${p.price})" title="Klik untuk edit cepat" class="cursor-pointer font-bold text-brand hover:underline px-1.5 py-0.5 rounded">${fmtRp(p.price)}</span>
+                  ${isReadOnly
+                    ? `<span class="font-bold text-brand px-1.5 py-0.5">${fmtRp(p.price)}</span>`
+                    : `<span onclick="startInlineEdit(this, '${esc(p.id)}', 'price', ${p.price})" title="Klik untuk edit cepat" class="cursor-pointer font-bold text-brand hover:underline px-1.5 py-0.5 rounded">${fmtRp(p.price)}</span>`
+                  }
                 </td>
                 <td class="px-3 py-3 text-right tabular-nums text-xs text-slate-500">${fmtRp(Math.round(calcUnitPrice(p)))}/${esc(p.baseUnit)}</td>
                 <td class="px-3 py-3">
                   <div class="flex items-center justify-center gap-1.5">
-                    <button onclick="adjustStock('${esc(p.id)}', -1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">-</button>
-                    <span onclick="startInlineEdit(this, '${esc(p.id)}', 'stock', ${p.stock})" title="Klik untuk edit stok" class="cursor-pointer min-w-[2rem] text-center font-bold tabular-nums hover:underline">${p.stock}</span>
-                    <button onclick="adjustStock('${esc(p.id)}', 1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">+</button>
+                    ${isReadOnly ? '' : `<button onclick="adjustStock('${esc(p.id)}', -1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">-</button>`}
+                    ${isReadOnly
+                      ? `<span class="min-w-[2rem] text-center font-bold tabular-nums">${p.stock}</span>`
+                      : `<span onclick="startInlineEdit(this, '${esc(p.id)}', 'stock', ${p.stock})" title="Klik untuk edit stok" class="cursor-pointer min-w-[2rem] text-center font-bold tabular-nums hover:underline">${p.stock}</span>`
+                    }
+                    ${isReadOnly ? '' : `<button onclick="adjustStock('${esc(p.id)}', 1)" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-bold">+</button>`}
                   </div>
                 </td>
                 <td class="px-3 py-3 text-center">${stockBadge(p)}</td>
                 <td class="px-3 py-3">${priceBadge(p)}</td>
+                ${isReadOnly ? '' : `
                 <td class="px-3 py-3 text-center whitespace-nowrap no-print">
                   <button onclick="duplicateProduct('${esc(p.id)}')" title="Duplikat" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i class="fa-regular fa-copy text-xs"></i></button>
                   <button onclick="openProductModal('${esc(p.id)}')" title="Edit" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-pen text-xs"></i></button>
                   <button onclick="deleteProduct('${esc(p.id)}')" title="Hapus" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
-                </td>
+                </td>`}
               </tr>
             `).join('')}
           </tbody>
@@ -935,6 +1046,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     function startInlineEdit(el, id, field, val) {
+      if (isReadOnly) return;
       const input = document.createElement('input');
       input.type = 'number';
       input.min = '0';
@@ -972,6 +1084,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     function adjustStock(id, delta) {
+      if (isReadOnly) return;
       const p = products.find(x => x.id === id);
       if (!p) return;
       const next = Math.max(0, (Number(p.stock) || 0) + delta);
@@ -983,8 +1096,8 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       }
     }
 
-    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
-    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
 
     const FONT_OPTIONS = [
       { value: "'Inter', sans-serif", label: 'Inter' },
@@ -1000,28 +1113,47 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
         renderFontDropdown(v);
       }, { openUp: true, keepParentOpen: true, compact: true });
     }
-    function populateFormSelects(prodCatVal, prodUnitVal, bulkCatVal, bulkTypeVal) {
+
+    function populateFormSelects(prodCatVal, prodUnitVal, prodBaseUnitVal, bulkCatVal, bulkTypeVal) {
       const catVal = prodCatVal || document.getElementById('prodCat').value || categories[0];
-      const unitVal = prodUnitVal || document.getElementById('prodBaseUnit').value || units[0];
+      const sellUnitVal = prodUnitVal || document.getElementById('prodUnit').value || units[0];
+      const baseUnitVal = prodBaseUnitVal || document.getElementById('prodBaseUnit').value || units[0];
       const bCatVal = bulkCatVal || document.getElementById('bulkCat').value || 'all';
       const bTypeVal = bulkTypeVal || document.getElementById('bulkType').value || 'percent';
 
       document.getElementById('prodCat').value = catVal;
       buildModernDropdown('prodCatMount', categories.map(c => ({ value: c, label: c })), catVal, v => {
         document.getElementById('prodCat').value = v;
-        populateFormSelects(v, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+        populateFormSelects(v, document.getElementById('prodUnit').value, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
       });
 
-      document.getElementById('prodBaseUnit').value = unitVal;
-      buildModernDropdown('prodBaseUnitMount', units.map(u => ({ value: u, label: u })), unitVal, v => {
+      // Dropdown Satuan Jual dengan opsi "+ Tambah satuan baru"
+      document.getElementById('prodUnit').value = sellUnitVal;
+      buildModernDropdown('prodUnitMount', [
+        ...units.map(u => ({ value: u, label: u })),
+        { value: '__ADD_NEW__', label: '+ Tambah satuan baru', isAdd: true }
+      ], sellUnitVal, v => {
+        if (v === '__ADD_NEW__') {
+          const wrap = document.getElementById('quickAddUnitWrap');
+          wrap.classList.remove('hidden');
+          document.getElementById('quickAddUnitInput').focus();
+          return;
+        }
+        document.getElementById('quickAddUnitWrap').classList.add('hidden');
+        document.getElementById('prodUnit').value = v;
+        populateFormSelects(document.getElementById('prodCat').value, v, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+      });
+
+      document.getElementById('prodBaseUnit').value = baseUnitVal;
+      buildModernDropdown('prodBaseUnitMount', units.map(u => ({ value: u, label: u })), baseUnitVal, v => {
         document.getElementById('prodBaseUnit').value = v;
-        populateFormSelects(document.getElementById('prodCat').value, v, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodUnit').value, v, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
       });
 
       document.getElementById('bulkCat').value = bCatVal;
       buildModernDropdown('bulkCatMount', [{ value: 'all', label: 'Semua Kategori' }, ...categories.map(c => ({ value: c, label: c }))], bCatVal, v => {
         document.getElementById('bulkCat').value = v;
-        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodBaseUnit').value, v, document.getElementById('bulkType').value);
+        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodUnit').value, document.getElementById('prodBaseUnit').value, v, document.getElementById('bulkType').value);
       });
 
       document.getElementById('bulkType').value = bTypeVal;
@@ -1030,26 +1162,48 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
         { value: 'fixed', label: 'Nominal (Rp)' }
       ], bTypeVal, v => {
         document.getElementById('bulkType').value = v;
-        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, v);
+        populateFormSelects(document.getElementById('prodCat').value, document.getElementById('prodUnit').value, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, v);
       });
     }
 
+    function confirmQuickAddUnit() {
+      const inp = document.getElementById('quickAddUnitInput');
+      const val = inp.value.trim();
+      if (!val) return showToast('Masukkan nama satuan terlebih dahulu.', 'error');
+      if (!units.includes(val)) {
+        units.push(val);
+        saveAll();
+      }
+      inp.value = '';
+      document.getElementById('quickAddUnitWrap').classList.add('hidden');
+      populateFormSelects(document.getElementById('prodCat').value, val, document.getElementById('prodBaseUnit').value, document.getElementById('bulkCat').value, document.getElementById('bulkType').value);
+      showToast(`Satuan "${val}" disimpan ke Master Satuan!`);
+    }
+
     function openProductModal(id = null) {
+      if (isReadOnly) return;
       const p = id ? products.find(x => x.id === id) : null;
       document.getElementById('productModalTitle').textContent = p ? 'Edit Produk' : 'Tambah Produk Baru';
       document.getElementById('prodId').value = p ? p.id : '';
       document.getElementById('prodName').value = p ? p.name : '';
       document.getElementById('prodPrice').value = p ? p.price : '';
-      document.getElementById('prodUnit').value = p ? p.unit : 'pcs';
       document.getElementById('prodQty').value = p ? p.packQty : 1;
       document.getElementById('prodStock').value = p ? p.stock : 0;
       document.getElementById('prodMinStock').value = p ? p.minStock : 5;
-      populateFormSelects(p ? p.category : categories[0], p ? p.baseUnit : units[0], 'all', 'percent');
+      document.getElementById('quickAddUnitWrap').classList.add('hidden');
+
+      const sellUnit = p ? p.unit : (units[0] || 'pcs');
+      if (sellUnit && !units.includes(sellUnit)) units.push(sellUnit);
+      const baseUnit = p ? p.baseUnit : (units[0] || 'pcs');
+      if (baseUnit && !units.includes(baseUnit)) units.push(baseUnit);
+
+      populateFormSelects(p ? p.category : categories[0], sellUnit, baseUnit, 'all', 'percent');
       openModal('productModal');
     }
 
     function saveProduct(e) {
       e.preventDefault();
+      if (isReadOnly) return;
       const id = document.getElementById('prodId').value;
       const data = {
         name: document.getElementById('prodName').value.trim(),
@@ -1062,6 +1216,11 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
         minStock: Number(document.getElementById('prodMinStock').value) || 5,
         updatedAt: new Date().toISOString().slice(0, 10)
       };
+      // Pastikan kategori & satuan tersimpan di master data
+      if (data.category && !categories.includes(data.category)) categories.push(data.category);
+      if (data.unit && !units.includes(data.unit)) units.push(data.unit);
+      if (data.baseUnit && !units.includes(data.baseUnit)) units.push(data.baseUnit);
+
       if (id) {
         const p = products.find(x => x.id === id);
         if (p) {
@@ -1078,6 +1237,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     function duplicateProduct(id) {
+      if (isReadOnly) return;
       const p = products.find(x => x.id === id);
       if (!p) return;
       const copy = {
@@ -1092,6 +1252,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     function deleteProduct(id) {
+      if (isReadOnly) return;
       const p = products.find(x => x.id === id);
       if (!p) return;
       products = products.filter(x => x.id !== id);
@@ -1100,7 +1261,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     // Master Data (Inline Edit tanpa prompt/confirm)
-    function openMasterModal() { renderMasterLists(); openModal('masterModal'); }
+    function openMasterModal() { if (isReadOnly) return; renderMasterLists(); openModal('masterModal'); }
     function renderMasterLists() {
       const renderList = (arr, type, targetId) => {
         document.getElementById(targetId).innerHTML = arr.map((item, i) => `
@@ -1137,7 +1298,10 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
         if (oldVal === v) return;
         if (units.includes(v)) { showToast('Satuan sudah ada.', 'error'); renderMasterLists(); return; }
         units[idx] = v;
-        products.forEach(p => { if (p.baseUnit === oldVal) p.baseUnit = v; });
+        products.forEach(p => {
+          if (p.baseUnit === oldVal) p.baseUnit = v;
+          if (p.unit === oldVal) p.unit = v;
+        });
       }
       saveAll(); renderMasterLists(); renderAll(); showToast('Perubahan disimpan & disinkronkan ke produk!');
     }
@@ -1150,13 +1314,16 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
         products.forEach(p => { if (p.category === removed) p.category = fallback; });
         if (filterState.cat === removed) filterState.cat = 'all';
       } else {
-        products.forEach(p => { if (p.baseUnit === removed) p.baseUnit = fallback; });
+        products.forEach(p => {
+          if (p.baseUnit === removed) p.baseUnit = fallback;
+          if (p.unit === removed) p.unit = fallback;
+        });
       }
       saveAll(); renderMasterLists(); renderAll(); showToast('Item dihapus.', 'info');
     }
 
     // Update Harga Cepat & Massal
-    function openUpdateModal() { openModal('updateModal'); }
+    function openUpdateModal() { if (isReadOnly) return; openModal('updateModal'); }
     function applyTextPriceUpdate() {
       const lines = document.getElementById('bulkPasteText').value.split('\n').map(l => l.trim()).filter(Boolean);
       let updated = 0;
@@ -1177,7 +1344,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       showToast(updated ? `${updated} harga produk diperbarui!` : 'Tidak ada nama produk yang cocok.', updated ? 'success' : 'info');
     }
 
-    function openBulkModal() { populateFormSelects(); openModal('bulkModal'); }
+    function openBulkModal() { if (isReadOnly) return; populateFormSelects(); openModal('bulkModal'); }
     function applyBulkPrice() {
       const cat = document.getElementById('bulkCat').value;
       const type = document.getElementById('bulkType').value;
@@ -1196,7 +1363,11 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     // Google Sheets Sync & API
-    function openSheetModal() { openModal('sheetModal'); }
+    function openSheetModal() {
+      if (isReadOnly) return;
+      document.getElementById('pullPasswordSetting').value = getPullPassword();
+      openModal('sheetModal');
+    }
     function switchSheetTab(tab) {
       ['sync', 'script', 'guide'].forEach(t => {
         document.getElementById('sheetTab-' + t).classList.toggle('hidden', t !== tab);
@@ -1217,6 +1388,33 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       updateConnBadge();
       updateLastSyncUI();
       showToast('URL Apps Script tersimpan!');
+    }
+    function savePullPassword() {
+      const pw = document.getElementById('pullPasswordSetting').value.trim();
+      if (!pw) return showToast('Password tidak boleh kosong.', 'error');
+      localStorage.setItem('hargaku_pull_password', pw);
+      showToast('Password tarik data berhasil disimpan!');
+    }
+    function requestPullWithPassword() {
+      const url = document.getElementById('sheetReadUrl').value.trim();
+      if (!url) return showToast('Tempel URL Publish to Web terlebih dahulu.', 'error');
+      document.getElementById('pullPasswordInput').value = '';
+      document.getElementById('pullPasswordError').classList.add('hidden');
+      openModal('pullPasswordModal');
+      setTimeout(() => document.getElementById('pullPasswordInput').focus(), 100);
+    }
+    function confirmPullPassword(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pullPasswordInput').value;
+      if (entered !== getPullPassword()) {
+        const err = document.getElementById('pullPasswordError');
+        err.textContent = 'Password salah. Silakan coba lagi.';
+        err.classList.remove('hidden');
+        showToast('Password tarik data salah!', 'error');
+        return;
+      }
+      closeModal('pullPasswordModal');
+      pullFromGoogleSheets();
     }
     async function pullFromGoogleSheets() {
       const url = document.getElementById('sheetReadUrl').value.trim();
@@ -1248,17 +1446,28 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
           if (!r[0]) continue;
+          const cat = (r[1] || 'Lainnya').trim();
+          const unit = (r[3] || 'pcs').trim();
+          const baseUnit = (r[5] || 'pcs').trim();
+
+          // Gabungkan kategori & satuan baru ke master data tanpa menghapus yang sudah ada
+          if (cat && !categories.includes(cat)) categories.push(cat);
+          if (unit && !units.includes(unit)) units.push(unit);
+          if (baseUnit && !units.includes(baseUnit)) units.push(baseUnit);
+
           next.push({
-            id: 'gs_' + i, name: r[0], category: r[1] || 'Lainnya',
+            id: 'gs_' + i, name: r[0], category: cat,
             price: Number(String(r[2]).replace(/[^0-9]/g, '')) || 0,
             prevPrice: Number(String(r[2]).replace(/[^0-9]/g, '')) || 0,
-            unit: r[3] || 'pcs', packQty: Number(r[4]) || 1, baseUnit: r[5] || 'pcs',
+            unit, packQty: Number(r[4]) || 1, baseUnit,
             stock: Number(r[6]) || 0, minStock: Number(r[7]) || 5,
             updatedAt: r[10] || new Date().toISOString().slice(0, 10)
           });
         }
         products = next;
-        localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID')); updateLastSyncUI(); addHistoryLog('sync', `Tarik dari Google Sheets: ${next.length} produk.`);
+        localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID'));
+        updateLastSyncUI();
+        if (!isReadOnly) addHistoryLog('sync', `Tarik dari Google Sheets: ${next.length} produk.`);
         saveAll(); renderAll(); showToast(`${next.length} produk berhasil disinkronkan!`);
       } catch (e) {
         showToast('Gagal tarik data: ' + e.message, 'error');
@@ -1273,7 +1482,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ products })
+          body: JSON.stringify({ products, categories, units })
         });
         localStorage.setItem('hargaku_last_sync', new Date().toLocaleString('id-ID'));
         updateLastSyncUI();
@@ -1308,6 +1517,21 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       } catch (e) {
         copyTextSafe(csv, 'Unduhan diblokir. Isi CSV disalin ke clipboard!');
       }
+    }
+
+    // Bagikan Link (Mode Lihat Saja)
+    function openShareModal() {
+      const base = window.location.origin + window.location.pathname;
+      const readUrl = document.getElementById('sheetReadUrl').value.trim();
+      const params = new URLSearchParams();
+      params.set('mode', 'view');
+      if (readUrl) params.set('sheet', readUrl);
+      document.getElementById('shareLinkInput').value = `${base}?${params.toString()}`;
+      openModal('shareModal');
+    }
+    function copyShareLink() {
+      const val = document.getElementById('shareLinkInput').value;
+      copyTextSafe(val, 'Link lihat saja berhasil disalin!');
     }
 
     // Menu Alat & Utilitas
@@ -1368,7 +1592,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       return '<i class="fa-solid fa-sort ml-1 opacity-30"></i>';
     }
     function clearHistoryLogs() {
-      if (!historyLogs.length) return;
+      if (isReadOnly || !historyLogs.length) return;
       historyLogs = [];
       saveAll();
       openHistoryModal();
@@ -1411,6 +1635,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       showToast('Backup JSON diunduh!');
     }
     function importJSON(e) {
+      if (isReadOnly) return;
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
@@ -1435,8 +1660,9 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
     }
 
     // Reset Data Aplikasi
-    function openResetModal() { openModal('resetModal'); }
+    function openResetModal() { if (isReadOnly) return; openModal('resetModal'); }
     function executeResetData(mode) {
+      if (isReadOnly) return;
       if (mode === 'sample') {
         products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
         categories = [...DEFAULT_CATEGORIES];
@@ -1458,7 +1684,7 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       closeToolsMenu();
       document.querySelectorAll('.ms-panel').forEach(p => p.classList.add('hidden'));
     });
-    ['productModal', 'masterModal', 'updateModal', 'bulkModal', 'sheetModal', 'historyModal', 'resetModal'].forEach(mid => {
+    ['productModal', 'masterModal', 'updateModal', 'bulkModal', 'sheetModal', 'historyModal', 'resetModal', 'shareModal', 'pullPasswordModal'].forEach(mid => {
       const m = document.getElementById(mid);
       if (m) m.addEventListener('click', e => { if (e.target === m) closeModal(mid); });
     });
@@ -1468,17 +1694,17 @@ document.getElementById('appsScriptUrl').value = localStorage.getItem('hargaku_g
       }
       if (e.key === 'Escape') {
         closeToolsMenu();
-        ['productModal', 'masterModal', 'updateModal', 'bulkModal', 'sheetModal', 'historyModal', 'resetModal'].forEach(closeModal);
+        ['productModal', 'masterModal', 'updateModal', 'bulkModal', 'sheetModal', 'historyModal', 'resetModal', 'shareModal', 'pullPasswordModal'].forEach(closeModal);
       }
     });
 
     loadData();
     renderAll();
 
-// Otomatis tarik data terbaru dari Google Sheets saat aplikasi dibuka di HP mana pun
-if (document.getElementById('sheetReadUrl').value.trim()) {
-  pullFromGoogleSheets();
-}
+    // Otomatis tarik data hanya pada Mode Lihat Saja jika URL sheet disertakan di link
+    if (isReadOnly && sharedSheetParam) {
+      pullFromGoogleSheets();
+    }
   </script>
 </body>
-</html>
+        </html>
